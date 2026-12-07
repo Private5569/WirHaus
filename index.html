@@ -402,14 +402,20 @@ const openLoad=id=>S.tasks.filter(t=>!t.done&&t.who===id).length;
 // Überfällige oder undatierte Aufgaben sind „jetzt“ dran – maßgeblich ist dann heute.
 const effDate=d=>!d||d<TODAY()?TODAY():d;
 function pickFair(date,exclude){const d=effDate(date);const c=active().filter(m=>!isAway(m,d)&&m.id!==exclude);if(!c.length)return null;return c.slice().sort((a,b)=>openLoad(a.id)/weight(a)-openLoad(b.id)/weight(b))[0].id}
-function rebalance(){const open=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));open.forEach(t=>t.who=null);for(const t of open)t.who=pickFair(t.due);return open.length}
-function fixAbsent(){let n=0;for(const t of S.tasks){if(t.done)continue;const m=member(t.who);if(!m||isAway(m,effDate(t.due))){t.who=pickFair(t.due);n++}}return n}
+function rebalance(){const open=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));open.forEach(t=>{t.who=null;delete t.origWho});for(const t of open)t.who=pickFair(t.due);return open.length}
+// Vertretung: wer wegen Abwesenheit übernimmt, merkt sich die eigentlich zuständige Person (origWho).
+function fixAbsent(){let n=0;for(const t of S.tasks){if(t.done)continue;const m=member(t.who);if(!m||isAway(m,effDate(t.due))){const nw=pickFair(t.due);if(nw!==t.who){if(m&&!t.origWho)t.origWho=m.id;t.who=nw;n++}}}return n}
+// Zurück aus der Abwesenheit: vertretene Aufgaben gehen an die eigentlich zuständige Person zurück.
+function returnFromAbsence(){let n=0;for(const t of S.tasks){if(!t.origWho)continue;if(t.done){delete t.origWho;continue}const o=member(t.origWho);if(!o||o.invited){delete t.origWho;continue}if(!isAway(o,effDate(t.due))){t.who=o.id;delete t.origWho;n++}}return n}
 function toggleTask(id){
  const t=S.tasks.find(x=>x.id===id);if(!t)return;
  t.done=!t.done;
  if(t.done){t.doneAt=TODAY();t.doneBy=S.me;
-  if(t.repeat&&t.repeat!=='none'&&!t.spawned){t.spawned=true;const due=nextDate(t.due||TODAY(),t.repeat);
-   S.tasks.push({...t,id:uid(),done:false,doneAt:'',doneBy:'',spawned:false,due,who:t.rotate?pickFair(due,t.who):t.who});}
+  if(t.repeat&&t.repeat!=='none'&&!t.spawned){t.spawned=true;
+   // Nächster Termin im gewohnten Rhythmus, aber nie in der Vergangenheit: wer zu spät abhakt, ist nicht sofort wieder überfällig.
+   let due=nextDate(t.due||TODAY(),t.repeat);for(let g=0;due<=TODAY()&&g<1000;g++)due=nextDate(due,t.repeat);
+   const owner=t.origWho||t.who;
+   S.tasks.push({...t,id:uid(),done:false,doneAt:'',doneBy:'',spawned:false,due,origWho:undefined,who:t.rotate?pickFair(due,owner):owner});}
   log(`${mName(S.me)||'Jemand'} hat „${t.title}“ erledigt`);
  }else{t.doneAt='';t.doneBy=''}
 }
@@ -556,7 +562,7 @@ function collPage(k){
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION='0.3.0';
+const APP_VERSION='0.3.1';
 let UPDATE=null,UPDATE_LATER=false;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpdate(){const el=$('#upd');if(!el)return;if(!UPDATE||UPDATE_LATER){el.hidden=true;return}
@@ -639,6 +645,7 @@ P.test=()=>{
 // ================= Render & Navigation =================
 const view=$('#view');
 function render(){
+ if(returnFromAbsence())save();
  const r=ROUTE;let html;
  try{html=r.startsWith('c-')?collPage(r.slice(2)):(P[r]||P.start)()}catch(err){console.error(err);html=`<div class="card"><h1>Hoppla</h1><p>Diese Seite konnte nicht angezeigt werden: ${esc(err.message)}</p><button class="btn" data-nav="start">Zur Startseite</button></div>`}
  view.innerHTML=`<div class="view">${html}</div>`;
@@ -684,13 +691,13 @@ const SF=[F('title','Artikel','text',1),F('qty','Menge'),F('cat','Kategorie','se
 function taskSheet(t){const isNew=!t;t=t||{title:'',who:'auto',due:TODAY(),prio:'normal',repeat:'none',rotate:false,remind:true};
  formSheet(isNew?'Neue Aufgabe':'Aufgabe bearbeiten',TF,t,v=>{
   if(isNew){const due=v.due||'';const nt={id:uid(),title:v.title,who:v.who==='auto'?pickFair(due):v.who||null,due,prio:v.prio,repeat:v.repeat,rotate:v.rotate,remind:v.remind,done:false,doneAt:'',doneBy:''};S.tasks.push(nt);log(`${mName(S.me)||'Jemand'} hat „${v.title}“ ${nt.who?'an '+mName(nt.who)+' ':''}verteilt`);toast('Aufgabe angelegt')}
-  else{Object.assign(t,v,{who:v.who==='auto'?pickFair(v.due):v.who||null});toast('Gespeichert')}
+  else{const who=v.who==='auto'?pickFair(v.due):v.who||null;if(who!==t.who)delete t.origWho;Object.assign(t,v,{who});toast('Gespeichert')}
  },isNew?null:'del-task');sheet.dataset.id=t.id||'';}
 function eventSheet(e,date){const isNew=!e;e=e||{title:'',date:date||TODAY(),time:'',type:'familie',members:[],repeat:'none',remind:true,note:''};
  formSheet(isNew?'Neuer Termin':'Termin bearbeiten',EF,e,v=>{if(isNew){S.events.push({id:uid(),...v});log(`${mName(S.me)||'Jemand'} hat den Termin „${v.title}“ eingetragen`);toast('Termin gespeichert')}else{Object.assign(e,v);toast('Gespeichert')}CAL=CAL&&{...CAL,sel:v.date,y:+v.date.slice(0,4),m:+v.date.slice(5,7)-1}},isNew?null:'del-event');sheet.dataset.id=e.id||'';}
 function memberSheet(m){const isNew=!m;m=m||{name:'',role:'Kind',birthday:'',color:COLORS[S.members.length%COLORS.length],awayFrom:'',awayTo:''};
  formSheet(isNew?'Person hinzufügen':'Profil bearbeiten',MF,m,v=>{if(v.phone){const p=normPhone(v.phone);if(!p)throw new Error('Diese Handynummer sieht nicht richtig aus. Beispiel: 0151 23456789');v.phone=p}if(v.awayTo&&!v.awayFrom)v.awayFrom=TODAY();if(v.awayFrom&&v.awayTo&&v.awayTo<v.awayFrom)throw new Error('„Abwesend bis“ liegt vor „Abwesend von“.');
-  if(isNew){const nm=addMember(S,v.name,v.role,v.birthday,{color:v.color,awayFrom:v.awayFrom,awayTo:v.awayTo,phone:v.phone||''});if(!S.me)S.me=nm.id;toast(`${v.name} hinzugefügt`)}else{Object.assign(m,v);const n=fixAbsent();toast(n?`Gespeichert · ${n} Aufgaben neu verteilt`:'Gespeichert')}},isNew||S.members.length<2?null:'del-member');sheet.dataset.id=m.id||'';}
+  if(isNew){const nm=addMember(S,v.name,v.role,v.birthday,{color:v.color,awayFrom:v.awayFrom,awayTo:v.awayTo,phone:v.phone||''});if(!S.me)S.me=nm.id;toast(`${v.name} hinzugefügt`)}else{Object.assign(m,v);const back=returnFromAbsence(),n=fixAbsent();toast(n?`Gespeichert · ${n} Aufgaben werden vertreten`:back?`Gespeichert · ${back} Aufgaben zurück bei ${m.name}`:'Gespeichert')}},isNew||S.members.length<2?null:'del-member');sheet.dataset.id=m.id||'';}
 /* Handynummer in internationales Format bringen (Standard: Deutschland). Liefert '' wenn ungültig. */
 function normPhone(raw){let s=String(raw).replace(/[\s\-\/().]/g,'');if(s.startsWith('00'))s='+'+s.slice(2);else if(s.startsWith('0'))s='+49'+s.slice(1);else if(!s.startsWith('+'))s='+49'+s;return /^\+[1-9]\d{7,14}$/.test(s)?s:''}
 const fmtPhone=p=>p?p.replace(/^(\+\d{2})(\d{3,4})(\d+)$/,'$1 $2 $3'):'';
@@ -854,6 +861,10 @@ function runSelfTest(){
   step('Aufgabe abhaken',()=>{click('nav [data-nav="aufgaben"]');const x=h.tasks.find(y=>!y.done&&y.repeat==='none');click(`[data-act="toggle-task"][data-id="${x.id}"]`);const a=x.done&&x.doneBy===h.me;click(`[data-act="toggle-task"][data-id="${x.id}"]`);return a&&!x.done});
   step('Erledigt-Liste zeigt Haken',()=>{const x=h.tasks.find(y=>!y.done);click(`[data-act="toggle-task"][data-id="${x.id}"]`);const b=view.querySelector(`[data-act="toggle-task"][data-id="${x.id}"]`);const r=b&&b.getAttribute('aria-pressed')==='true'&&b.closest('.row').classList.contains('done');click(`[data-act="toggle-task"][data-id="${x.id}"]`);return r});
   step('Wiederkehrende Aufgabe wird neu angelegt',()=>{const x=h.tasks.find(y=>!y.done&&y.repeat!=='none'&&y.due);const nd=nextDate(x.due,x.repeat);click(`[data-act="toggle-task"][data-id="${x.id}"]`);return h.tasks.some(y=>y!==x&&y.title===x.title&&!y.done&&y.due===nd)});
+  step('Zu spät abgehakt: nächste Wiederholung nicht überfällig',()=>{const m=active()[0];h.tasks.push({id:'late-d',title:'Täglich (Test)',who:m.id,due:addDays(T,-3),prio:'normal',repeat:'daily',rotate:false,remind:true,done:false,doneAt:'',doneBy:''},{id:'late-w',title:'Wöchentlich (Test)',who:m.id,due:addDays(T,-2),prio:'normal',repeat:'weekly',rotate:false,remind:true,done:false,doneAt:'',doneBy:''});toggleTask('late-d');toggleTask('late-w');const d=h.tasks.find(y=>y.title==='Täglich (Test)'&&!y.done),w=h.tasks.find(y=>y.title==='Wöchentlich (Test)'&&!y.done);const ok=d&&d.due===addDays(T,1)&&w&&w.due===addDays(T,5);h.tasks=h.tasks.filter(y=>y.title!=='Täglich (Test)'&&y.title!=='Wöchentlich (Test)');return ok});
+  step('Nach Abwesenheit zurückverteilt',()=>{const a=adults[0];const mine=h.tasks.filter(y=>!y.done&&y.who===a.id&&y.due&&y.due<=addDays(T,2)).map(y=>y.id);if(!mine.length)h.tasks.push({id:'back-1',title:'Rückgabe (Test)',who:a.id,due:T,prio:'normal',repeat:'none',rotate:false,remind:true,done:false,doneAt:'',doneBy:''}),mine.push('back-1');
+   a.awayFrom=T;a.awayTo=addDays(T,2);fixAbsent();const moved=mine.every(id=>{const y=h.tasks.find(z=>z.id===id);return y.who!==a.id&&y.origWho===a.id});
+   a.awayFrom=a.awayTo='';returnFromAbsence();const back=mine.every(id=>{const y=h.tasks.find(z=>z.id===id);return y.who===a.id&&!y.origWho});h.tasks=h.tasks.filter(y=>y.id!=='back-1');return moved&&back});
   step('Aufgabe spontan hinzufügen',()=>{const inp=view.querySelector('#quick-task');inp.value='Testaufgabe '+(i+1);inp.form.requestSubmit();const n=h.tasks.find(y=>y.title==='Testaufgabe '+(i+1));return n&&member(n.who)&&view.textContent.includes('Testaufgabe '+(i+1))});
   step('Leere Aufgabe wird abgelehnt',()=>{const c=h.tasks.length;const inp=view.querySelector('#quick-task');inp.value='  ';inp.form.requestSubmit();return h.tasks.length===c&&view.querySelector('#qt-err').textContent.length>0});
   step('Aufgabe mit Details anlegen',()=>{click('[data-act="new-task"]');const f=sheet.querySelector('form');f.elements.title.value='Fenster putzen (Test)';f.elements.repeat.value='monthly';f.elements.due.value=addDays(T,2);f.requestSubmit();const n=h.tasks.find(y=>y.title==='Fenster putzen (Test)');return n&&n.repeat==='monthly'&&n.due===addDays(T,2)&&ovl.hidden});
