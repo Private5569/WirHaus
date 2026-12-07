@@ -1,0 +1,65 @@
+WirHaus online stellen (kostenlos, ca. 5 Minuten)
+=================================================
+
+Dieser Ordner ist die fertige WirHaus-Web-App. Sobald er im Internet liegt, bekommt
+WirHaus eine eigene Adresse (z. B. https://wirhaus-familie.netlify.app). Dann braucht
+niemand mehr eine Claude-Anmeldung, und jeder kann WirHaus installieren.
+
+1. Auf dem PC im Browser öffnen:  https://app.netlify.com/drop
+2. Kostenloses Konto anlegen (z. B. "Sign up with email"), sonst wird die Seite nach
+   einer Stunde wieder gelöscht.
+3. Diesen ganzen Ordner "wirhaus-online" in das Feld auf der Seite ziehen.
+4. Nach ein paar Sekunden steht oben eine Adresse wie https://xyz-123.netlify.app
+   Schöneren Namen wählen: "Site configuration" -> "Change site name" -> z. B. wirhaus-familie
+5. Fertig. Diese Adresse öffnen und dahinter /installieren.html anhängen:
+      https://wirhaus-familie.netlify.app/installieren.html
+   Das ist die Download-Seite mit QR-Code. Diesen Link an die Familie schicken
+   oder den QR-Code mit dem Handy scannen.
+
+Alternative: über GitHub Pages (kostenlos, bleibt dauerhaft online)
+-------------------------------------------------------------------
+1. Konto anlegen auf https://github.com/signup (falls noch keins da ist).
+2. Neues Repository: https://github.com/new
+     Repository name: wirhaus      Sichtbarkeit: Public      -> "Create repository"
+   (Für kostenlose GitHub Pages muss es "Public" sein. Darin ist nur der App-Code,
+    keine echten Familiendaten: die bleiben auf den Geräten.)
+3. Auf der neuen Seite den Link "uploading an existing file" anklicken.
+4. Diesen Ordner öffnen, alles markieren (Strg + A) und in das Feld ziehen
+   (also den INHALT des Ordners, inklusive Ordner "icons"). Unten "Commit changes".
+5. Im Repository: Settings -> Pages -> "Branch": main, Ordner "/ (root)" -> Save.
+6. Nach 1–2 Minuten ist WirHaus online unter
+      https://DEIN-GITHUB-NAME.github.io/wirhaus/
+   Download-Seite mit QR-Code:
+      https://DEIN-GITHUB-NAME.github.io/wirhaus/installieren.html
+
+Update bei GitHub: Im Repository "Add file" -> "Upload files" -> geänderte Dateien
+hineinziehen (gleiche Namen werden ersetzt) -> "Commit changes". Nach 1–2 Minuten
+zeigt WirHaus auf allen Geräten "Neue Version ist da".
+
+Installieren auf den Geräten
+----------------------------
+iPhone / iPad:   Seite in Safari öffnen -> Teilen -> "Zum Home-Bildschirm" -> Hinzufügen
+Android:         Seite in Chrome öffnen -> "Jetzt installieren" (oder Menü ⋮ -> "App installieren")
+PC / Mac:        Seite in Chrome oder Edge öffnen -> "Jetzt installieren"
+                 (oder Installieren-Symbol rechts in der Adressleiste)
+In WirHaus selbst steht das auch unter Einstellungen -> "WirHaus aufs Handy, Tablet oder den PC holen".
+
+Neue Version hochladen (Update)
+-------------------------------
+1. Bei Netlify die Seite öffnen -> "Deploys" -> den Ordner erneut in das Feld ziehen.
+2. Auf allen Geräten erscheint dann oben in WirHaus:
+      "Neue Version ... ist da"  [Jetzt aktualisieren]  [Später]
+   Antippen, fertig. Die Daten bleiben dabei erhalten.
+   WirHaus sucht beim Öffnen, beim Zurückwechseln in die App und alle 30 Minuten
+   nach Updates. Von Hand: Einstellungen -> "App & Updates" -> "Nach Updates suchen".
+
+Damit der Hinweis kommt, muss die Versionsnummer an drei Stellen gleich erhöht sein
+(macht Claude bei jeder Änderung): index.html (APP_VERSION), version.json, sw.js (CACHE).
+In version.json steht unter "neu", was im Hinweis als Neuerung angezeigt wird.
+
+Gut zu wissen
+-------------
+- Die Seite muss über https laufen (macht Netlify automatisch), sonst geht Installieren nicht.
+- Daten werden noch pro Gerät gespeichert. Gemeinsame Daten für die ganze Familie
+  kommen erst mit Konten und Online-Datenbank.
+- Geht genauso mit Vercel, Cloudflare Pages oder GitHub Pages.

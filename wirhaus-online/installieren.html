@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WirHaus installieren</title>
+<meta name="description" content="WirHaus auf iPhone, iPad, Android-Handy, Tablet oder PC installieren.">
+<meta name="theme-color" content="#BC5E3C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WirHaus">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+:root{--bg:#FBF6EF;--card:#FFFDF9;--ink:#3B2B22;--muted:#7C695C;--border:#EEE3D6;--terra:#BC5E3C;--terraD:#9C4728;--terraL:#F8E7DD}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 "Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 48px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+header svg{width:64px;height:64px;border-radius:16px;flex:none;box-shadow:0 6px 18px -8px rgba(188,94,60,.6)}
+h1{margin:0;font-size:clamp(26px,5vw,36px);letter-spacing:-.5px;line-height:1.15}
+.lead{margin:2px 0 0;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:26px}
+.hero h2{margin:0 0 8px;font-size:22px}
+.qr{width:220px;padding:10px;background:#fff;border-radius:16px;border:1px solid var(--border);text-align:center}
+.qr svg{display:block;width:200px;height:200px}
+.qr small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.url{font-weight:700;word-break:break-all;color:var(--terraD)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:16px;min-height:50px;padding:12px 20px;border-radius:14px;background:var(--terra);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--terraD)}
+.btn.alt{background:var(--terraL);color:var(--terraD)}
+.btn[hidden]{display:none}
+.ok{background:#E9EFDF;color:#4A6340;border-radius:14px;padding:12px 16px;margin-top:14px;font-weight:700}
+.warn{background:#FFF4DF;color:#7a4f0c;border-radius:14px;padding:12px 16px;margin-top:14px}
+.devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.dev{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;position:relative}
+.dev.me{border:2px solid var(--terra);box-shadow:0 10px 30px -18px rgba(188,94,60,.7)}
+.dev.me::before{content:"Dein Gerät";position:absolute;top:-12px;left:18px;background:var(--terra);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}
+.dev h3{margin:0 0 2px;font-size:19px}
+.dev .for{margin:0 0 10px;color:var(--muted);font-size:14px}
+.dev ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.k{display:inline-block;border:1px solid var(--border);background:var(--bg);border-radius:8px;padding:0 7px;font-weight:800;white-space:nowrap}
+.faq{margin-top:26px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 20px}
+details{border-bottom:1px solid var(--border);padding:12px 0}details:last-child{border:0}
+summary{font-weight:800;cursor:pointer}
+details p{margin:8px 0 0;color:var(--muted)}
+footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.qr{justify-self:center}.devices{grid-template-columns:1fr}.dev.me{order:-1}}
+@media(prefers-color-scheme:dark){:root{--bg:#1C1512;--card:#271E1A;--ink:#F6ECE2;--muted:#BCA999;--border:#3A2E27;--terraL:#3C2419;--terraD:#F0A383}.btn.alt{color:#f3b892}.ok{background:#26301F;color:#cfe3bf}.warn{background:#3A2C14;color:#f6d8a2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <svg viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" fill="#BC5E3C"/><g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M78 136H44V90L85 51" stroke="#FBEFE3"/><path d="M95 51L136 90V136H102" stroke="#F3B892"/></g><circle cx="90" cy="136" r="8.5" fill="#FBEFE3"/></svg>
+  <div><h1>WirHaus installieren</h1><p class="lead">Kostenlos auf Handy, Tablet und PC, ohne App Store.</p></div>
+ </header>
+
+ <section class="hero">
+  <div>
+   <h2 id="hero-title">So kommt WirHaus auf dein Gerät</h2>
+   <p id="hero-text">Scanne den QR-Code mit der Kamera deines Handys oder Tablets. Oder öffne diese Adresse:</p>
+   <p class="url" id="url"></p>
+   <div class="btns">
+    <button class="btn" id="install" hidden>Jetzt installieren</button>
+    <a class="btn alt" href="index.html" id="open">WirHaus im Browser öffnen</a>
+    <button class="btn alt" id="copy">Link kopieren</button>
+    <button class="btn alt" id="share" hidden>Link teilen</button>
+   </div>
+   <div id="status"></div>
+  </div>
+  <div class="qr"><div id="qr"></div><small>Mit der Kamera scannen</small></div>
+ </section>
+
+ <div class="devices">
+  <article class="dev" id="d-ios">
+   <h3>iPhone &amp; iPad</h3><p class="for">mit Safari</p>
+   <ol>
+    <li>Diese Seite in <b>Safari</b> öffnen</li>
+    <li>Auf <span class="k">Teilen ⬆</span> tippen (unten in der Leiste, beim iPad oben rechts)</li>
+    <li>Nach unten scrollen: <b>„Zum Home-Bildschirm“</b></li>
+    <li>Oben rechts auf <b>„Hinzufügen“</b></li>
+   </ol>
+  </article>
+  <article class="dev" id="d-android">
+   <h3>Android-Handy &amp; Tablet</h3><p class="for">mit Chrome, Samsung Internet oder Edge</p>
+   <ol>
+    <li>Auf <b>„Jetzt installieren“</b> oben tippen</li>
+    <li>Falls der Knopf fehlt: Menü <span class="k">⋮</span> → <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b></li>
+    <li>Mit <b>„Installieren“</b> bestätigen</li>
+   </ol>
+  </article>
+  <article class="dev" id="d-pc">
+   <h3>Windows-PC &amp; Mac</h3><p class="for">mit Chrome oder Edge</p>
+   <ol>
+    <li>Auf <b>„Jetzt installieren“</b> oben klicken</li>
+    <li>Oder rechts in der Adressleiste auf das Symbol <span class="k">⊕</span> / <span class="k">Installieren</span></li>
+    <li>Edge: Menü <span class="k">…</span> → <b>Apps</b> → <b>„Diese Website als App installieren“</b></li>
+    <li>Mac mit Safari: Menü <b>Ablage → „Zum Dock hinzufügen“</b></li>
+   </ol>
+  </article>
+ </div>
+
+ <section class="faq">
+  <details><summary>Muss ich mich irgendwo anmelden?</summary><p>Nein. WirHaus öffnet sich direkt, ohne Konto und ohne Claude-Anmeldung.</p></details>
+  <details><summary>Kostet das etwas oder brauche ich den App Store?</summary><p>Nein. WirHaus wird direkt aus dem Browser installiert, bekommt ein eigenes Symbol und öffnet sich im eigenen Fenster wie eine normale App.</p></details>
+  <details><summary>Funktioniert es auch ohne Internet?</summary><p>Ja. Nach dem ersten Öffnen läuft WirHaus auch offline.</p></details>
+  <details><summary>Sehen alle in der Familie dieselben Daten?</summary><p>Noch nicht. Im Moment speichert jedes Gerät seine eigenen Daten. Das gemeinsame Teilen zwischen Geräten kommt mit den Familienkonten.</p></details>
+  <details><summary>Ich habe den Link in WhatsApp oder Instagram geöffnet und finde „Installieren“ nicht.</summary><p>Diese Apps öffnen Links in einem eigenen Mini-Browser. Tippe dort auf „Im Browser öffnen“ (Safari bzw. Chrome) und folge dann der Anleitung.</p></details>
+ </section>
+
+ <footer>WirHaus · Euer Zuhause, an einem Ort</footer>
+</div>
+
+<script src="qr.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\//.test(ua);
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  var online = /^https?:$/.test(location.protocol);
+
+  var link = location.href.split("#")[0].split("?")[0];
+  $("url").textContent = online ? link : "(wird angezeigt, sobald die Seite online ist)";
+  try { $("qr").innerHTML = qrSvg(online ? link : "https://example.com/", "#3B2B22", "#fff"); }
+  catch (e) { $("qr").textContent = "QR-Code konnte nicht erstellt werden."; }
+
+  $((isIOS ? "d-ios" : isAndroid ? "d-android" : "d-pc")).classList.add("me");
+
+  function status(cls, html) { $("status").innerHTML = '<div class="' + cls + '">' + html + "</div>"; }
+  if (!online) status("warn", "Diese Seite ist gerade als Datei geöffnet. Installieren und QR-Code funktionieren erst, wenn der Ordner im Internet liegt (siehe LIESMICH.txt).");
+  else if (standalone) status("ok", "✓ WirHaus ist auf diesem Gerät installiert.");
+  else if (inApp) status("warn", "Du bist im Mini-Browser einer App. Bitte zuerst „Im Browser öffnen“ wählen.");
+  else if (isIOS && !/Safari/.test(ua)) status("warn", "Am iPhone/iPad klappt das Installieren am sichersten in Safari.");
+  else if (isIOS) { $("hero-title").textContent = "Auf dem iPhone/iPad in 3 Schritten"; $("hero-text").textContent = "Tippe unten in Safari auf Teilen ⬆ und dann auf „Zum Home-Bildschirm“. Zum Weitergeben an andere: QR-Code zeigen oder diesen Link senden:"; }
+
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; $("install").hidden = false; });
+  window.addEventListener("appinstalled", function () { $("install").hidden = true; status("ok", "✓ WirHaus wurde installiert. Du findest es jetzt bei deinen Apps."); });
+  $("install").addEventListener("click", function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; $("install").hidden = true; });
+  });
+
+  $("copy").addEventListener("click", function () {
+    var done = function () { $("copy").textContent = "Kopiert ✓"; setTimeout(function () { $("copy").textContent = "Link kopieren"; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { prompt("Link kopieren:", link); });
+    else prompt("Link kopieren:", link);
+  });
+  if (navigator.share && online) {
+    $("share").hidden = false;
+    $("share").addEventListener("click", function () {
+      navigator.share({ title: "WirHaus", text: "Unsere Familien-App WirHaus. Hier installieren:", url: link }).catch(function () {});
+    });
+  }
+
+  if (online && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+})();
+</script>
+</body>
+</html>
