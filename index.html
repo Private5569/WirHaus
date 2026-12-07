@@ -257,6 +257,9 @@ td.n{text-align:right;white-space:nowrap}
 .wkr b{font-variant-numeric:tabular-nums;min-width:2.5em;text-align:right}
 .kidnote{background:var(--soft);border-radius:16px;padding:12px 14px;margin:0 0 16px;font-weight:600}
 label.btn{cursor:pointer}
+.sync-st{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;margin-left:6px;border-radius:50%;font-size:12px;font-weight:900;color:#fff;background:var(--teal)}
+.sync-st[hidden]{display:none}.sync-st[data-st=busy]{background:var(--muted)}.sync-st[data-st=offline],.sync-st[data-st=error]{background:var(--amber)}
+.code-big{font-size:30px;font-weight:800;letter-spacing:.14em;text-align:center;background:var(--soft);border-radius:18px;padding:14px 10px;font-variant-numeric:tabular-nums;user-select:all}
 </style>
 <script>try{var th=localStorage.getItem('wirhaus-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}</script>
 </head>
@@ -312,7 +315,7 @@ label.btn{cursor:pointer}
  </nav>
  <main><div class="wrap">
   <header class="top">
-   <div class="hh"><svg class="logo"><use href="#logo"/></svg><span id="hh-name">WirHaus</span></div>
+   <div class="hh"><svg class="logo"><use href="#logo"/></svg><span id="hh-name">WirHaus</span><span class="sync-st" id="sync-st" role="status" hidden></span></div>
    <button class="me" data-act="pick-me" id="me-btn" aria-label="Profil wechseln"></button>
    <button class="ib" data-act="bell" aria-label="Benachrichtigungen"><svg class="i"><use href="#i-bell"/></svg><b id="bell-n" hidden></b></button>
    <button class="ib" data-nav="einstellungen" aria-label="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -453,7 +456,8 @@ const COLL={
 const MODS=Object.keys(COLL).filter(k=>!COLL[k].core);
 
 // ================= Zustand =================
-const KEY='wirhaus-v2';
+const NS=(()=>{try{return(new URLSearchParams(location.search).get('ns')||'').replace(/\W/g,'').slice(0,12)}catch(e){return''}})();
+const KEY='wirhaus-v2'+(NS?'-'+NS:'');
 let STORE,S,TEST=false,ROUTE='start',FILTER='alle',CALF=new Set(),CAL=null,UNDO=null,ONSAVE=null;
 const member=id=>S.members.find(m=>m.id===id);
 const mName=id=>{const m=member(id);return m?m.name:''};
@@ -501,7 +505,7 @@ function load(){
  return fresh;
 }
 function migrate(h){for(const m of h.members||[]){let i=OLDCOLORS.indexOf(m.color);if(i<0)i=EARTHCOLORS.indexOf(m.color);if(i>=0)m.color=COLORS[i]}h.coll=h.coll||{};for(const k in COLL)h.coll[k]=h.coll[k]||[];h.modules=h.modules||{};for(const k of MODS)h.modules[k]=!!h.modules[k];h.notes=h.notes||[];h.favs=h.favs||[];h.shopRepeat=h.shopRepeat||[];h.invites=h.invites||[];h.settings=Object.assign({kidsHalf:true,remTasks:true,remEvents:true,remBirthdays:true,remHome:true,land:''},h.settings||{})}
-function save(){if(TEST)return;try{localStorage.setItem(KEY,JSON.stringify(STORE))}catch(e){}}
+function save(noSync){if(TEST)return;try{localStorage.setItem(KEY,JSON.stringify(STORE))}catch(e){}if(!noSync&&typeof scheduleSync==='function')try{scheduleSync()}catch(e){}}
 function log(text){S.notes.unshift({id:uid(),text,at:new Date().toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),read:false});S.notes.length=Math.min(S.notes.length,40)}
 
 // ================= Logik =================
@@ -687,7 +691,7 @@ function collPage(k){
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION='0.4.0';
+const APP_VERSION='0.5.0';
 let UPDATE=null,UPDATE_LATER=false;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpdate(){const el=$('#upd');if(!el)return;if(!UPDATE||UPDATE_LATER){el.hidden=true;return}
@@ -733,6 +737,7 @@ P.einstellungen=()=>{
  return `<h1>Einstellungen</h1><p class="sub">Euer Haushalt, eure Leute und was WirHaus für euch macht.</p>
  ${isKid()?`<p class="kidnote">Du bist als ${esc(mName(S.me))} angemeldet. Einstellungen ändern und löschen dürfen nur Erwachsene.</p>`:''}
  <div class="grid2">
+  ${syncCard()}
   <section class="card"><h2>Euer Haushalt</h2><form data-form="hh" style="display:grid;gap:10px;margin-top:12px"><label class="fld">Name<input id="hh-input" value="${esc(S.name)}" required></label><button class="btn small" type="submit" style="justify-self:start">Speichern</button></form>
    <label class="fld" style="margin-top:16px">Wer benutzt gerade WirHaus?<select id="me-select" data-change="me">${active().map(m=>`<option value="${esc(m.id)}" ${m.id===S.me?'selected':''}>${esc(m.name)} (${esc(m.role)})</option>`).join('')}</select></label></section>
   <section class="card"><div class="sec"><h2>Unsere Leute</h2><button class="link" data-act="new-member">+ Person</button></div><div class="rows">${S.members.map(m=>`<div class="row">${av(m)}<button class="tmain" data-act="edit-member" data-id="${esc(m.id)}"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}${m.birthday?' · Geburtstag '+fmtDate(m.birthday):''}${m.invited?' · Einladung offen':''}${m.awayFrom?' · unterwegs '+fmtShort(m.awayFrom)+' – '+fmtShort(m.awayTo||m.awayFrom):''}</span></button></div>`).join('')}</div>
@@ -835,7 +840,7 @@ function memberSheet(m){const isNew=!m;m=m||{name:'',role:'Kind',birthday:'',col
 /* Handynummer in internationales Format bringen (Standard: Deutschland). Liefert '' wenn ungültig. */
 function normPhone(raw){let s=String(raw).replace(/[\s\-\/().]/g,'');if(s.startsWith('00'))s='+'+s.slice(2);else if(s.startsWith('0'))s='+49'+s.slice(1);else if(!s.startsWith('+'))s='+49'+s;return /^\+[1-9]\d{7,14}$/.test(s)?s:''}
 const fmtPhone=p=>p?p.replace(/^(\+\d{2})(\d{3,4})(\d+)$/,'$1 $2 $3'):'';
-function inviteText(m){return `Hallo ${m.name}, komm in unser WirHaus „${S.name}“! 🏠 Dort teilen wir Aufgaben, Termine und die Einkaufsliste. Dein Einladungscode: ${m.code}`}
+function inviteText(m){if(cloudOn()&&S.cloud.code)return `Hallo ${m.name}! ${joinText()}`;return `Hallo ${m.name}, komm in unser WirHaus „${S.name}“! 🏠 Dort teilen wir Aufgaben, Termine und die Einkaufsliste. Dein Einladungscode: ${m.code}`}
 function inviteSentSheet(m){const txt=inviteText(m),enc=encodeURIComponent(txt),num=m.phone||'';
  const send=num?`<a class="btn wa" href="https://wa.me/${num.slice(1)}?text=${enc}" target="_blank" rel="noopener">${ic('mail')}Per WhatsApp senden</a><a class="btn" href="sms:${num}?&body=${enc}" target="_blank" rel="noopener">${ic('mail')}Per SMS senden</a>`:`<a class="btn wa" href="https://wa.me/?text=${enc}" target="_blank" rel="noopener">${ic('mail')}WhatsApp öffnen</a>`;
  openSheet('Einladung an '+m.name,`<p>${num?`Handynummer: <b>${esc(fmtPhone(num))}</b>`:'Keine Handynummer hinterlegt – in WhatsApp wählst du den Kontakt selbst aus.'}</p><div class="card" style="font-weight:600">${esc(txt)}</div><div class="acts stack">${send}<button class="btn sec2" data-act="copy-invite" data-txt="${esc(txt)}">Text kopieren</button></div>${m.invited?`<div class="acts"><button class="btn sec2" data-act="accept-invite" data-id="${esc(m.id)}">Als beigetreten markieren</button><button class="btn sec2" data-act="edit-invited" data-id="${esc(m.id)}">Bearbeiten</button></div>`:''}`)}
@@ -877,7 +882,8 @@ const A={
  tips:()=>openSheet('Tipps & Erklärungen',`<div style="display:grid;gap:8px">${TIPS.map(([q,a],i)=>`<details class="card" style="padding:14px 16px;background:var(--soft)" ${i?'':'open'}><summary style="font-weight:700;cursor:pointer">${esc(q)}</summary><p style="margin:8px 0 0;color:var(--muted)">${esc(a)}</p></details>`).join('')}</div><div class="acts" style="margin-top:14px"><button class="btn" data-act="ob-tour-from-tips">Kurze Tour starten</button></div>`),
  'ob-tour-from-tips':()=>{closeSheet();obStart(7)},
  'welcome-close':()=>{S.welcome=false;commit()},
- 'ob-invite':el=>{const m=member(el.dataset.id);if(!m)return;m.code=m.code||newCode();save();inviteSentSheet(m)},
+ 'ob-invite':el=>{const m=member(el.dataset.id);if(!m)return;m.code=m.code||newCode();save();withCloud(()=>inviteSentSheet(m))},
+ 'ob-code':()=>{obDone();obClose();joinSheet('')},
  theme:el=>{THEME=el.dataset.v;try{localStorage.setItem('wirhaus-theme',THEME)}catch(e){}applyTheme();render()},
  'edit-event':el=>eventSheet(S.events.find(x=>x.id===el.dataset.id)),
  'del-event':()=>{removeWithUndo(S.events,S.events.find(x=>x.id===sheet.dataset.id),'Termin');closeSheet();commit()},
@@ -947,7 +953,7 @@ document.addEventListener('submit',e=>{
  if(k==='shop'){const i=$('#shop-title'),v=i.value.trim();if(!v){$('#sh-err').textContent='Bitte gib einen Artikelnamen ein.';i.focus();return}if(S.shop.some(x=>!x.done&&x.title.toLowerCase()===v.toLowerCase())){$('#sh-err').textContent=`„${v}“ steht schon auf der Liste.`;return}const it=addShop(v,$('#shop-qty').value.trim(),$('#shop-cat').value);toast(`${v} → ${it.cat}`);commit();const n=$('#shop-title');if(n&&!TEST)n.focus();return}
  if(k==='hh'){const v=$('#hh-input').value.trim();if(v){S.name=v;toast('Gespeichert');commit()}return}
  if(k==='repeat'){const v=$('#rp-title').value.trim();if(!v){$('#rp-err').textContent='Bitte einen Artikel eingeben.';return}S.shopRepeat.push({id:uid(),title:v,qty:$('#rp-qty').value.trim(),cat:guessCat(v),every:+$('#rp-every').value,last:''});autoRepeatShop();save();A['repeat-shop']();render();return}
- if(k==='invite'){const name=$('#inv-name').value.trim();if(!name){$('#inv-err').textContent='Bitte einen Namen eingeben.';return}const rawPhone=$('#inv-phone').value.trim(),phone=rawPhone?normPhone(rawPhone):'';if(rawPhone&&!phone){$('#inv-err').textContent='Diese Handynummer sieht nicht richtig aus. Beispiel: 0151 23456789 oder +49 151 23456789';return}const role=$('#inv-role').value,code='WH-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();const m=addMember(S,name,role,'',{invited:true,code,phone});log(`${name} wurde eingeladen`);save();render();inviteSentSheet(m);return} if(k==='sheet'&&ONSAVE){const v=readForm(f,ONSAVE.fields),err=$('#sh-err');const miss=ONSAVE.fields.filter(x=>x.req&&(v[x.k]===''||v[x.k]==null));if(miss.length){err.textContent='Bitte ausfüllen: '+miss.map(x=>x.l).join(', ');return}
+ if(k==='invite'){const name=$('#inv-name').value.trim();if(!name){$('#inv-err').textContent='Bitte einen Namen eingeben.';return}const rawPhone=$('#inv-phone').value.trim(),phone=rawPhone?normPhone(rawPhone):'';if(rawPhone&&!phone){$('#inv-err').textContent='Diese Handynummer sieht nicht richtig aus. Beispiel: 0151 23456789 oder +49 151 23456789';return}const role=$('#inv-role').value,code='WH-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();const m=addMember(S,name,role,'',{invited:true,code,phone});log(`${name} wurde eingeladen`);save();render();closeSheet();withCloud(()=>inviteSentSheet(m));return} if(k==='sheet'&&ONSAVE){const v=readForm(f,ONSAVE.fields),err=$('#sh-err');const miss=ONSAVE.fields.filter(x=>x.req&&(v[x.k]===''||v[x.k]==null));if(miss.length){err.textContent='Bitte ausfüllen: '+miss.map(x=>x.l).join(', ');return}
   try{const r=ONSAVE.onSave(v);if(r&&r.then){r.then(()=>{closeSheet();toast('Gespeichert');commit()},x=>err.textContent=x.message);return}closeSheet();commit()}catch(x){err.textContent=x.message}}
 });
 
@@ -1049,7 +1055,8 @@ function obRender(){const o=OB,el=$('#ob');if(!o||!el)return;
  let body='',foot='';
  if(o.step===1){body=`<div class="ob-hero"><svg class="ob-logo"><use href="#logo"/></svg><h1 style="margin-top:22px">Willkommen bei WirHaus</h1><p class="sub" style="margin:6px auto 0;max-width:400px">Die App, die euren Haushalt mitdenkt – damit nicht alles an einer Person hängen bleibt.</p></div>
   <div class="ob-list"><div class="ob-li"><span class="ti">${ic('users')}</span>Wer macht was – fair verteilt, auch wenn jemand unterwegs ist</div><div class="ob-li"><span class="ti t2">${ic('cal')}</span>Termine, Müllabfuhr und Feiertage an einem Ort</div><div class="ob-li"><span class="ti">${ic('bell')}</span>Erinnert die Richtigen – nicht immer dieselbe Person</div></div>
-  <p class="note" style="text-align:center;margin-top:16px">In 2 Minuten eingerichtet. Eure Daten bleiben auf eurem Gerät.</p>`;
+  <p class="note" style="text-align:center;margin-top:16px">In 2 Minuten eingerichtet. Ohne Konto, ohne E-Mail.</p>
+  <p style="text-align:center;margin:6px 0 0"><button class="link" data-act="ob-code">Ich habe einen Einladungscode</button></p>`;
   foot=`<button class="btn sec2" data-act="ob-demo">Nur umschauen</button>${next("Los geht's")}`}
  else if(o.step===2){body=`<h1>Was soll WirHaus euch abnehmen?</h1><p class="sub" style="margin:0">Wähle alles, was passt. Du kannst es später jederzeit ändern.</p>
   <div class="ob-grid">${INTERESTS.map(([k,l,icn])=>`<button class="ob-tile" data-act="ob-int" data-k="${k}" aria-pressed="${o.int.has(k)}"><span class="ti">${ic(icn)}</span>${l}</button>`).join('')}</div>`;foot=back+next()}
@@ -1095,6 +1102,7 @@ const TIPS=[['Wer macht was?','Aufgaben ohne Namen verteilt WirHaus automatisch 
  ['Mein Zuhause','Geräte, Garantien, Versicherungen und Dokumente – WirHaus erinnert rechtzeitig vor Fristen.'],
  ['Aufs Handy holen','Einstellungen → „App & Updates“. Auf dem iPhone: Teilen → „Zum Home-Bildschirm“.'],
  ['Hell oder Dunkel','Einstellungen → „Darstellung“.']];
+TIPS.unshift(['Alle sehen dasselbe','Einstellungen → „Gemeinsamer Haushalt“ → teilen. Den Code bekommen Partner und Kinder per WhatsApp. Ohne Konto, ohne E-Mail – jede Änderung ist in Sekunden auf allen Handys. Der grüne Haken oben zeigt: alles gespeichert.']);
 TIPS.push(['Verschieben oder auslassen','Aufgabe antippen: oben gibt es „Erledigt“, „Morgen“ und – bei Wiederholungen – „Diesmal auslassen“. Dann bleibt nichts rot als überfällig stehen.'],
  ['Kinder & Eltern-PIN','Kinder dürfen abhaken und eintragen, aber nichts löschen. Mit der Eltern-PIN (Einstellungen) kann ein Kind nicht einfach ins Elternprofil wechseln. Für jede erledigte Aufgabe gibt es einen Stern.'],
  ['Handy-Kalender & Müllkalender','Kalender → „Handy-Kalender“: Termine mit Erinnerung ins Handy übernehmen. Den Müllkalender eurer Stadt (.ics-Datei) könnt ihr dort auch importieren.'],
@@ -1171,6 +1179,114 @@ function xChange(el){
  if(isKid()&&(el.dataset.mod||el.dataset.set||el.dataset.change==='land')){kidNo();render();return true}
  return false}
 
+// ================= Gemeinsamer Haushalt: Sync über Supabase (EU) =================
+// Jeder Haushalt = 1 JSON-Dokument + geheimer Schlüssel. Zugriff nur über geprüfte Datenbank-Funktionen.
+// Offline zuerst: lokal speichern, dann abgleichen. Konflikte: Drei-Wege-Zusammenführung pro Eintrag (id).
+const SB_URL='https://olkuoeowlojhlctvjfdk.supabase.co',SB_KEY='sb_publishable_C3TyBh8Cqqt0mqQD8DKMng_LElQBq6n';
+const LOCALK=['me','welcome','cloud','demo'];
+const J=JSON.stringify,jeq=(a,b)=>J(a)===J(b),jclone=x=>x===undefined?undefined:JSON.parse(J(x)),isObjX=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function shareable(h){const o={};for(const k in h)if(!LOCALK.includes(k))o[k]=h[k];return jclone(o)}
+function arrKey(a){if(!a.length)return null;if(a.every(x=>isObjX(x)&&x.id!=null))return 'id';if(a.every(x=>isObjX(x)&&typeof x.title==='string'))return 'title';return null}
+function merge3(b,l,r,path){
+ if(jeq(l,r))return jclone(l);
+ if(jeq(l,b))return jclone(r);
+ if(jeq(r,b))return jclone(l);
+ if(Array.isArray(l)&&Array.isArray(r)){const bb=Array.isArray(b)?b:[],key=arrKey(l.concat(r,bb));if(key)return mergeArr(bb,l,r,key,path)}
+ if(isObjX(l)&&isObjX(r)){const bb=isObjX(b)?b:{},o={};
+  for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const inL=k in l,inR=k in r;
+   if(inL&&inR)o[k]=merge3(bb[k],l[k],r[k],k);
+   else if(inL){if(!(k in bb)||!jeq(bb[k],l[k]))o[k]=jclone(l[k])}
+   else if(!(k in bb)||!jeq(bb[k],r[k]))o[k]=jclone(r[k])}
+  return o}
+ return jclone(l)}
+function mergeArr(b,l,r,key,path){const K=x=>String(x[key]).toLowerCase(),bm=new Map(b.map(x=>[K(x),x])),rm=new Map(r.map(x=>[K(x),x])),lm=new Map(l.map(x=>[K(x),x])),out=[],add=[];
+ for(const x of l){const k=K(x);if(rm.has(k))out.push(merge3(bm.get(k),x,rm.get(k)));else if(!bm.has(k)||!jeq(bm.get(k),x))out.push(jclone(x))}
+ for(const x of r){const k=K(x);if(lm.has(k))continue;if(!bm.has(k)||!jeq(bm.get(k),x))add.push(jclone(x))}
+ return path==='shop'||path==='notes'?add.concat(out):out.concat(add)}
+
+const SY={st:'ok',busy:false,again:false,defer:false,timer:null,ws:null,wsOk:false,hb:null,ref:1,ch:'',tick:0};
+const cloudOn=()=>!TEST&&STORE&&STORE.current==='own'&&!!(S&&S.cloud&&S.cloud.id);
+const baseKey=id=>'wirhaus-base-'+id+(NS?'-'+NS:'');
+const getBase=()=>{try{return JSON.parse(localStorage.getItem(baseKey(S.cloud.id))||'null')}catch(e){return null}};
+const setBase=(d,id)=>{try{localStorage.setItem(baseKey(id||S.cloud.id),J(d))}catch(e){}};
+async function rpc(fn,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:J(args),cache:'no-store'});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const e=new Error(j&&j.message||'Fehler '+r.status);e.http=r.status;throw e}return j}
+const SYNCTXT={ok:['✓','Gespeichert'],busy:['↻','Speichert …'],offline:['⚠','Offline – wird später gespeichert'],error:['⚠','Nicht gespeichert – neuer Versuch läuft']};
+function syncBadge(){const el=$('#sync-st'),on=cloudOn(),m=SYNCTXT[SY.st]||SYNCTXT.busy;if(el){el.hidden=!on;el.textContent=m[0];el.title=m[1];el.setAttribute('aria-label','Gemeinsamer Haushalt: '+m[1]);el.dataset.st=SY.st}
+ const p=$('#sync-pill');if(p){p.textContent=m[1];p.className='pill '+(SY.st==='ok'?'ok':SY.st==='busy'?'':'warn')}}
+function setSync(st){SY.st=st;syncBadge()}
+function scheduleSync(ms){if(!cloudOn())return;clearTimeout(SY.timer);SY.timer=setTimeout(syncNow,ms==null?800:ms)}
+function applyRemote(m){if(TEST)return;const keep={};for(const k of LOCALK)if(S[k]!==undefined)keep[k]=S[k];const n=Object.assign(m,keep);migrate(n);if(n.notes.length>40)n.notes.length=40;
+ STORE.households.own=n;if(STORE.current==='own')S=n;if(S.me&&!member(S.me))S.me=null;save(true);render()}
+const uiBusy=()=>!ovl.hidden||!$('#ob').hidden;
+async function syncNow(){if(!cloudOn())return;if(SY.busy){SY.again=true;return}if(!navigator.onLine){setSync('offline');return}
+ SY.busy=true;if(SY.st!=='ok')setSync('busy');const c=S.cloud;let changed=false;
+ try{for(let i=0;i<6;i++){
+   const local=shareable(S),base=getBase();
+   if(base&&jeq(local,base)){const rev=await rpc('wh_rev',{p_id:c.id,p_secret:c.secret});if(rev===-2)throw Object.assign(new Error('gone'),{gone:1});if(rev===c.rev)break}
+   else{setSync('busy');const r=await rpc('wh_save',{p_id:c.id,p_secret:c.secret,p_rev:c.rev,p_data:local});if(r===-2)throw Object.assign(new Error('gone'),{gone:1});if(r>0){c.rev=r;setBase(local);save(true);wsSend(r);break}}
+   if(uiBusy()){SY.again=true;SY.defer=true;break}
+   const g=await rpc('wh_get',{p_id:c.id,p_secret:c.secret});
+   const mine=shareable(S),merged=merge3(base||{},mine,g.data,'');
+   c.rev=g.rev;c.code=g.code;setBase(g.data);
+   if(!jeq(merged,mine)){applyRemote(merged);changed=true}else save(true);
+   if(jeq(merged,g.data))break}
+  setSync('ok');if(changed&&ROUTE==='start'&&!uiBusy())syncBadge()}
+ catch(e){if(e.gone){wsClose();delete S.cloud;save(true);render();toast('Der gemeinsame Haushalt wurde nicht gefunden. Die Daten bleiben auf diesem Gerät.')}
+  else{setSync(navigator.onLine?'error':'offline');SY.again=false;clearTimeout(SY.retry);SY.retry=setTimeout(()=>scheduleSync(0),15000)}}
+ finally{SY.busy=false;if(SY.again){const d=SY.defer;SY.again=SY.defer=false;scheduleSync(d?2500:300)}}}
+// Echtzeit: Supabase Realtime (Broadcast) meldet nur „es gibt Neues“ – Daten kommen immer über die geprüften Funktionen.
+async function chanName(){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.cloud.secret+':wirhaus'));return 'wh-'+[...new Uint8Array(h)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')}
+function wsClose(){const ws=SY.ws;SY.ws=null;SY.wsOk=false;clearInterval(SY.hb);if(ws){ws.onclose=null;try{ws.close()}catch(e){}}}
+async function wsOpen(){wsClose();if(!cloudOn()||!window.WebSocket||!window.crypto||!crypto.subtle)return;let ch;try{ch=await chanName()}catch(e){return}SY.ch=ch;
+ let ws;try{ws=new WebSocket(SB_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+SB_KEY+'&vsn=1.0.0')}catch(e){return}SY.ws=ws;
+ const send=o=>{try{ws.send(J(Object.assign(o,{ref:String(SY.ref++)})))}catch(e){}};
+ ws.onopen=()=>{send({topic:'realtime:'+ch,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}}});SY.hb=setInterval(()=>send({topic:'phoenix',event:'heartbeat',payload:{}}),25000)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.event==='phx_reply'&&m.topic==='realtime:'+ch&&m.payload&&m.payload.status==='ok'){if(!SY.wsOk){SY.wsOk=true;scheduleSync(0)}}
+  else if(m.event==='broadcast'&&m.payload&&m.payload.event==='rev'){const r=+((m.payload.payload||{}).rev);if(cloudOn()&&r>S.cloud.rev)scheduleSync(50)}};
+ ws.onclose=()=>{if(SY.ws!==ws)return;SY.ws=null;SY.wsOk=false;clearInterval(SY.hb);setTimeout(()=>{if(cloudOn()&&!SY.ws)wsOpen()},5000)};
+ ws.onerror=()=>{}}
+function wsSend(rev){const ws=SY.ws;if(ws&&SY.wsOk)try{ws.send(J({topic:'realtime:'+SY.ch,event:'broadcast',payload:{type:'broadcast',event:'rev',payload:{rev}},ref:String(SY.ref++)}))}catch(e){}}
+function cloudStart(){syncBadge();if(!cloudOn())return;wsOpen();syncNow()}
+setInterval(()=>{if(!cloudOn()||document.visibilityState!=='visible')return;SY.tick++;if(!SY.wsOk||SY.tick%6===0)syncNow()},10000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudOn()){if(!SY.ws)wsOpen();syncNow()}});
+window.addEventListener('online',()=>{if(cloudOn()){if(!SY.ws)wsOpen();syncNow()}});
+window.addEventListener('offline',()=>{if(cloudOn())setSync('offline')});
+
+async function shareHousehold(){if(cloudOn())return S.cloud;if(STORE.current!=='own')throw new Error('Nur euer eigener Haushalt kann geteilt werden.');
+ const data=shareable(S),r=await rpc('wh_create',{p_data:data});S.cloud={id:r.id,secret:r.secret,code:r.code,rev:r.rev};setBase(data,r.id);log(`${mName(S.me)||'Jemand'} hat den Haushalt geteilt`);save(true);cloudStart();return S.cloud}
+async function joinHousehold(code){const r=await rpc('wh_join',{p_code:code});wsClose();
+ const h=jclone(r.data);migrate(h);h.cloud={id:r.id,secret:r.secret,code:r.code,rev:r.rev};h.me=null;h.welcome=false;h.demo=false;
+ setBase(r.data,r.id);STORE.households.own=h;STORE.current='own';S=h;obDone();save(true);cloudStart();return h}
+const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
+const joinLink=()=>`https://private5569.github.io/WirHaus/?code=${S.cloud.code}`;
+const joinText=()=>`Komm in unser WirHaus „${S.name}“! 🏠 Dort teilen wir Aufgaben, Termine und die Einkaufsliste. Einfach antippen: ${joinLink()} – oder in WirHaus den Code ${fmtCode(S.cloud.code)} eingeben.`;
+function withCloud(fn){if(TEST||cloudOn()||STORE.current!=='own'){fn();return}toast('Haushalt wird geteilt …');shareHousehold().then(fn,()=>{toast('Gerade keine Verbindung – Einladung erst mal ohne gemeinsamen Haushalt');fn()})}
+function joinSheet(code){openSheet('Einladungscode eingeben',`<form data-form="join" style="display:grid;gap:10px"><p style="margin:0">Den Code hast du per WhatsApp oder SMS bekommen.</p><label class="fld" for="join-in">Code<input id="join-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. 4U96-C25X" maxlength="12" value="${esc(code?fmtCode(String(code).toUpperCase().replace(/[^A-Z0-9]/g,'')):'')}"></label>${S.demo?'':`<p class="note" style="margin:0">Der bisherige Haushalt „${esc(S.name)}“ auf diesem Gerät wird durch den gemeinsamen ersetzt.</p>`}<p class="err" id="join-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button class="btn" type="submit" id="join-btn">Beitreten</button></div></form>`)}
+function whoAmISheet(){openSheet('Wer bist du?',`<p style="margin-top:0">Willkommen in „${esc(S.name)}“! Tippe auf deinen Namen.</p><div class="rows">${S.members.map(m=>`<button class="row" style="width:100%;text-align:left" data-act="join-me" data-id="${esc(m.id)}">${av(m)}<span class="tmain" style="min-height:0"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}${m.invited?' · eingeladen':''}</span></span></button>`).join('')}</div><button class="btn sec2" data-act="join-new" style="width:100%;margin-top:12px">${ic('plus')}Ich stehe noch nicht drin</button>`)}
+function syncCard(){if(STORE.current!=='own')return '';
+ if(!cloudOn())return `<section class="card" id="sync-card"><h2>Gemeinsamer Haushalt</h2><p class="note" style="margin:4px 0 12px">Damit alle dasselbe sehen: Haushalt teilen und den Code an Partner und Kinder schicken. Ohne Konto, ohne E-Mail. Gespeichert wird in Frankfurt (EU).</p><div class="acts stack"><button class="btn" data-act="cloud-share">${ic('users')}Haushalt teilen</button><button class="btn sec2" data-act="join-code">Ich habe einen Code</button></div></section>`;
+ const m=SYNCTXT[SY.st]||SYNCTXT.busy;
+ return `<section class="card" id="sync-card"><div class="sec"><h2>Gemeinsamer Haushalt</h2><span class="pill ${SY.st==='ok'?'ok':'warn'}" id="sync-pill">${m[1]}</span></div><p class="note" style="margin:4px 0 10px">Alle Geräte mit diesem Code sehen dasselbe – Änderungen kommen in Sekunden an.</p>
+  <div class="code-big" aria-label="Einladungscode">${esc(fmtCode(S.cloud.code))}</div>
+  <div class="acts stack" style="margin-top:12px"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(joinText())}" target="_blank" rel="noopener">${ic('mail')}Code per WhatsApp schicken</a><button class="btn sec2" data-act="copy-invite" data-txt="${esc(joinText())}">Einladung kopieren</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn small sec2" data-act="cloud-sync">${ic('repeat')}Jetzt abgleichen</button><button class="btn small sec2" data-act="cloud-leave">Gerät trennen</button></div></section>`}
+KIDBLOCK.add('cloud-leave');
+Object.assign(A,{
+ 'cloud-share':el=>{el.disabled=true;el.textContent='Wird geteilt …';shareHousehold().then(()=>{toast('Euer Haushalt ist jetzt geteilt');render()},e=>{el.disabled=false;toast(navigator.onLine?'Teilen hat nicht geklappt: '+e.message:'Keine Internetverbindung');render()})},
+ 'join-code':()=>joinSheet(''),
+ 'cloud-sync':()=>{if(!navigator.onLine){toast('Keine Internetverbindung');return}SY.again=false;syncNow().then(()=>toast(SY.st==='ok'?'Alles abgeglichen ✓':'Abgleich hat nicht geklappt'))},
+ 'cloud-leave':()=>openSheet('Dieses Gerät trennen?',`<p style="margin-top:0">Dieses Gerät bekommt dann keine Änderungen mehr. Die anderen behalten den gemeinsamen Haushalt. Mit dem Code ${esc(fmtCode(S.cloud.code))} kannst du jederzeit wieder beitreten.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn danger" data-act="cloud-leave-yes">Trennen</button></div>`),
+ 'cloud-leave-yes':()=>{wsClose();delete S.cloud;closeSheet();save(true);toast('Gerät getrennt');render()},
+ 'join-me':el=>{const m=member(el.dataset.id);if(!m)return;S.me=m.id;if(m.invited){m.invited=false;log(`${m.name} ist dem Haushalt beigetreten`)}closeSheet();toast(`Hallo ${m.name}! Ihr seid jetzt verbunden.`);go('start');save()},
+ 'join-new':()=>{closeSheet();memberSheet(null)}
+});
+XFORM.join=()=>{const v=$('#join-in').value.trim(),err=$('#join-err'),b=$('#join-btn');if(v.replace(/[^A-Za-z0-9]/g,'').length!==8){err.textContent='Der Code hat 8 Zeichen, z. B. 4U96-C25X.';return}
+ if(!navigator.onLine){err.textContent='Keine Internetverbindung.';return}b.disabled=true;b.textContent='Verbinde …';
+ joinHousehold(v).then(()=>{closeSheet();render();whoAmISheet()},e=>{b.disabled=false;b.textContent='Beitreten';err.textContent=/unbekannt/i.test(e.message)?'Diesen Code gibt es nicht. Bitte noch einmal prüfen.':'Verbindung hat nicht geklappt. Bitte gleich noch einmal versuchen.'})};
+const JOIN=(()=>{try{return(new URLSearchParams(location.search).get('code')||'').trim()}catch(e){return''}})();
+
 // ================= Selbsttest =================
 let LASTTEST=null;
 function runSelfTest(){
@@ -1236,6 +1352,14 @@ function runSelfTest(){
    const ok=r.n===2&&m&&m.type==='muell'&&m.repeat==='biweekly'&&e&&e.time==='19:30'&&e.type==='familie'&&again.n===0;h.events=h.events.filter(x=>!x.title.endsWith('(Test)')||x.title==='Hochzeitstag (Test)');return ok});
   step('Rezept in die Einkaufsliste einfügen',()=>{go('einkauf');click('[data-act="paste-list"]');sheet.querySelector('#paste-txt').value='• 200 g Dinkelmehl (fein)\n3 Wachteleier\n1 Bund Kerbel, gehackt\n\n2. 1 Prise Meersalz';sheet.querySelector('form').requestSubmit();
    const L=['Dinkelmehl','Wachteleier','Kerbel','Meersalz'],f=t=>h.shop.find(y=>y.title===t&&!y.done);const ok=f(L[0])&&f(L[0]).qty==='200 g'&&f(L[1])&&f(L[1]).qty==='3'&&f(L[2])&&f(L[2]).qty==='1 Bund'&&f(L[3])&&f(L[3]).qty==='1 Prise'&&ovl.hidden;h.shop=h.shop.filter(y=>!L.includes(y.title));return ok});
+  step('Sync: Änderungen von zwei Handys zusammenführen',()=>{const b={name:'X',tasks:[{id:'a',t:1},{id:'b',t:1},{id:'c',t:1}],shop:[{id:'s1'}],settings:{x:1,y:1},favs:[{title:'Milch'}],coll:{geraete:[{id:'g1',n:1}]}};
+   const l=jclone(b),r=jclone(b);l.tasks[0].t=2;l.tasks.push({id:'d',t:1});l.tasks=l.tasks.filter(x=>x.id!=='c');l.settings.x=2;l.shop.unshift({id:'s2'});l.favs.push({title:'Brot'});l.coll.geraete[0].n=5;
+   r.tasks[1].t=3;r.tasks.push({id:'e',t:1});r.settings.y=3;r.name='Y';r.shop.unshift({id:'s3'});r.coll.geraete.push({id:'g2',n:1});
+   const m=merge3(b,l,r,'');const l2=jclone(b),r2=jclone(b);l2.tasks=l2.tasks.filter(x=>x.id!=='b');r2.tasks[1].t=9;const m2=merge3(b,l2,r2,'');
+   const l3=jclone(b),r3=jclone(b);r3.tasks=r3.tasks.filter(x=>x.id!=='a');const m3=merge3(b,l3,r3,'');
+   return m.tasks.map(x=>x.id).join()==='a,b,d,e'&&m.tasks[0].t===2&&m.tasks[1].t===3&&m.settings.x===2&&m.settings.y===3&&m.name==='Y'&&m.shop.map(x=>x.id).join()==='s3,s2,s1'&&m.favs.length===2&&m.coll.geraete.length===2&&m.coll.geraete[0].n===5
+    &&m2.tasks.some(x=>x.id==='b'&&x.t===9)&&m3.tasks.map(x=>x.id).join()==='b,c'});
+  step('Sync: Profil und Schlüssel bleiben auf dem Gerät',()=>{const x=shareable(Object.assign({},h,{cloud:{id:'1',secret:'geheim'},welcome:true}));return!('me'in x)&&!('cloud'in x)&&!('welcome'in x)&&!J(x).includes('geheim')&&x.tasks.length===h.tasks.length&&!cloudOn()});
   step('Einrichtung: alle Schritte durchklicken',()=>{obStart(1);const nx=()=>click('#ob [data-act="ob-next"]');const s=[];nx();s.push(OB.step===2);click('#ob [data-k="haustiere"]');nx();nx();s.push(OB.step===3&&OB.err.length>0);
    const n=document.querySelector('#ob-name');n.value='Sam';n.dispatchEvent(new Event('input',{bubbles:true}));nx();s.push(OB.step===4);
    document.querySelector('#ob-mem-name').value='Kim';document.querySelector('#ob-mem-role').value='Partner/in';click('#ob [data-act="ob-add"]');document.querySelector('#ob-mem-name').value='Ole';document.querySelector('#ob-mem-role').value='Kind';click('#ob [data-act="ob-add"]');
@@ -1263,9 +1387,10 @@ const FRESH=load();autoRepeatShop();
 const h0=(location.hash||'').slice(1);
 if(h0==='selbsttest'){runSelfTest();ROUTE='test'}else if(h0&&(P[h0]||h0.startsWith('c-'))&&h0!=='test')ROUTE=h0;
 render();save();
-if(!FRESH)obDone();
+if(!FRESH||JOIN)obDone();
 if(h0==='willkommen'||(FRESH&&!obSeen()&&h0!=='selbsttest'))obStart(1);
-$('#ver-side').textContent=`WirHaus ${APP_VERSION}${IS_ONLINE_SITE?'':' · Vorschau'}. Daten bleiben auf diesem Gerät.`;
+$('#ver-side').textContent=`WirHaus ${APP_VERSION}${IS_ONLINE_SITE?'':' · Vorschau'}.`;
+if(h0!=='selbsttest'){cloudStart();if(JOIN){try{history.replaceState(null,'',location.pathname+(NS?'?ns='+NS:'')+location.hash)}catch(e){}if(!(cloudOn()&&S.cloud.code===JOIN.toUpperCase().replace(/[^A-Z0-9]/g,'')))joinSheet(JOIN)}}
 updatedToast();startUpdateChecks();
 }
 </script>

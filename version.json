@@ -1,11 +1,10 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "datum": "2026-12-07",
   "neu": [
-    "Aufgaben verschieben oder diesmal auslassen – nichts bleibt rot stehen",
-    "Kinder dürfen abhaken, aber nichts löschen – mit Eltern-PIN",
-    "Sterne für Kinder und „Diese Woche geschafft“ für alle",
-    "Termine mit Erinnerung in den Handy-Kalender übernehmen, Müllkalender der Stadt importieren",
-    "Rezept einfügen – Zutaten landen auf der Einkaufsliste"
+    "Gemeinsamer Haushalt: alle in der Familie sehen dasselbe – Änderungen sind in Sekunden auf allen Handys",
+    "Beitreten per Link oder Code – ohne Konto, ohne E-Mail",
+    "Grüner Haken oben zeigt: alles gespeichert. Funktioniert auch offline",
+    "Einladungen enthalten jetzt den Link zum gemeinsamen Haushalt"
   ]
 }
