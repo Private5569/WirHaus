@@ -1,10 +1,10 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "datum": "2026-12-07",
   "neu": [
-    "Gemeinsamer Haushalt: alle in der Familie sehen dasselbe – Änderungen sind in Sekunden auf allen Handys",
-    "Beitreten per Link oder Code – ohne Konto, ohne E-Mail",
-    "Grüner Haken oben zeigt: alles gespeichert. Funktioniert auch offline",
-    "Einladungen enthalten jetzt den Link zum gemeinsamen Haushalt"
+    "Erinnerungen aufs Handy – auch wenn WirHaus geschlossen ist",
+    "Morgens um 7 Uhr: deine Aufgaben für heute",
+    "Abends um 19 Uhr: was morgen ansteht – Müllabfuhr (auch an Feiertagen richtig), Termine, Geburtstage",
+    "Einschalten unter Einstellungen → Erinnerungen"
   ]
 }
