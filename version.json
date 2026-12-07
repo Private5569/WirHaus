@@ -1,10 +1,9 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "datum": "2026-12-07",
   "neu": [
-    "Hell oder Dunkel selbst wählen (Einstellungen > Darstellung)",
-    "Müllabfuhr eintragen: alle 2 Wochen, an Feiertagen automatisch verschoben",
-    "Feiertage rot im Kalender, passend zu eurem Bundesland",
-    "Aufgeräumte Formulare: gleich breite Felder und Knöpfe"
+    "Neue Einrichtung beim ersten Öffnen: in 2 Minuten zum eigenen Haushalt",
+    "WirHaus schlägt passende Routinen vor und verteilt sie fair",
+    "„WirHaus kennenlernen“: kurze Tour und Tipps jederzeit (Einstellungen)"
   ]
 }

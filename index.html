@@ -204,6 +204,45 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical
 td.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 .note{font-size:14px;color:var(--muted)}
+/* Erste Schritte (Einrichtung) */
+.ob{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ob[hidden]{display:none}
+.ob-in{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px 0}
+.ob-top{display:grid;grid-template-columns:44px minmax(0,1fr) 72px;align-items:center;gap:10px;margin-bottom:14px;min-height:44px}
+.ob-top small{display:block;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.ob-prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.ob-prog i{display:block;height:100%;background:var(--terra);border-radius:3px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.ob-top .link{justify-self:end}
+.ob-body{flex:1;animation:obin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes obin{from{opacity:0;transform:translateX(18px)}}
+.ob h1{font-size:30px;margin:4px 0 6px}
+.ob-foot{position:sticky;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding:16px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 26%);margin-top:18px}
+.ob-foot .btn{min-height:54px;width:100%;font-size:16.5px}
+.ob-hero{text-align:center;padding:30px 0 6px}
+.ob-logo{width:96px;height:96px;border-radius:28px;box-shadow:0 18px 40px -14px rgba(188,94,60,.7);animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.ob-list{display:grid;gap:10px;margin-top:18px}
+.ob-li{display:flex;gap:14px;align-items:center;background:var(--surface);border-radius:20px;padding:14px 16px;font-weight:600;line-height:1.35}
+.ob-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.ob-tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:20px;padding:14px;min-height:98px;font-weight:700;font-size:15px;line-height:1.25;transition:transform .2s,border-color .2s,background .2s}
+.ob-tile .ti{width:40px;height:40px}
+.ob-tile[aria-pressed=true]{border-color:var(--terra);background:var(--terraL)}
+.ob-tile[aria-pressed=true] .ti{background:var(--terra);color:#fff}
+.ob-tile:active{transform:scale(.96)}
+.ob-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 10px;margin-top:16px}.ob-form>*{grid-column:1/-1}.ob-form>.half{grid-column:auto}
+.swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.swatches button{aspect-ratio:1;border-radius:50%;min-height:34px}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.ob-row{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:10px 12px;margin-top:8px}
+.ob-sug{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:12px 14px;margin-top:8px;cursor:pointer}
+.ob-sug input{width:24px;height:24px;accent-color:var(--terra);flex:none}
+.ob-tut{text-align:center;padding:16px 0}
+.ob-tut .big{--c:#0A7AFF;width:116px;height:116px;border-radius:36px;margin:14px auto 20px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 60%,#fff),var(--c));box-shadow:0 18px 36px -16px var(--c);animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.ob-tut .big svg.i{width:54px;height:54px;stroke-width:1.9}
+.ob-tut p{max-width:380px;margin:8px auto 0;color:var(--muted);font-size:16.5px}
+.dots2{display:flex;justify-content:center;gap:8px;margin-top:22px}.dots2 i{width:8px;height:8px;border-radius:4px;background:var(--border);transition:width .3s,background .3s}.dots2 i.on{width:26px;background:var(--terra)}
+.welcome{background:linear-gradient(150deg,#0A7AFF,#A04FD9);color:#fff;margin-bottom:16px}
+.welcome h2,.welcome .m{color:#fff}.welcome .ib{background:rgba(255,255,255,.2);border:0;color:#fff;box-shadow:none}
+.hint.demo{background:var(--terraL);color:var(--terra)}
 .view{animation:in .2s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.view{animation:none}*{transition:none!important}}
@@ -273,6 +312,7 @@ td.n{text-align:right;white-space:nowrap}
 </div>
 <div class="ovl" id="ovl" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" id="sheet"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="WirHaus einrichten" hidden></div>
 <script>
 {
 // ================= Hilfsfunktionen =================
@@ -443,8 +483,11 @@ function seedOwn(){
 
 function load(){
  try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.households&&s.households[s.current])STORE=s}}catch(e){}
- if(!STORE){const own=seedOwn();STORE={v:2,current:'own',households:{own}}}
+ let fresh=false;
+ if(!STORE){const own=seedOwn();own.demo=true;STORE={v:2,current:'own',households:{own}};fresh=true}
  S=STORE.households[STORE.current];migrate(S);
+ if(S.demo===undefined)S.demo=S.name==='Familie Müller'&&S.members.some(m=>m.name==='Anna')&&S.members.some(m=>m.name==='Peter');
+ return fresh;
 }
 function migrate(h){for(const m of h.members||[]){let i=OLDCOLORS.indexOf(m.color);if(i<0)i=EARTHCOLORS.indexOf(m.color);if(i>=0)m.color=COLORS[i]}h.coll=h.coll||{};for(const k in COLL)h.coll[k]=h.coll[k]||[];h.modules=h.modules||{};for(const k of MODS)h.modules[k]=!!h.modules[k];h.notes=h.notes||[];h.favs=h.favs||[];h.shopRepeat=h.shopRepeat||[];h.invites=h.invites||[];h.settings=Object.assign({kidsHalf:true,remTasks:true,remEvents:true,remBirthdays:true,remHome:true,land:''},h.settings||{})}
 function save(){if(TEST)return;try{localStorage.setItem(KEY,JSON.stringify(STORE))}catch(e){}}
@@ -523,6 +566,10 @@ P.start=()=>{
  const urgent=rem.filter(r=>r.k==='warn').length;
  const face=m=>{const ts=S.tasks.filter(x=>!x.done&&x.who===m.id&&x.due&&x.due<=t),away=isAway(m,t);
   return `<button class="face ${away?'away':''}" style="--c:${esc(m.color)}" data-act="person-tasks" data-id="${esc(m.id)}"><span class="big">${esc(m.name.slice(0,1).toUpperCase())}</span><span class="fb"><span class="fn">${esc(m.name)}${m.id===S.me?' (ich)':''}</span><span class="fs">${away?'Unterwegs bis '+esc(fmtShort(m.awayTo||m.awayFrom)):ts.length?ts.length+' offen':'Heute frei'}</span>${!away&&ts[0]?`<span class="ft">${esc(ts[0].title)}</span>`:''}</span></button>`};
+ const welcome=()=>{if(!S.welcome)return '';const others=active().filter(m=>m.id!==S.me&&m.role!=='Kind'),mu=S.events.some(e=>e.type==='muell'),wb='background:#fff;color:#0A5BD6';
+  return `<section class="card welcome"><div class="sec"><h2>Willkommen zuhause${me?', '+esc(me.name):''}!</h2><button class="ib" data-act="welcome-close" aria-label="Schließen">${ic('x')}</button></div>
+  <p class="m" style="margin:2px 0 14px">Das ist eure Startseite. ${S.tasks.filter(x=>!x.done).length} Aufgaben sind schon fair verteilt${mu?', die Müllabfuhr steht im Kalender':''}.</p>
+  <p style="margin:0 0 10px;font-weight:800">Jetzt gemeinsam starten</p><div class="acts stack">${others.length?others.map(m=>`<button class="btn" style="${wb}" data-act="ob-invite" data-id="${esc(m.id)}">${ic('mail')}${esc(m.name)} einladen</button>`).join(''):`<button class="btn" style="${wb}" data-act="invite">${ic('mail')}Jemanden einladen</button>`}<button class="btn" style="background:rgba(255,255,255,.18);color:#fff" data-act="welcome-close">Später</button></div></section>`};
  const nx=occ.find(o=>o.ev.time&&(o.date>t||(o.date===t&&o.ev.time>=String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'))));
  const live=()=>{if(!nx)return '';const e=nx.ev,[hh,mm]=e.time.split(':').map(Number),now=new Date(),mins=nx.date===t?hh*60+mm-(now.getHours()*60+now.getMinutes()):null;
   const cd=mins==null?dayLabel(nx.date):mins<60?'in '+mins+' Min':'in '+Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0');
@@ -530,6 +577,8 @@ P.start=()=>{
   return `<button class="live" ${e.auto?'data-act="noop"':`data-act="edit-event" data-id="${esc(e.id)}"`} aria-label="Nächster Termin: ${esc(e.title)} ${esc(cd)}"><span class="li" style="background:${evColor(e)}">${ic('cal')}</span><span class="lt"><b>${esc(e.title)}</b><span>${who} · ${esc(e.time)}</span></span><span class="lc">${esc(cd)}</span>${mins!=null?`<span class="lb"><i style="width:${Math.max(6,Math.min(96,100-mins/7.2))}%"></i></span>`:''}</button>`};
  return `<h1>${h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend'}${me?', '+esc(me.name):''}</h1>
  <p class="sub">${WD[new Date().getDay()]}, ${fmtDate(t)} · ${today.length?`heute ${today.length} ${today.length>1?'Aufgaben':'Aufgabe'}`:'heute alles erledigt'}${wk.length?`, ${wk.length} ${wk.length>1?'Termine':'Termin'} diese Woche`:''}</p>
+ ${S.demo?`<button class="hint demo" data-act="ob-open">${ic('house')}<span>Das ist eine Beispielfamilie. <u>Euren eigenen Haushalt einrichten</u> – dauert 2 Minuten.</span>${ic('right')}</button>`:''}
+ ${welcome()}
  ${live()}
  <section class="fam" aria-label="Wir heute"><div class="sec"><h2>Wir heute</h2><button class="link" data-act="invite">+ Einladen</button></div>
   <div class="faces" id="who-today">${active().map(face).join('')}</div></section>
@@ -605,7 +654,7 @@ P.zuhause=()=>{
  return `<h1>Mein Zuhause</h1><p class="sub">Alles rund ums Haus, was man sonst im Kopf behalten muss.</p>
  <section class="card home" style="margin-bottom:22px"><div class="sec"><h2>${esc(S.name)}</h2><button class="btn small" style="background:var(--bandInk);color:var(--band)" data-act="invite">${ic('mail')}Einladen</button></div>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">${S.members.map(m=>`<button data-act="edit-member" data-id="${esc(m.id)}" style="display:flex;align-items:center;gap:8px;color:var(--bandInk);background:var(--bandSoft);border-radius:99px;padding:4px 14px 4px 4px;min-height:42px">${av(m)}<span style="font-weight:800">${esc(m.name)}</span><span style="opacity:.8;font-size:13.5px">${esc(m.role)}${m.invited?' · eingeladen':''}${isAway(m,t)?' · unterwegs':''}</span></button>`).join('')}<button data-act="new-member" style="color:var(--bandInk);border:1.5px dashed rgba(255,246,238,.6);border-radius:99px;padding:4px 16px;min-height:42px;font-weight:800">+ Person</button></div></section>
- <h2 style="margin:6px 0 10px">Haus & Haushalt</h2><div class="tiles">${Object.keys(COLL).filter(k=>COLL[k].core).map(tile).join('')}</div>
+ <h2 style="margin:6px 0 10px">Haus & Haushalt</h2><div class="tiles">${Object.keys(COLL).filter(k=>COLL[k].core).map(tile).join('')}<button class="tile" data-act="tips"><span class="ti t2">${ic('star')}</span><span><span class="t">WirHaus kennenlernen</span><span class="m">Kurze Tour, Tipps und Erklärungen</span></span></button></div>
  <div class="sec" style="margin:24px 0 10px"><h2>Eure Extras</h2><button class="link" data-nav="einstellungen">Verwalten</button></div>
  <div class="tiles">${mods.map(tile).join('')}<button class="tile" data-nav="einstellungen" style="border-style:dashed"><span class="ti">${ic('plus')}</span><span><span class="t">Funktion hinzufügen</span><span class="m">Budget, Verträge, Haustiere, Putzplan, Urlaub und mehr</span></span></button></div>`;
 };
@@ -624,7 +673,7 @@ function collPage(k){
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION='0.3.3';
+const APP_VERSION='0.3.4';
 let UPDATE=null,UPDATE_LATER=false;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpdate(){const el=$('#upd');if(!el)return;if(!UPDATE||UPDATE_LATER){el.hidden=true;return}
@@ -676,6 +725,7 @@ P.einstellungen=()=>{
   <section class="card"><h2>Extras einschalten</h2><p class="note" style="margin:4px 0 6px">Nur was ihr braucht. Eingeschaltetes erscheint unter „Mein Zuhause“.</p>
    ${MODS.map(k=>sw(COLL[k].icon,COLL[k].title,COLL[k].desc,S.modules[k],`data-mod="${k}"`)).join('')}</section>
   <div style="display:grid;gap:16px;align-content:start">
+   ${learnCard()}
    <section class="card" id="look-card"><h2>Darstellung</h2><p class="note" style="margin:4px 0 10px">Gilt für dieses Gerät.</p>
     <div class="seg" role="group" aria-label="Darstellung">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button data-act="theme" data-v="${v}" aria-pressed="${THEME===v}">${l}</button>`).join('')}</div>
     <label class="fld" style="margin-top:16px">Feiertage im Kalender<select data-change="land">${LANDS.map(([k,l])=>`<option value="${k}" ${(st.land||'')===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label></section>
@@ -771,7 +821,7 @@ const fmtPhone=p=>p?p.replace(/^(\+\d{2})(\d{3,4})(\d+)$/,'$1 $2 $3'):'';
 function inviteText(m){return `Hallo ${m.name}, komm in unser WirHaus „${S.name}“! 🏠 Dort teilen wir Aufgaben, Termine und die Einkaufsliste. Dein Einladungscode: ${m.code}`}
 function inviteSentSheet(m){const txt=inviteText(m),enc=encodeURIComponent(txt),num=m.phone||'';
  const send=num?`<a class="btn wa" href="https://wa.me/${num.slice(1)}?text=${enc}" target="_blank" rel="noopener">${ic('mail')}Per WhatsApp senden</a><a class="btn" href="sms:${num}?&body=${enc}" target="_blank" rel="noopener">${ic('mail')}Per SMS senden</a>`:`<a class="btn wa" href="https://wa.me/?text=${enc}" target="_blank" rel="noopener">${ic('mail')}WhatsApp öffnen</a>`;
- openSheet('Einladung an '+m.name,`<p>${num?`Handynummer: <b>${esc(fmtPhone(num))}</b>`:'Keine Handynummer hinterlegt – in WhatsApp wählst du den Kontakt selbst aus.'}</p><div class="card" style="font-weight:600">${esc(txt)}</div><div class="acts stack">${send}<button class="btn sec2" data-act="copy-invite" data-txt="${esc(txt)}">Text kopieren</button></div><div class="acts"><button class="btn sec2" data-act="accept-invite" data-id="${esc(m.id)}">Als beigetreten markieren</button><button class="btn sec2" data-act="edit-invited" data-id="${esc(m.id)}">Bearbeiten</button></div>`)}
+ openSheet('Einladung an '+m.name,`<p>${num?`Handynummer: <b>${esc(fmtPhone(num))}</b>`:'Keine Handynummer hinterlegt – in WhatsApp wählst du den Kontakt selbst aus.'}</p><div class="card" style="font-weight:600">${esc(txt)}</div><div class="acts stack">${send}<button class="btn sec2" data-act="copy-invite" data-txt="${esc(txt)}">Text kopieren</button></div>${m.invited?`<div class="acts"><button class="btn sec2" data-act="accept-invite" data-id="${esc(m.id)}">Als beigetreten markieren</button><button class="btn sec2" data-act="edit-invited" data-id="${esc(m.id)}">Bearbeiten</button></div>`:''}`)}
 function entrySheet(k,e){const c=COLL[k],isNew=!e;e=e||{};
  formSheet(isNew?c.title+': neuer Eintrag':'Eintrag bearbeiten',c.fields,e,v=>{const file=c.fields.find(f=>f.t==='file');
   const apply=()=>{if(isNew){S.coll[k].push({id:uid(),...v})}else Object.assign(e,v)};
@@ -795,6 +845,22 @@ const A={
  'fix-absent':()=>{const n=fixAbsent();toast(n?`${n} Aufgaben vertreten`:'Niemand muss vertreten werden');commit()},
  'new-event':el=>eventSheet(null,el.dataset.d),
  'new-muell':()=>eventSheet(null,null,{title:'Müllabfuhr',type:'muell',repeat:'biweekly',hol:'shift',time:'06:00'}),
+ 'ob-next':()=>obNext(),'ob-back':()=>obBack(),'ob-close':()=>obClose(),
+ 'ob-skip':()=>{if(OB.only)obClose();else obFinish()},
+ 'ob-demo':()=>{obDone();obClose();toast('Das ist die Beispielfamilie Müller – schau dich in Ruhe um')},
+ 'ob-int':el=>{const k=el.dataset.k;OB.int.has(k)?OB.int.delete(k):OB.int.add(k);el.setAttribute('aria-pressed',OB.int.has(k))},
+ 'ob-color':el=>{OB.me.color=el.dataset.c;obRender()},
+ 'ob-add':()=>obAddMem(),
+ 'ob-rm':el=>{OB.mem.splice(+el.dataset.i,1);obRender()},
+ 'ob-type':el=>{OB.type=el.dataset.t;OB.sug=null;obRender()},
+ 'ob-open':()=>obStart(1),
+ 'ob-tour':()=>obStart(7),
+ 'ob-redo':()=>{openSheet('Haushalt neu einrichten?',`<p>Du gehst die Einrichtung noch einmal durch. Erst am Ende wird „${esc(S.name)}“ durch den neuen Haushalt ersetzt – vorher kannst du jederzeit abbrechen.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn" data-act="ob-redo-yes">Los geht's</button></div>`)},
+ 'ob-redo-yes':()=>{closeSheet();obStart(1)},
+ tips:()=>openSheet('Tipps & Erklärungen',`<div style="display:grid;gap:8px">${TIPS.map(([q,a],i)=>`<details class="card" style="padding:14px 16px;background:var(--soft)" ${i?'':'open'}><summary style="font-weight:700;cursor:pointer">${esc(q)}</summary><p style="margin:8px 0 0;color:var(--muted)">${esc(a)}</p></details>`).join('')}</div><div class="acts" style="margin-top:14px"><button class="btn" data-act="ob-tour-from-tips">Kurze Tour starten</button></div>`),
+ 'ob-tour-from-tips':()=>{closeSheet();obStart(7)},
+ 'welcome-close':()=>{S.welcome=false;commit()},
+ 'ob-invite':el=>{const m=member(el.dataset.id);if(!m)return;m.code=m.code||newCode();save();inviteSentSheet(m)},
  theme:el=>{THEME=el.dataset.v;try{localStorage.setItem('wirhaus-theme',THEME)}catch(e){}applyTheme();render()},
  'edit-event':el=>eventSheet(S.events.find(x=>x.id===el.dataset.id)),
  'del-event':()=>{removeWithUndo(S.events,S.events.find(x=>x.id===sheet.dataset.id),'Termin');closeSheet();commit()},
@@ -915,6 +981,103 @@ function genHousehold(i,lite){
  S=prev;return h;
 }
 
+// ================= Erste Schritte: Einrichtung beim ersten Öffnen =================
+const INTERESTS=[['fair','Aufgaben fair verteilen','users'],['termine','Termine & Kalender','cal'],['einkauf','Gemeinsam einkaufen','cart'],['putzplan','Putzplan','broom','putzplan'],['kinder','Kinder organisieren','child','kinder'],['haustiere','Haustiere','paw','haustiere'],['budget','Ausgaben im Blick','wallet','budget'],['vertraege','Verträge & Abos','sub','vertraege'],['geschenke','Geschenke & Geburtstage','gift','geschenke'],['urlaub','Urlaub planen','plane','urlaub'],['ablage','Dokumente ablegen','folder','ablage'],['notfall','Notfallinfos','sos','notfall']];
+const HTYPES=[['familie','Familie mit Kindern','child'],['allein-erz','Alleinerziehend','users'],['paar','Paar','users'],['wg','WG','house'],['allein','Ich wohne allein','home']];
+const TUT=[['home','#0A7AFF','Eure Startseite','Jede Person hat oben eine eigene Karte. Dort siehst du sofort, wer heute was zu tun hat. Tippe eine Karte an für ihre Aufgaben.'],
+ ['check','#28A745','Abhaken','Tippe auf den Kreis vor einer Aufgabe – fertig. Was sich wiederholt, plant WirHaus von selbst neu ein.'],
+ ['plus','#F26B1D','Schnell eintragen','Neue Aufgabe oder neuer Termin? Unter „Aufgaben“ oder „Kalender“ eintippen. Ohne Namen verteilt WirHaus fair.'],
+ ['bell','#A04FD9','Erinnerungen','Die Glocke oben zeigt, was heute wichtig ist: Überfälliges, Termine, Geburtstage und Fristen.'],
+ ['cart','#F0365E','Zusammen einkaufen','Alle schreiben auf dieselbe Liste. Im Laden einfach abhaken – zuhause sieht man es sofort.']];
+const OBSTEPS=7;let OB=null;
+const obDone=()=>{try{localStorage.setItem('wirhaus-onboarded','1')}catch(e){}};
+const obSeen=()=>{try{return!!localStorage.getItem('wirhaus-onboarded')}catch(e){return false}};
+const newCode=()=>'WH-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+function obStart(step){OB={step:step||1,int:new Set(['fair','termine','einkauf']),me:{name:'',role:'Mama',color:COLORS[0],birthday:''},mem:[],type:'',name:'',land:(S&&S.settings&&S.settings.land)||'',sug:null,muell:{on:true,wd:'2',every:'biweekly',kind:'Restmüll'},tut:0,only:step===7,err:''};const o=$('#ob');o.hidden=false;document.body.style.overflow='hidden';obRender()}
+function obClose(){OB=null;const o=$('#ob');o.hidden=true;o.innerHTML='';document.body.style.overflow=''}
+function obSuggest(){const kids=OB.mem.some(m=>m.role==='Kind'),pets=OB.int.has('haustiere');
+ const L=[['Müll rausbringen','weekly'],['Spülmaschine ausräumen','daily'],['Wäsche waschen','weekly'],['Bad putzen','weekly'],['Staubsaugen','weekly'],['Großeinkauf erledigen','weekly'],['Bettwäsche wechseln','biweekly'],['Pflanzen gießen','weekly',0,0],['Rechnungen prüfen','monthly',0,0]];
+ if(OB.type==='wg')L.push(['Gemeinsame Küche putzen','weekly']);
+ if(kids)L.push(['Schulranzen packen','daily',1],['Kinderzimmer aufräumen','weekly',1],['Pausenbrote vorbereiten','daily'],['Elternbriefe durchsehen','weekly']);
+ if(pets)L.push(['Haustier füttern','daily'],['Tierarzt-Termine prüfen','monthly',0,0]);
+ const old=OB.sug?Object.fromEntries(OB.sug.map(s=>[s.title,s.on])):{};
+ OB.sug=L.map(([title,repeat,kid,on])=>({title,repeat,kid:!!kid,on:title in old?old[title]:on!==0}))}
+function obBuild(o){
+ const type=o.type==='allein-erz'?'familie':o.type||'familie';
+ const h=baseHousehold(o.name.trim()||(type==='familie'?'Unsere Familie':'Unser Zuhause'),type);h.settings.land=o.land||'';
+ const me=addMember(h,o.me.name.trim(),o.me.role,o.me.birthday||'',{color:o.me.color});h.me=me.id;
+ const free=COLORS.filter(c=>c!==o.me.color);o.mem.forEach((x,i)=>addMember(h,x.name,x.role,'',{color:free[i%free.length],phone:x.phone||''}));
+ INTERESTS.forEach(([k,,,mod])=>{if(mod&&o.int.has(k))h.modules[mod]=true});
+ const prev=S;S=h;const t=TODAY(),kids=h.members.filter(m=>m.role==='Kind');let n=0;
+ const push=(title,repeat,who)=>{const due=repeat==='daily'?t:addDays(t,n++%(repeat==='weekly'?7:repeat==='biweekly'?14:repeat==='monthly'?28:1));h.tasks.push({id:uid(),title,who:who||pickFair(due),due,prio:'normal',repeat,rotate:!who,remind:true,done:false,doneAt:'',doneBy:''})};
+ for(const s of (o.sug||[]).filter(s=>s.on)){if(s.kid&&kids.length)kids.forEach(k=>push(kids.length>1?`${s.title} (${k.name})`:s.title,s.repeat,k.id));else push(s.title,s.repeat)}
+ if(o.muell&&o.muell.on){let d=t;for(let g=0;g<7&&parse(d).getDay()!==+o.muell.wd;g++)d=addDays(d,1);h.events.push({id:uid(),title:o.muell.kind+'-Abfuhr',date:d,time:'06:00',type:'muell',members:[],repeat:o.muell.every,hol:'shift',remind:true,note:''})}
+ h.welcome=true;S=prev;return h}
+function obFinish(){const h=obBuild(OB);STORE.households.own=h;STORE.current='own';S=h;migrate(S);CAL=null;FILTER='alle';obDone();obClose();save();go('start');toast('Euer WirHaus ist eingerichtet')}
+function obNext(){const o=OB;o.err='';
+ if(o.step===3&&!o.me.name.trim()){o.err='Bitte gib deinen Namen ein.';return obRender()}
+ if(o.step===4){const i=$('#ob-mem-name');if(i&&i.value.trim())obAddMem()}
+ if(o.step===4&&!o.type){const kids=o.mem.some(m=>m.role==='Kind'),adults=o.mem.filter(m=>m.role!=='Kind').length;o.type=kids?(adults?'familie':'allein-erz'):adults===1&&o.mem.length===1?'paar':o.mem.length?'wg':'allein'}
+ if(o.step===5)obSuggest();
+ if(o.step===7){if(o.tut<TUT.length-1){o.tut++;return obRender()}if(o.only){obClose();return}return obFinish()}
+ o.step++;obRender();const el=$('#ob');if(el)el.scrollTop=0}
+function obBack(){const o=OB;o.err='';if(o.step===7&&o.tut>0){o.tut--;return obRender()}if(o.step===7&&o.only)return obClose();if(o.step>1){o.step--;obRender()}}
+function obAddMem(){const i=$('#ob-mem-name'),r=$('#ob-mem-role');const name=i?i.value.trim():'';if(!name){OB.err='Bitte einen Namen eingeben.';return obRender()}OB.mem.push({name,role:r?r.value:'Kind'});OB.err='';obRender();const n=$('#ob-mem-name');if(n&&!TEST)n.focus()}
+function obRender(){const o=OB,el=$('#ob');if(!o||!el)return;
+ const sel=(v,list,attr)=>`<select ${attr}>${list.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}" ${String(v)===String(a)?'selected':''}>${esc(b)}</option>`}).join('')}</select>`;
+ const err=o.err?`<p class="err" role="alert" style="margin-top:10px">${esc(o.err)}</p>`:'';
+ const back=`<button class="btn sec2" data-act="ob-back">Zurück</button>`,next=l=>`<button class="btn" data-act="ob-next">${l||'Weiter'}</button>`;
+ let body='',foot='';
+ if(o.step===1){body=`<div class="ob-hero"><svg class="ob-logo"><use href="#logo"/></svg><h1 style="margin-top:22px">Willkommen bei WirHaus</h1><p class="sub" style="margin:6px auto 0;max-width:400px">Die App, die euren Haushalt mitdenkt – damit nicht alles an einer Person hängen bleibt.</p></div>
+  <div class="ob-list"><div class="ob-li"><span class="ti">${ic('users')}</span>Wer macht was – fair verteilt, auch wenn jemand unterwegs ist</div><div class="ob-li"><span class="ti t2">${ic('cal')}</span>Termine, Müllabfuhr und Feiertage an einem Ort</div><div class="ob-li"><span class="ti">${ic('bell')}</span>Erinnert die Richtigen – nicht immer dieselbe Person</div></div>
+  <p class="note" style="text-align:center;margin-top:16px">In 2 Minuten eingerichtet. Eure Daten bleiben auf eurem Gerät.</p>`;
+  foot=`<button class="btn sec2" data-act="ob-demo">Nur umschauen</button>${next("Los geht's")}`}
+ else if(o.step===2){body=`<h1>Was soll WirHaus euch abnehmen?</h1><p class="sub" style="margin:0">Wähle alles, was passt. Du kannst es später jederzeit ändern.</p>
+  <div class="ob-grid">${INTERESTS.map(([k,l,icn])=>`<button class="ob-tile" data-act="ob-int" data-k="${k}" aria-pressed="${o.int.has(k)}"><span class="ti">${ic(icn)}</span>${l}</button>`).join('')}</div>`;foot=back+next()}
+ else if(o.step===3){const ini=(o.me.name.trim()[0]||'?').toUpperCase();
+  body=`<h1>Wer bist du?</h1><p class="sub" style="margin:0">So erkennt dich deine Familie in WirHaus.</p>
+  <div style="display:flex;justify-content:center;margin-top:16px"><div class="face" style="--c:${esc(o.me.color)};flex:none;width:136px"><span class="big" id="ob-prev-i">${esc(ini)}</span><span class="fb"><span class="fn" id="ob-prev-n">${esc(o.me.name.trim()||'Dein Name')}</span><span class="fs">${esc(o.me.role)}</span></span></div></div>
+  <div class="ob-form"><label class="fld">Dein Vorname *<input id="ob-name" data-ob="me.name" value="${esc(o.me.name)}" autocomplete="given-name" placeholder="z. B. Sandra"></label>
+  <label class="fld half">Ich bin${sel(o.me.role,ROLES.filter(r=>r!=='Kind'),'data-ob="me.role" data-rerender="1"')}</label><label class="fld half">Geburtstag<input type="date" data-ob="me.birthday" value="${esc(o.me.birthday)}"></label>
+  <div class="fld">Deine Farbe<div class="swatches" role="group" aria-label="Farbe">${COLORS.map((c,i)=>`<button data-act="ob-color" data-c="${c}" aria-pressed="${o.me.color===c}" aria-label="${['Grün','Orange','Blau','Lila','Gelb','Pink','Türkis','Grau'][i]}" style="background:${c}"></button>`).join('')}</div></div></div>${err}`;foot=back+next()}
+ else if(o.step===4){body=`<h1>Wer wohnt mit dir?</h1><p class="sub" style="margin:0">Trag alle ein – auch Kinder ohne eigenes Handy. Einladen kannst du sie am Ende.</p>
+  ${o.mem.map((m,i)=>`<div class="ob-row"><span class="av" style="background:${COLORS.filter(c=>c!==o.me.color)[i%7]}">${esc(m.name[0].toUpperCase())}</span><span class="tmain" style="min-height:0"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}</span></span><button class="ib" data-act="ob-rm" data-i="${i}" aria-label="${esc(m.name)} entfernen">${ic('x')}</button></div>`).join('')}
+  <div class="ob-form"><label class="fld">Name<input id="ob-mem-name" placeholder="z. B. Markus" autocomplete="off"></label>
+  <label class="fld half">Rolle${sel(o.mem.some(m=>m.role!=='Kind')?'Kind':'Partner/in',ROLES,'id="ob-mem-role"')}</label><div class="fld half"><span>&nbsp;</span><button class="btn sec2" data-act="ob-add" style="min-height:50px">${ic('plus')}Hinzufügen</button></div></div>${err}
+  ${o.mem.length?'':'<p class="note" style="margin-top:14px">Du wohnst allein? Dann einfach auf „Weiter“.</p>'}`;foot=back+next()}
+ else if(o.step===5){body=`<h1>Was für ein Haushalt seid ihr?</h1><p class="sub" style="margin:0">Danach richten sich unsere Vorschläge.</p>
+  <div class="ob-grid">${HTYPES.map(([k,l,icn])=>`<button class="ob-tile" data-act="ob-type" data-t="${k}" aria-pressed="${o.type===k}"><span class="ti">${ic(icn)}</span>${l}</button>`).join('')}</div>
+  <div class="ob-form"><label class="fld">Name eures Haushalts<input data-ob="name" value="${esc(o.name)}" placeholder="z. B. Familie Becker"></label>
+  <label class="fld">Bundesland (für Feiertage im Kalender)${sel(o.land,LANDS,'data-ob="land"')}</label></div>`;foot=back+next()}
+ else if(o.step===6){const mods=INTERESTS.filter(([k,,,m])=>m&&o.int.has(k)).map(x=>x[1]);
+  body=`<h1>Unsere Vorschläge für euch</h1><p class="sub" style="margin:0">Haken weg bei allem, was ihr nicht braucht. WirHaus verteilt den Rest fair auf alle.</p>
+  <h2 style="margin:18px 0 2px">Routinen</h2>${o.sug.map((s,i)=>`<label class="ob-sug"><input type="checkbox" data-sug="${i}" ${s.on?'checked':''}><span class="tmain" style="min-height:0"><span class="t">${esc(s.title)}</span><span class="m">${REPL[s.repeat]}${s.kid?' · für die Kinder':' · wird fair verteilt'}</span></span></label>`).join('')}
+  <h2 style="margin:20px 0 2px">Müllabfuhr</h2><div class="card" style="margin-top:8px"><label class="fld chkf"><input type="checkbox" data-ob="muell.on" ${o.muell.on?'checked':''}>In den Kalender eintragen</label>
+  <div class="ob-form" style="margin-top:12px"><label class="fld">Tonne${sel(o.muell.kind,['Restmüll','Biotonne','Gelber Sack','Papiertonne'],'data-ob="muell.kind"')}</label>
+  <label class="fld half">Wochentag${sel(o.muell.wd,[['1','Montag'],['2','Dienstag'],['3','Mittwoch'],['4','Donnerstag'],['5','Freitag'],['6','Samstag']],'data-ob="muell.wd"')}</label><label class="fld half">Rhythmus${sel(o.muell.every,[['weekly','Jede Woche'],['biweekly','Alle 2 Wochen']],'data-ob="muell.every"')}</label></div>
+  <p class="note" style="margin:10px 0 0">An Feiertagen rutscht der Termin automatisch einen Werktag nach hinten.</p></div>
+  ${mods.length?`<p class="note" style="margin-top:16px">Wird eingeschaltet: <b>${mods.map(esc).join(', ')}</b></p>`:''}`;foot=back+next()}
+ else{const [icn,c,ti,tx]=TUT[o.tut];body=`<div class="ob-tut"><p class="eyebrow">Kurze Tour · ${o.tut+1} von ${TUT.length}</p><div class="big" style="--c:${c}">${ic(icn)}</div><h1>${ti}</h1><p>${tx}</p><div class="dots2">${TUT.map((_,i)=>`<i class="${i===o.tut?'on':''}"></i>`).join('')}</div></div>`;
+  foot=(o.tut||!o.only?back:'')+next(o.tut<TUT.length-1?'Weiter':o.only?'Fertig':'Zur Startseite')}
+ const pct=Math.round(o.step/OBSTEPS*100);
+ const top=o.only?`<span></span><span></span><button class="link" data-act="ob-close">Schließen</button>`:o.step===1?'':`<button class="ib" data-act="ob-back" aria-label="Zurück">${ic('left')}</button><div><small>Schritt ${o.step} von ${OBSTEPS}</small><div class="ob-prog"><i style="width:${pct}%"></i></div></div>${o.step===7?'<button class="link" data-act="ob-skip">Überspringen</button>':o.step===2?'<button class="link" data-act="ob-next">Später</button>':'<span></span>'}`;
+ el.innerHTML=`<div class="ob-in"><div class="ob-top">${top}</div><div class="ob-body" key="${o.step}-${o.tut}">${body}</div><div class="ob-foot">${foot}</div></div>`}
+$('#ob').addEventListener('input',e=>{const t=e.target;if(!OB)return;
+ if(t.dataset.sug!=null){OB.sug[+t.dataset.sug].on=t.checked;return}
+ const k=t.dataset.ob;if(!k)return;const[a,b]=k.split('.'),v=t.type==='checkbox'?t.checked:t.value;if(b)OB[a][b]=v;else OB[a]=v;
+ if(k==='me.name'){const n=t.value.trim();$('#ob-prev-i').textContent=(n[0]||'?').toUpperCase();$('#ob-prev-n').textContent=n||'Dein Name'}
+ if(t.dataset.rerender)obRender()});
+$('#ob').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ob-mem-name'){e.preventDefault();obAddMem()}else if(e.key==='Enter'&&e.target.id==='ob-name'){e.preventDefault();obNext()}});
+const TIPS=[['Wer macht was?','Aufgaben ohne Namen verteilt WirHaus automatisch fair. Kinder zählen halb – das lässt sich in den Einstellungen abschalten.'],
+ ['Jemand ist unterwegs','Im Profil „Abwesend von / bis“ eintragen. Die Aufgaben übernehmen andere und kommen danach automatisch zurück.'],
+ ['Wiederkehrendes','Täglich, wöchentlich, alle 2 Wochen … Nach dem Abhaken plant WirHaus das nächste Mal ein – auch wenn ihr mal zu spät dran wart.'],
+ ['Müllabfuhr & Feiertage','Im Kalender auf „Müllabfuhr“ tippen. An Feiertagen rutscht die Abholung einen Werktag nach hinten. Euer Bundesland wählt ihr in den Einstellungen.'],
+ ['Einkaufsliste','Die Kategorie wird automatisch erkannt. Mit dem Stern merkt ihr euch Favoriten, und Dinge wie Milch kommen jede Woche von selbst auf die Liste.'],
+ ['Mein Zuhause','Geräte, Garantien, Versicherungen und Dokumente – WirHaus erinnert rechtzeitig vor Fristen.'],
+ ['Aufs Handy holen','Einstellungen → „App & Updates“. Auf dem iPhone: Teilen → „Zum Home-Bildschirm“.'],
+ ['Hell oder Dunkel','Einstellungen → „Darstellung“.']];
+const learnCard=()=>`<section class="card"><h2>WirHaus kennenlernen</h2><p class="note" style="margin:4px 0 12px">Tour, Tipps und Erklärungen – jederzeit wieder.</p><div class="acts stack"><button class="btn" data-act="ob-tour">${ic('star')}Kurze Tour (5 Schritte)</button><button class="btn sec2" data-act="tips">${ic('doc')}Tipps & Erklärungen</button><button class="btn sec2" data-act="ob-redo">${ic('repeat')}Haushalt neu einrichten</button></div></section>`;
+
 // ================= Selbsttest =================
 let LASTTEST=null;
 function runSelfTest(){
@@ -964,6 +1127,16 @@ function runSelfTest(){
    const ds=()=>occurrences('2026-12-20','2027-01-12').filter(o=>o.ev===ev).map(o=>o.date);const a=ds();ev.hol='skip';const b=ds();S.events.splice(S.events.indexOf(ev),1);
    return a.includes('2026-12-28')&&a.includes('2027-01-02')&&a.includes('2027-01-08')&&!b.includes('2026-12-28')&&b.includes('2027-01-08')});
   step('Formulare: Knöpfe gleich breit, Löschen darunter',()=>{const m=active()[0];memberSheet(m);const acts=sheet.querySelector('.acts'),bs=[...acts.querySelectorAll('.btn')].map(b=>Math.round(b.getBoundingClientRect().width));const del=sheet.querySelector('.btn.del');closeSheet();return bs.length===2&&Math.abs(bs[0]-bs[1])<=1&&(S.members.length<2||!!del)});
+  step('Einrichtung: alle Schritte durchklicken',()=>{obStart(1);const nx=()=>click('#ob [data-act="ob-next"]');const s=[];nx();s.push(OB.step===2);click('#ob [data-k="haustiere"]');nx();nx();s.push(OB.step===3&&OB.err.length>0);
+   const n=document.querySelector('#ob-name');n.value='Sam';n.dispatchEvent(new Event('input',{bubbles:true}));nx();s.push(OB.step===4);
+   document.querySelector('#ob-mem-name').value='Kim';document.querySelector('#ob-mem-role').value='Partner/in';click('#ob [data-act="ob-add"]');document.querySelector('#ob-mem-name').value='Ole';document.querySelector('#ob-mem-role').value='Kind';click('#ob [data-act="ob-add"]');
+   nx();s.push(OB.step===5&&OB.type==='familie'&&OB.mem.length===2);nx();s.push(OB.step===6&&OB.sug.some(x=>x.kid)&&OB.sug.some(x=>x.title==='Haustier füttern'));nx();s.push(OB.step===7&&!!document.querySelector('#ob .ob-tut'));
+   for(let k=0;k<4;k++)nx();s.push(OB&&OB.tut===4);obClose();return s.every(Boolean)&&$('#ob').hidden});
+  step('Einrichtung: Haushalt aus den Antworten',()=>{OB={int:new Set(['fair','putzplan','haustiere']),me:{name:'Sam',role:'Papa',color:COLORS[2],birthday:''},mem:[{name:'Kim',role:'Partner/in'},{name:'Ole',role:'Kind'},{name:'Pia',role:'Kind'}],type:'familie',name:'',land:'BY',sug:null,muell:{on:true,wd:'2',every:'biweekly',kind:'Restmüll'}};obSuggest();const nh=obBuild(OB);OB=null;
+   const prevS=S;S=nh;const kt=nh.tasks.filter(x=>x.title.startsWith('Schulranzen'));const mu=nh.events.find(e=>e.type==='muell');
+   const ok=nh.members.length===4&&nh.me===nh.members[0].id&&nh.members[0].color===COLORS[2]&&nh.modules.putzplan&&nh.modules.haustiere&&!nh.modules.budget&&nh.tasks.length>=10&&nh.tasks.every(x=>member(x.who))&&kt.length===2&&kt.every(x=>member(x.who).role==='Kind')&&mu&&mu.hol==='shift'&&mu.repeat==='biweekly'&&parse(mu.date).getDay()===2&&nh.settings.land==='BY'&&nh.welcome;
+   const loads=nh.members.filter(m=>m.role!=='Kind').map(m=>openLoad(m.id));S=prevS;return ok&&Math.max(...loads)-Math.min(...loads)<=2});
+  step('Kennenlernen: Tour und Tipps jederzeit',()=>{go('einstellungen');click('[data-act="ob-tour"]');const a=OB&&OB.only&&OB.step===7;click('#ob [data-act="ob-close"]');click('[data-act="tips"]');const b=sheet.querySelectorAll('details').length===TIPS.length;closeSheet();return a&&b&&$('#ob').hidden});
   step('Start: Wer hat heute was zu tun',()=>{go('start');const w=view.querySelector('#who-today').textContent;return active().every(m=>w.includes(m.name))});
   step('Start: Erinnerungen und Wochenübersicht',()=>view.querySelectorAll('.wd').length===7&&Array.isArray(reminders()));
   step('Löschen und Rückgängig',()=>{go('aufgaben');const x=h.tasks.find(y=>!y.done);const c=h.tasks.length;click(`[data-act="edit-task"][data-id="${x.id}"]`);click('[data-act="del-task"]');const a=h.tasks.length===c-1;click('[data-act="undo"]');return a&&h.tasks.length===c});
@@ -977,10 +1150,12 @@ function runSelfTest(){
 }
 
 // ================= Start =================
-load();autoRepeatShop();
+const FRESH=load();autoRepeatShop();
 const h0=(location.hash||'').slice(1);
 if(h0==='selbsttest'){runSelfTest();ROUTE='test'}else if(h0&&(P[h0]||h0.startsWith('c-'))&&h0!=='test')ROUTE=h0;
 render();save();
+if(!FRESH)obDone();
+if(h0==='willkommen'||(FRESH&&!obSeen()&&h0!=='selbsttest'))obStart(1);
 $('#ver-side').textContent=`WirHaus ${APP_VERSION}${IS_ONLINE_SITE?'':' · Vorschau'}. Daten bleiben auf diesem Gerät.`;
 updatedToast();startUpdateChecks();
 }
