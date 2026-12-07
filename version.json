@@ -1,8 +1,11 @@
 {
-  "version": "0.3.5",
+  "version": "0.4.0",
   "datum": "2026-12-07",
   "neu": [
-    "Feinschliff für kleine Handys: nichts ragt mehr über den Rand",
-    "QR-Karte zum Ausdrucken, damit die Familie WirHaus schnell findet"
+    "Aufgaben verschieben oder diesmal auslassen – nichts bleibt rot stehen",
+    "Kinder dürfen abhaken, aber nichts löschen – mit Eltern-PIN",
+    "Sterne für Kinder und „Diese Woche geschafft“ für alle",
+    "Termine mit Erinnerung in den Handy-Kalender übernehmen, Müllkalender der Stadt importieren",
+    "Rezept einfügen – Zutaten landen auf der Einkaufsliste"
   ]
 }

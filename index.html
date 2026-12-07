@@ -247,6 +247,16 @@ td.n{text-align:right;white-space:nowrap}
 .view{animation:in .2s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.view{animation:none}*{transition:none!important}}
+/* 0.4: Schnellaktionen, Wochenrückblick, Kinder */
+.sheet form .quick3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.quick3 .btn{white-space:normal;line-height:1.2;padding:8px 6px;min-height:46px}
+.wkb{display:grid;gap:10px}
+.wkr{display:grid;grid-template-columns:auto minmax(60px,110px) 1fr auto;align-items:center;gap:10px}
+.wkn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wkbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.wkbar i{display:block;height:100%;border-radius:99px}
+.wkr b{font-variant-numeric:tabular-nums;min-width:2.5em;text-align:right}
+.kidnote{background:var(--soft);border-radius:16px;padding:12px 14px;margin:0 0 16px;font-weight:600}
+label.btn{cursor:pointer}
 </style>
 <script>try{var th=localStorage.getItem('wirhaus-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}</script>
 </head>
@@ -566,7 +576,7 @@ P.start=()=>{
  const days=[...Array(7)].map((_,i)=>addDays(t,i));
  const urgent=rem.filter(r=>r.k==='warn').length;
  const face=m=>{const ts=S.tasks.filter(x=>!x.done&&x.who===m.id&&x.due&&x.due<=t),away=isAway(m,t);
-  return `<button class="face ${away?'away':''}" style="--c:${esc(m.color)}" data-act="person-tasks" data-id="${esc(m.id)}"><span class="big">${esc(m.name.slice(0,1).toUpperCase())}</span><span class="fb"><span class="fn">${esc(m.name)}${m.id===S.me?' (ich)':''}</span><span class="fs">${away?'Unterwegs bis '+esc(fmtShort(m.awayTo||m.awayFrom)):ts.length?ts.length+' offen':'Heute frei'}</span>${!away&&ts[0]?`<span class="ft">${esc(ts[0].title)}</span>`:''}</span></button>`};
+  return `<button class="face ${away?'away':''}" style="--c:${esc(m.color)}" data-act="person-tasks" data-id="${esc(m.id)}"><span class="big">${esc(m.name.slice(0,1).toUpperCase())}</span><span class="fb"><span class="fn">${esc(m.name)}${m.id===S.me?' (ich)':''}</span><span class="fs">${away?'Unterwegs bis '+esc(fmtShort(m.awayTo||m.awayFrom)):ts.length?ts.length+' offen':'Heute frei'}${kidStar(m)}</span>${!away&&ts[0]?`<span class="ft">${esc(ts[0].title)}</span>`:''}</span></button>`};
  const welcome=()=>{if(!S.welcome)return '';const others=active().filter(m=>m.id!==S.me&&m.role!=='Kind'),mu=S.events.some(e=>e.type==='muell'),wb='background:#fff;color:#0A5BD6';
   return `<section class="card welcome"><div class="sec"><h2>Willkommen zuhause${me?', '+esc(me.name):''}!</h2><button class="ib" data-act="welcome-close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="m" style="margin:2px 0 14px">Das ist eure Startseite. ${S.tasks.filter(x=>!x.done).length} Aufgaben sind schon fair verteilt${mu?', die Müllabfuhr steht im Kalender':''}.</p>
@@ -589,6 +599,7 @@ P.start=()=>{
   <section class="card"><div class="sec"><h2>Als Nächstes</h2><button class="link" data-nav="kalender">Kalender</button></div>${occ.slice(0,3).map(evRow).join('')||empty('Keine Termine geplant.')}</section>
   <section class="card"><div class="sec"><h2>Einkaufen</h2><button class="link" data-nav="einkauf">Liste</button></div><div class="rows">${shop.slice(0,5).map(x=>shopRow(x,false)).join('')||empty('Alles da.')}</div>${shop.length>5?`<p class="note">und ${shop.length-5} weitere</p>`:''}</section>
   <section class="card span3"><div class="sec"><h2>Diese Woche</h2></div><div class="week">${days.map(d=>{const ts=S.tasks.filter(x=>!x.done&&x.due===d),es=wk.filter(o=>o.date===d);return `<button class="wd ${d===t?'today':''} ${holName(d)?'hol':''}" data-act="cal-goto" data-d="${d}" aria-label="${fmtDate(d)}: ${ts.length} Aufgaben, ${es.length} Termine"><small>${d===t?'Heute':WD[parse(d).getDay()].slice(0,2)}</small><b>${parse(d).getDate()}</b><span class="dots">${es.slice(0,3).map(o=>`<i style="background:${d===t?'#fff':evColor(o.ev)}"></i>`).join('')}</span></button>`}).join('')}</div></section>
+  ${weekCard()}
  </div>`;
 };
 
@@ -627,6 +638,7 @@ P.kalender=()=>{
   <section class="card"><div class="sec"><button class="ib" data-act="cal-prev" aria-label="Vorheriger Monat">${ic('left')}</button><h2 id="cal-title">${esc(title)}</h2><button class="ib" data-act="cal-next" aria-label="Nächster Monat">${ic('right')}</button></div>
    <div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<span class="dn">${d}</span>`).join('')}${cells.map(d=>{const os=occ.filter(o=>o.date===d&&o.ev.type!=='feiertag'),hn=holName(d);return `<button class="cd ${+d.slice(5,7)-1!==CAL.m?'out':''} ${d===t?'today':''} ${hn?'hol':''}" data-act="cal-day" data-d="${d}" aria-pressed="${d===CAL.sel}" aria-label="${fmtDate(d)}${hn?', '+esc(hn):''}, ${os.length} Termine" ${hn?`title="${esc(hn)}"`:''}>${parse(d).getDate()}<span class="dots">${os.slice(0,3).map(o=>`<i style="background:${evColor(o.ev)}"></i>`).join('')}</span></button>`}).join('')}</div>
    <div class="acts" style="margin-top:12px"><button class="btn small" data-act="new-event">${ic('plus')}Termin</button><button class="btn small sec2" data-act="new-muell">${ic('trash')}Müllabfuhr</button><button class="btn small sec2" data-act="cal-today">Heute</button></div>
+   <button class="btn small sec2" data-act="cal-sync" style="width:100%;margin-top:8px">${ic('cal')}Handy-Kalender & Müllkalender-Import</button>
    <p class="note" style="margin:10px 0 0"><span class="hl" style="margin:0 6px 0 0">Rot</span>= Feiertag${S.settings.land?' in '+esc((LANDS.find(l=>l[0]===S.settings.land)||['',''])[1]):' (bundesweit) · Bundesland in den Einstellungen wählen'}</p></section>
   <section class="card"><div class="sec"><h2>${esc(dayLabel(CAL.sel))}${dayLabel(CAL.sel).length<10?' · '+fmtDate(CAL.sel):''}${holName(CAL.sel)?`<span class="hl">${esc(holName(CAL.sel))}</span>`:''}</h2><button class="link" data-act="new-event" data-d="${CAL.sel}">+ Termin</button></div>${sel.map(evRow).join('')||empty('Keine Termine an diesem Tag.')}
    <div class="sec" style="margin-top:18px"><h2>Demnächst</h2></div>${up.slice(0,8).map(evRow).join('')||empty('Keine Termine.')}</section>
@@ -642,6 +654,7 @@ P.einkauf=()=>{
    <p class="err" id="sh-err"></p><button class="btn" type="submit">${ic('plus')}Hinzufügen</button></form>
   <div class="card"><h2 style="font-size:17px">Schnell nachkaufen</h2><p class="note" style="margin:4px 0 10px">Eure Favoriten: antippen und es steht auf der Liste.</p><div class="chips" style="margin:0">${S.favs.map((f,i)=>`<button class="chip" data-act="add-fav" data-i="${i}">${ic('plus')}${esc(f.title)}</button>`).join('')||'<span class="note">Stern bei einem Artikel antippen, um ihn zu speichern.</span>'}</div></div>
   <div class="card"><h2 style="font-size:17px">Regelmäßig</h2><p class="note">${S.shopRepeat.length?S.shopRepeat.map(r=>`${esc(r.title)} (alle ${r.every} Tage)`).join(', '):'Noch keine.'}</p><button class="btn small sec2" data-act="repeat-shop">Verwalten</button></div>
+  <div class="card"><h2 style="font-size:17px">Rezept oder Liste einfügen</h2><p class="note" style="margin:4px 0 10px">Zutaten kopieren und einfügen – jede Zeile wird ein Artikel.</p><button class="btn small sec2" data-act="paste-list">${ic('plus')}Einfügen</button></div>
  </div>
  <div class="card"><div class="sec"><h2>Einkaufsliste</h2><span class="pill ok">${open.length} offen</span></div>
   ${CATS.map(c=>{const l=open.filter(x=>x.cat===c);return l.length?`<p class="grp">${c} · ${l.length}</p><div class="rows">${l.map(x=>shopRow(x,true)).join('')}</div>`:''}).join('')||empty('Alles eingekauft!')}
@@ -674,7 +687,7 @@ function collPage(k){
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION='0.3.5';
+const APP_VERSION='0.4.0';
 let UPDATE=null,UPDATE_LATER=false;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpdate(){const el=$('#upd');if(!el)return;if(!UPDATE||UPDATE_LATER){el.hidden=true;return}
@@ -718,6 +731,7 @@ P.einstellungen=()=>{
  const st=S.settings,sw=(icon,label,desc,checked,attr)=>`<label class="sw">${icon?`<span class="ti" style="width:40px;height:40px">${ic(icon)}</span>`:''}<span class="tmain" style="min-height:0"><span class="t">${label}</span>${desc?`<span class="m">${desc}</span>`:''}</span><input type="checkbox" ${attr} ${checked?'checked':''} aria-label="${esc(label)}"></label>`;
  const tests=[...Array(30)].map((_,i)=>genHousehold(i,true));
  return `<h1>Einstellungen</h1><p class="sub">Euer Haushalt, eure Leute und was WirHaus für euch macht.</p>
+ ${isKid()?`<p class="kidnote">Du bist als ${esc(mName(S.me))} angemeldet. Einstellungen ändern und löschen dürfen nur Erwachsene.</p>`:''}
  <div class="grid2">
   <section class="card"><h2>Euer Haushalt</h2><form data-form="hh" style="display:grid;gap:10px;margin-top:12px"><label class="fld">Name<input id="hh-input" value="${esc(S.name)}" required></label><button class="btn small" type="submit" style="justify-self:start">Speichern</button></form>
    <label class="fld" style="margin-top:16px">Wer benutzt gerade WirHaus?<select id="me-select" data-change="me">${active().map(m=>`<option value="${esc(m.id)}" ${m.id===S.me?'selected':''}>${esc(m.name)} (${esc(m.role)})</option>`).join('')}</select></label></section>
@@ -736,6 +750,7 @@ P.einstellungen=()=>{
     ${sw('','Geburtstage','2 Wochen vorher',st.remBirthdays,'data-set="remBirthdays"')}
     ${sw('','Rund ums Haus','Garantie, Fristen, Wartung',st.remHome,'data-set="remHome"')}
     ${sw('','Kinder zählen halb','Beim Aufteilen bekommen Kinder weniger',st.kidsHalf,'data-set="kidsHalf"')}</section>
+   ${familyCard(sw)}
    <section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
     <div class="sec" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)"><span><span class="t">Version ${APP_VERSION}</span><span class="m">${IS_ONLINE_SITE?'Neue Versionen werden automatisch gemeldet.':'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE?'check-update':'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE?'Nach Updates suchen':'Update-Hinweis zeigen'}</button></div></section>
   </div>
@@ -793,7 +808,7 @@ function fieldHTML(f,v){
 const H=f=>Object.assign(f,{half:1});
 function formSheet(title,fields,vals,onSave,del){
  ONSAVE={fields,onSave};
- openSheet(title,`<form data-form="sheet" novalidate>${fields.map(f=>fieldHTML(f,vals[f.k])).join('')}<p class="err" id="sh-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button type="submit" class="btn">Speichern</button></div>${del?`<button type="button" class="btn del" data-act="${del}">${ic('trash')}Löschen</button>`:''}</form>`);
+ openSheet(title,`<form data-form="sheet" novalidate>${fields.map(f=>fieldHTML(f,vals[f.k])).join('')}<p class="err" id="sh-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button type="submit" class="btn">Speichern</button></div>${del&&!isKid()?`<button type="button" class="btn del" data-act="${del}">${ic('trash')}Löschen</button>`:''}</form>`);
 }
 function readForm(form,fields){const o={};for(const f of fields){
  if(f.t==='members'){o[f.k]=[...form.querySelectorAll(`input[name="${f.k}"]:checked`)].map(i=>i.value);continue}
@@ -810,7 +825,8 @@ function taskSheet(t){const isNew=!t;t=t||{title:'',who:'auto',due:TODAY(),prio:
  formSheet(isNew?'Neue Aufgabe':'Aufgabe bearbeiten',TF,t,v=>{
   if(isNew){const due=v.due||'';const nt={id:uid(),title:v.title,who:v.who==='auto'?pickFair(due):v.who||null,due,prio:v.prio,repeat:v.repeat,rotate:v.rotate,remind:v.remind,done:false,doneAt:'',doneBy:''};S.tasks.push(nt);log(`${mName(S.me)||'Jemand'} hat „${v.title}“ ${nt.who?'an '+mName(nt.who)+' ':''}verteilt`);toast('Aufgabe angelegt')}
   else{const who=v.who==='auto'?pickFair(v.due):v.who||null;if(who!==t.who)delete t.origWho;Object.assign(t,v,{who});toast('Gespeichert')}
- },isNew?null:'del-task');sheet.dataset.id=t.id||'';}
+ },isNew?null:'del-task');sheet.dataset.id=t.id||'';
+ if(!isNew&&!t.done){const rep=t.repeat&&t.repeat!=='none';sheet.querySelector('form').insertAdjacentHTML('afterbegin',`<div class="quick3" role="group" aria-label="Schnell"><button type="button" class="btn small sec2" data-act="task-done">${ic('tick')}Erledigt</button><button type="button" class="btn small sec2" data-act="task-move" data-n="1">Morgen</button>${rep?'<button type="button" class="btn small sec2" data-act="task-skip">Diesmal auslassen</button>':'<button type="button" class="btn small sec2" data-act="task-move" data-n="7">Nächste Woche</button>'}</div>`)}}
 function eventSheet(e,date,preset){const isNew=!e;e=e||{title:'',date:date||TODAY(),time:'',type:'familie',members:[],repeat:'none',hol:'keep',remind:true,note:'',...(preset||{})};
  formSheet(isNew?'Neuer Termin':'Termin bearbeiten',EF,e,v=>{if(isNew){S.events.push({id:uid(),...v});log(`${mName(S.me)||'Jemand'} hat den Termin „${v.title}“ eingetragen`);toast('Termin gespeichert')}else{Object.assign(e,v);toast('Gespeichert')}CAL=CAL&&{...CAL,sel:v.date,y:+v.date.slice(0,4),m:+v.date.slice(5,7)-1}},isNew?null:'del-event');sheet.dataset.id=e.id||'';}
 function memberSheet(m){const isNew=!m;m=m||{name:'',role:'Kind',birthday:'',color:COLORS[S.members.length%COLORS.length],awayFrom:'',awayTo:''};
@@ -837,7 +853,7 @@ function removeWithUndo(list,item,label){const i=list.indexOf(item);if(i<0)retur
 // ================= Aktionen =================
 const A={
  close:closeSheet,noop:()=>{},
- 'toggle-task':el=>{toggleTask(el.dataset.id);const t=S.tasks.find(x=>x.id===el.dataset.id);if(t&&t.done)toast(`Erledigt: ${t.title}`+(t.repeat!=='none'?' · nächstes Mal '+dayLabel(nextDate(t.due||TODAY(),t.repeat)):''));commit()},
+ 'toggle-task':el=>{toggleTask(el.dataset.id);const t=S.tasks.find(x=>x.id===el.dataset.id);if(t&&t.done&&isKid()&&starsOn())toast(`⭐ Super, ${mName(S.me)}! Schon ${starCount(S.me)} Sterne diese Woche.`);else if(t&&t.done)toast(`Erledigt: ${t.title}`+(t.repeat!=='none'?' · nächstes Mal '+dayLabel(nextDate(t.due||TODAY(),t.repeat)):''));commit()},
  'edit-task':el=>taskSheet(S.tasks.find(x=>x.id===el.dataset.id)),
  'new-task':()=>taskSheet(null),
  'del-task':()=>{removeWithUndo(S.tasks,S.tasks.find(x=>x.id===sheet.dataset.id),'Aufgabe');closeSheet();commit()},
@@ -903,7 +919,7 @@ const A={
  bell:()=>{const r=reminders();openSheet('Benachrichtigungen',`<h2 style="font-size:16px">Erinnerungen</h2><div class="rows">${r.map(x=>`<button class="row" style="width:100%;text-align:left" data-act="bell-go" data-go="${esc(x.go)}"><span class="pill ${x.k}">${x.k==='warn'?'!':'•'}</span><span class="tmain" style="min-height:0"><span class="t" style="font-weight:600">${esc(x.text)}</span></span></button>`).join('')||empty('Keine Erinnerungen.')}</div><h2 style="font-size:16px;margin-top:16px">Aktivitäten im Haushalt</h2><div class="rows">${S.notes.map(n=>`<div class="row"><span class="tmain" style="min-height:0"><span class="t" style="font-weight:${n.read?600:800}">${esc(n.text)}</span><span class="m">${esc(n.at)}</span></span></div>`).join('')||empty('Noch keine Aktivitäten.')}</div>`);S.notes.forEach(n=>n.read=true);save();render()},
  'bell-go':el=>{closeSheet();go(el.dataset.go)},
  'pick-me':()=>{openSheet('Wer bist du?',`<div class="rows">${active().map(m=>`<button class="row" style="width:100%;text-align:left" data-act="set-me" data-id="${esc(m.id)}">${av(m)}<span class="tmain" style="min-height:0"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}</span></span>${m.id===S.me?'<span class="pill ok">aktiv</span>':''}</button>`).join('')}</div><p class="note">Alles, was du einträgst, wird diesem Profil zugeordnet.</p>`)},
- 'set-me':el=>{S.me=el.dataset.id;closeSheet();toast(`Du bist jetzt ${mName(S.me)}`);commit()},
+ 'set-me':el=>{closeSheet();if(switchMe(el.dataset.id)){toast(`Du bist jetzt ${mName(S.me)}`);commit()}},
  'run-test':()=>{runSelfTest();go('test')},
  reset:()=>{openSheet('Eigenen Haushalt zurücksetzen?',`<p>Alle Einträge im eigenen Haushalt werden durch die Beispieldaten ersetzt.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn danger" data-act="reset-yes">Zurücksetzen</button></div>`)},
  'reset-yes':()=>{STORE.households.own=seedOwn();STORE.current='own';S=STORE.households.own;closeSheet();toast('Zurückgesetzt');go('start');save()}
@@ -912,19 +928,21 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act],[data-nav]');
  if(!el){if(e.target===ovl)closeSheet();return}
  if(el.dataset.nav){e.preventDefault();if(!ovl.hidden)closeSheet();if(el.dataset.nav!==ROUTE||el.closest('nav'))FILTER=el.closest('nav')?'alle':FILTER;go(el.dataset.nav);return}
- const f=A[el.dataset.act];if(f){e.preventDefault();f(el)}
+ const f=A[el.dataset.act];if(f){e.preventDefault();if(isKid()&&KIDBLOCK.has(el.dataset.act)){kidNo();return}f(el)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ovl.hidden)closeSheet()});
 document.addEventListener('change',e=>{
  const el=e.target;
+ if(xChange(el))return;
  if(el.dataset.mod){S.modules[el.dataset.mod]=el.checked;toast(`${COLL[el.dataset.mod].title} ${el.checked?'eingeschaltet':'ausgeschaltet'}`);commit()}
  else if(el.dataset.set){S.settings[el.dataset.set]=el.checked;commit()}
- else if(el.dataset.change==='me'){S.me=el.value;commit()}
+ else if(el.dataset.change==='me'){if(switchMe(el.value))commit()}
  else if(el.dataset.change==='land'){S.settings.land=el.value;toast(el.value?'Feiertage: '+LANDS.find(l=>l[0]===el.value)[1]:'Nur bundesweite Feiertage');commit()}
  else if(el.dataset.change==='household'){switchHousehold(el.value);toast(`${S.name} geladen`);go('start')}
 });
 document.addEventListener('submit',e=>{
  const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();
+ if(XFORM[k]){XFORM[k](f);return}
  if(k==='quick-task'){const i=$('#quick-task'),v=i.value.trim();if(!v){$('#qt-err').textContent='Bitte gib einen Aufgabentitel ein.';i.focus();return}const due=TODAY(),who=FILTER.startsWith('m:')?FILTER.slice(2):FILTER==='meine'?S.me:pickFair(due);S.tasks.push({id:uid(),title:v,who,due,prio:'normal',repeat:'none',rotate:false,remind:true,done:false,doneAt:'',doneBy:''});log(`${mName(S.me)||'Jemand'} hat „${v}“ an ${mName(who)||'niemanden'} verteilt`);toast(`„${v}“ → ${mName(who)||'niemand'}`);commit();const n=$('#quick-task');if(n&&!TEST)n.focus();return}
  if(k==='shop'){const i=$('#shop-title'),v=i.value.trim();if(!v){$('#sh-err').textContent='Bitte gib einen Artikelnamen ein.';i.focus();return}if(S.shop.some(x=>!x.done&&x.title.toLowerCase()===v.toLowerCase())){$('#sh-err').textContent=`„${v}“ steht schon auf der Liste.`;return}const it=addShop(v,$('#shop-qty').value.trim(),$('#shop-cat').value);toast(`${v} → ${it.cat}`);commit();const n=$('#shop-title');if(n&&!TEST)n.focus();return}
  if(k==='hh'){const v=$('#hh-input').value.trim();if(v){S.name=v;toast('Gespeichert');commit()}return}
@@ -1077,7 +1095,81 @@ const TIPS=[['Wer macht was?','Aufgaben ohne Namen verteilt WirHaus automatisch 
  ['Mein Zuhause','Geräte, Garantien, Versicherungen und Dokumente – WirHaus erinnert rechtzeitig vor Fristen.'],
  ['Aufs Handy holen','Einstellungen → „App & Updates“. Auf dem iPhone: Teilen → „Zum Home-Bildschirm“.'],
  ['Hell oder Dunkel','Einstellungen → „Darstellung“.']];
+TIPS.push(['Verschieben oder auslassen','Aufgabe antippen: oben gibt es „Erledigt“, „Morgen“ und – bei Wiederholungen – „Diesmal auslassen“. Dann bleibt nichts rot als überfällig stehen.'],
+ ['Kinder & Eltern-PIN','Kinder dürfen abhaken und eintragen, aber nichts löschen. Mit der Eltern-PIN (Einstellungen) kann ein Kind nicht einfach ins Elternprofil wechseln. Für jede erledigte Aufgabe gibt es einen Stern.'],
+ ['Handy-Kalender & Müllkalender','Kalender → „Handy-Kalender“: Termine mit Erinnerung ins Handy übernehmen. Den Müllkalender eurer Stadt (.ics-Datei) könnt ihr dort auch importieren.'],
+ ['Rezept auf die Einkaufsliste','Einkauf → „Rezept oder Liste einfügen“: Zutaten kopieren, einfügen, fertig. Mengen wie „200 g“ werden erkannt.']);
 const learnCard=()=>`<section class="card"><h2>WirHaus kennenlernen</h2><p class="note" style="margin:4px 0 12px">Tour, Tipps und Erklärungen – jederzeit wieder.</p><div class="acts stack"><button class="btn" data-act="ob-tour">${ic('star')}Kurze Tour (5 Schritte)</button><button class="btn sec2" data-act="tips">${ic('doc')}Tipps & Erklärungen</button><button class="btn sec2" data-act="ob-redo">${ic('repeat')}Haushalt neu einrichten</button></div></section>`;
+
+// ================= Familie & Komfort (0.4) =================
+const isKid=()=>{const m=member(S.me);return !!m&&m.role==='Kind'};
+const KIDBLOCK=new Set(['del-task','del-event','del-member','del-entry','del-shop','del-repeat','distribute','reset','reset-yes','ob-redo','ob-redo-yes','new-member','edit-member','invite','ob-invite','set-pin']);
+const kidNo=()=>toast('Das dürfen nur Erwachsene – frag Mama oder Papa 🙂');
+const starsOn=()=>S.settings.stars!==false;
+const weekDone=()=>{const t=TODAY(),f=addDays(t,-6);return S.tasks.filter(x=>x.done&&x.doneAt>=f&&x.doneAt<=t)};
+const starCount=id=>weekDone().filter(x=>(x.doneBy||x.who)===id).length;
+const kidStar=m=>m.role==='Kind'&&starsOn()?(n=>n?' · ⭐ '+n:'')(starCount(m.id)):'';
+function weekCard(){const done=weekDone();if(!done.length)return '';const per=active().map(m=>({m,n:done.filter(x=>(x.doneBy||x.who)===m.id).length})),max=Math.max(1,...per.map(p=>p.n));
+ return `<section class="card span3" id="week-card"><div class="sec"><h2>Diese Woche geschafft</h2><span class="pill ok">${done.length} ${done.length>1?'Aufgaben':'Aufgabe'}</span></div><p class="note" style="margin:2px 0 12px">Gemeinsam schafft ihr mehr, als man denkt. Danke an alle!</p><div class="wkb">${per.map(({m,n})=>`<div class="wkr">${av(m,'s')}<span class="wkn">${esc(m.name)}</span><span class="wkbar">${n?`<i style="width:${Math.max(6,Math.round(n/max*100))}%;background:${esc(m.color)}"></i>`:''}</span><b>${n}${m.role==='Kind'&&starsOn()&&n?' ⭐':''}</b></div>`).join('')}</div></section>`}
+function switchMe(id){const to=member(id);if(!to)return false;
+ if(isKid()&&to.role!=='Kind'&&S.settings.pin){openSheet('Eltern-PIN',`<form data-form="pin" data-id="${esc(id)}" style="display:grid;gap:10px"><p style="margin:0">Um zu ${esc(to.name)} zu wechseln, bitte die Eltern-PIN eingeben.</p><label class="fld" for="pin-in">PIN<input id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label><p class="err" id="pin-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button class="btn" type="submit">Weiter</button></div></form>`);render();return false}
+ S.me=id;return true}
+const familyCard=sw=>{const st=S.settings;return `<section class="card" id="kids-card"><h2>Kinder & Eltern</h2><p class="note" style="margin:4px 0 6px">Kinder dürfen abhaken und eintragen. Löschen und Einstellungen ändern dürfen nur Erwachsene.</p>
+ ${sw('','Sterne für Kinder','Jede erledigte Aufgabe bringt einen Stern',starsOn(),'data-set="stars"')}
+ <div class="sec" style="margin:10px 0 0;padding-top:12px;border-top:1px solid var(--border)"><span><span class="t">Eltern-PIN</span><span class="m">${st.pin?'Ist eingerichtet':'Optional: Kinder können dann nicht ins Elternprofil wechseln'}</span></span><button class="btn small sec2" data-act="set-pin">${st.pin?'Ändern':'Festlegen'}</button></div></section>`};
+// --- Handy-Kalender (.ics) ---
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
+const icsD=d=>d.replace(/-/g,'');
+function buildICS(){const t=TODAY(),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const occ=occurrences(t,addDays(t,365)).filter(o=>o.ev.type!=='feiertag');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//WirHaus//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc('WirHaus – '+S.name)];
+ for(const o of occ){const e=o.ev,id=String(e.id||e.title).replace(/[^\w-]/g,'');
+  L.push('BEGIN:VEVENT','UID:wirhaus-'+id+'-'+icsD(o.date)+'@wirhaus','DTSTAMP:'+now);
+  if(e.time){const s=icsD(o.date)+'T'+e.time.replace(':','')+'00',[hh,mm]=e.time.split(':').map(Number),end=hh>=23?icsD(o.date)+'T235900':icsD(o.date)+'T'+String(hh+1).padStart(2,'0')+String(mm).padStart(2,'0')+'00';L.push('DTSTART:'+s,'DTEND:'+end)}
+  else L.push('DTSTART;VALUE=DATE:'+icsD(o.date),'DTEND;VALUE=DATE:'+icsD(addDays(o.date,1)));
+  L.push('SUMMARY:'+icsEsc(e.title));if(e.note)L.push('DESCRIPTION:'+icsEsc(e.note));
+  if(e.remind!==false){const tr=e.type==='muell'&&e.time?'-PT'+Math.max(1,Math.min(12,+e.time.slice(0,2)+4))+'H':e.time?'-PT1H':'-PT4H';L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'TRIGGER:'+tr,'END:VALARM')}
+  L.push('END:VEVENT')}
+ L.push('END:VCALENDAR');return L.join('\r\n')}
+function downloadICS(){const blob=new Blob([buildICS()],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WirHaus-Termine.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+function parseICS(txt){const lines=String(txt).replace(/\r?\n[ \t]/g,'').split(/\r?\n/),out=[];let cur=null;
+ const un=v=>v.replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1').trim();
+ for(const l of lines){if(l==='BEGIN:VEVENT'){cur={};continue}if(l==='END:VEVENT'){if(cur&&cur.date&&cur.title)out.push(cur);cur=null;if(out.length>=1500)break;continue}if(!cur)continue;
+  const i=l.indexOf(':');if(i<0)continue;const key=l.slice(0,i).split(';')[0].toUpperCase(),val=l.slice(i+1);
+  if(key==='SUMMARY')cur.title=un(val).replace(/\s+/g,' ');
+  else if(key==='DESCRIPTION')cur.note=un(val).slice(0,300);
+  else if(key==='DTSTART'){const m=val.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);if(m){if(m[4]&&/Z$/.test(val)){const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));cur.date=ymd(d);cur.time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}else{cur.date=`${m[1]}-${m[2]}-${m[3]}`;if(m[4])cur.time=`${m[4]}:${m[5]}`}}}
+  else if(key==='RRULE'){const f=(val.match(/FREQ=(\w+)/)||[])[1],iv=+((val.match(/INTERVAL=(\d+)/)||[])[1]||1);cur.repeat=f==='WEEKLY'&&iv===1?'weekly':f==='WEEKLY'&&iv===2?'biweekly':f==='MONTHLY'&&iv===1?'monthly':f==='YEARLY'&&iv===1?'yearly':'none'}}
+ return out}
+function importICS(txt){const evs=parseICS(txt),old=addDays(TODAY(),-31),isM=t=>/m[üu]ll|abfall|tonne|papier|gelbe[rn]? sack|biotonne|bioabfall|wertstoff|restm/i.test(t);let n=0,skip=0;
+ for(const e of evs){if(e.date<old&&(!e.repeat||e.repeat==='none')){skip++;continue}if(S.events.some(x=>x.title===e.title&&x.date===e.date)){skip++;continue}
+  S.events.push({id:uid(),title:e.title.slice(0,80),date:e.date,time:e.time||'',type:isM(e.title)?'muell':'familie',members:[],repeat:e.repeat||'none',hol:'keep',remind:true,note:e.note||''});n++}
+ return{n,skip,total:evs.length}}
+// --- Rezept / Liste einfügen ---
+const QTYRE=/^((?:\d+(?:[.,/]\d+)?|[½¼¾⅓⅔])(?:\s*[-–]\s*\d+)?\s*(?:kg|g|ml|cl|dl|l|el|tl|stk\.?|stück|prisen?|dosen?|dose|pck\.?|packungen?|päckchen|bund|becher|gläser|glas|zehen?|scheiben?|tassen?|msp\.?|handvoll)?\.?)\s+(.+)$/i;
+function parseItem(l){l=l.replace(/^[\s•\-–*·▢☐□✓✔]+/,'').replace(/^\d+[.)]\s+/,'').trim();if(!l)return null;let qty='',title=l;const m=l.match(QTYRE);if(m){qty=m[1].trim();title=m[2]}
+ title=title.replace(/\(.*?\)/g,'').split(',')[0].trim();if(!title||title.length>60)return null;return{qty,title:title[0].toUpperCase()+title.slice(1)}}
+function pasteItems(txt){let n=0,dup=0;for(const l of String(txt).split(/\r?\n/).slice(0,80)){const it=parseItem(l);if(!it)continue;if(S.shop.some(x=>!x.done&&x.title.toLowerCase()===it.title.toLowerCase())){dup++;continue}addShop(it.title,it.qty,'auto');n++}return{n,dup}}
+
+Object.assign(A,{
+ 'task-done':()=>{const id=sheet.dataset.id;closeSheet();A['toggle-task']({dataset:{id}})},
+ 'task-move':el=>{const t=S.tasks.find(x=>x.id===sheet.dataset.id);if(!t)return;t.due=addDays(TODAY(),+el.dataset.n);fixAbsent();closeSheet();toast(`„${t.title}“ → ${dayLabel(t.due)}`);commit()},
+ 'task-skip':()=>{const t=S.tasks.find(x=>x.id===sheet.dataset.id);if(!t||!t.repeat||t.repeat==='none')return;let d=nextDate(t.due||TODAY(),t.repeat);for(let g=0;d<=TODAY()&&g<1000;g++)d=nextDate(d,t.repeat);t.due=d;fixAbsent();log(`${mName(S.me)||'Jemand'} hat „${t.title}“ diesmal ausgelassen`);closeSheet();toast(`Diesmal ausgelassen · nächstes Mal ${dayLabel(d)}`);commit()},
+ 'set-pin':()=>openSheet('Eltern-PIN',`<form data-form="setpin" style="display:grid;gap:10px"><p style="margin:0">4 bis 8 Ziffern. Wer ein Kinderprofil benutzt, braucht die PIN, um ins Elternprofil zu wechseln.</p><label class="fld" for="pin-new">Neue PIN<input id="pin-new" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"></label><p class="err" id="pin-err2"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button class="btn" type="submit">Speichern</button></div>${S.settings.pin?'<button type="button" class="btn del" data-act="pin-off">PIN entfernen</button>':''}</form><p class="note">Hinweis: Die PIN ist eine Kindersicherung im Familienalltag, kein Passwortschutz.</p>`),
+ 'pin-off':()=>{S.settings.pin='';closeSheet();toast('Eltern-PIN entfernt');commit()},
+ 'cal-sync':()=>openSheet('Handy-Kalender',`<p style="margin-top:0">Holt eure Termine der nächsten 12 Monate in den Kalender eures Handys – mit Erinnerung. Bei der Müllabfuhr kommt sie am Abend vorher.</p><div class="acts stack"><button class="btn" data-act="ics-export">${ic('cal')}In Handy-Kalender übernehmen</button><label class="btn sec2" for="ics-file">${ic('plus')}Kalender-Datei importieren (.ics)</label></div><input type="file" id="ics-file" accept=".ics,text/calendar" style="display:none"><p class="note">Tipp: Viele Städte bieten den Müllkalender als .ics-Datei zum Herunterladen an – hier importieren und alle Abholtermine sind drin. Auch Google- und Apple-Kalender können .ics-Dateien exportieren.</p>`),
+ 'ics-export':()=>{downloadICS();toast('Kalender-Datei erstellt – öffnen und „Alle hinzufügen“ tippen')},
+ 'paste-list':()=>openSheet('Rezept oder Liste einfügen',`<form data-form="paste" style="display:grid;gap:10px"><label class="fld" for="paste-txt">Eine Zutat pro Zeile<textarea id="paste-txt" rows="8" placeholder="200 g Mehl&#10;3 Eier&#10;1 Bund Petersilie"></textarea></label><p class="err" id="paste-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button class="btn" type="submit">Hinzufügen</button></div></form>`)
+});
+const XFORM={
+ pin:f=>{if($('#pin-in').value===S.settings.pin){S.me=f.dataset.id;closeSheet();toast(`Du bist jetzt ${mName(S.me)}`);commit()}else{$('#pin-err').textContent='Die PIN stimmt nicht.';$('#pin-in').value=''}},
+ setpin:()=>{const v=$('#pin-new').value.trim();if(!/^\d{4,8}$/.test(v)){$('#pin-err2').textContent='Bitte 4 bis 8 Ziffern eingeben.';return}S.settings.pin=v;closeSheet();toast('Eltern-PIN gespeichert');commit()},
+ paste:()=>{const r=pasteItems($('#paste-txt').value);if(!r.n){$('#paste-err').textContent=r.dup?'Das steht alles schon auf der Liste.':'Bitte mindestens eine Zutat einfügen.';return}closeSheet();toast(`${r.n} Artikel hinzugefügt${r.dup?` · ${r.dup} standen schon drauf`:''}`);commit()}
+};
+function xChange(el){
+ if(el.id==='ics-file'){const file=el.files&&el.files[0];if(!file)return true;const fr=new FileReader();fr.onload=()=>{const r=importICS(fr.result);closeSheet();toast(r.n?`${r.n} Termine importiert${r.skip?` · ${r.skip} übersprungen`:''}`:r.total?'Alle Termine waren schon da':'In der Datei wurden keine Termine gefunden');commit()};fr.onerror=()=>toast('Datei konnte nicht gelesen werden');fr.readAsText(file);return true}
+ if(isKid()&&(el.dataset.mod||el.dataset.set||el.dataset.change==='land')){kidNo();render();return true}
+ return false}
 
 // ================= Selbsttest =================
 let LASTTEST=null;
@@ -1128,6 +1220,22 @@ function runSelfTest(){
    const ds=()=>occurrences('2026-12-20','2027-01-12').filter(o=>o.ev===ev).map(o=>o.date);const a=ds();ev.hol='skip';const b=ds();S.events.splice(S.events.indexOf(ev),1);
    return a.includes('2026-12-28')&&a.includes('2027-01-02')&&a.includes('2027-01-08')&&!b.includes('2026-12-28')&&b.includes('2027-01-08')});
   step('Formulare: Knöpfe gleich breit, Löschen darunter',()=>{const m=active()[0];memberSheet(m);const acts=sheet.querySelector('.acts'),bs=[...acts.querySelectorAll('.btn')].map(b=>Math.round(b.getBoundingClientRect().width));const del=sheet.querySelector('.btn.del');closeSheet();return bs.length===2&&Math.abs(bs[0]-bs[1])<=1&&(S.members.length<2||!!del)});
+  step('Aufgabe verschieben und diesmal auslassen',()=>{const m=adults[0];const x={id:'mv-1',title:'Verschieben (Test)',who:m.id,due:T,prio:'normal',repeat:'weekly',rotate:false,remind:true,done:false,doneAt:'',doneBy:''};h.tasks.push(x);
+   taskSheet(x);click('#sheet [data-act="task-move"][data-n="1"]');const a=x.due===addDays(T,1)&&ovl.hidden;taskSheet(x);click('#sheet [data-act="task-skip"]');const b=x.due===addDays(T,8)&&!x.done;
+   const y={...x,id:'mv-2',repeat:'none',due:addDays(T,-2)};h.tasks.push(y);taskSheet(y);const c=!sheet.querySelector('[data-act="task-skip"]');click('#sheet [data-act="task-move"][data-n="7"]');const d=y.due===addDays(T,7);taskSheet(y);click('#sheet [data-act="task-done"]');const e=y.done;
+   h.tasks=h.tasks.filter(z=>z.title!=='Verschieben (Test)');return a&&b&&c&&d&&e});
+  step('Kinder: kein Löschen, keine Einstellungen',()=>{if(!kids.length)return true;const k=kids[0],x=h.tasks.find(y=>!y.done);h.me=k.id;taskSheet(x);const noDel=!sheet.querySelector('.btn.del');closeSheet();
+   go('einstellungen');const before=h.modules.haustiere;view.querySelector('[data-mod="haustiere"]').click();const same=h.modules.haustiere===before;const n=h.members.length;go('zuhause');const inv=view.querySelector('[data-act="invite"]');if(inv)inv.click();const noInv=ovl.hidden;closeSheet();h.me=h.tester;return noDel&&same&&noInv&&h.members.length===n});
+  step('Eltern-PIN schützt das Elternprofil',()=>{if(!kids.length)return true;const k=kids[0],a=adults[0];h.settings.pin='4711';h.me=k.id;click('[data-act="pick-me"]');click(`[data-act="set-me"][data-id="${a.id}"]`);const blocked=h.me===k.id&&!!sheet.querySelector('#pin-in');
+   sheet.querySelector('#pin-in').value='0000';sheet.querySelector('form').requestSubmit();const wrong=h.me===k.id&&sheet.querySelector('#pin-err').textContent.length>0;sheet.querySelector('#pin-in').value='4711';sheet.querySelector('form').requestSubmit();const right=h.me===a.id&&ovl.hidden;
+   click('[data-act="pick-me"]');click(`[data-act="set-me"][data-id="${k.id}"]`);const down=h.me===k.id;h.settings.pin='';h.me=h.tester;return blocked&&wrong&&right&&down});
+  step('Wochenrückblick und Sterne',()=>{const x=h.tasks.find(y=>!y.done&&y.repeat==='none');const k=kids[0];if(k){h.me=k.id}toggleTask(x.id);go('start');const card=view.querySelector('#week-card');const star=!k||view.querySelector('#who-today').textContent.includes('⭐');toggleTask(x.id);h.me=h.tester;return card&&card.textContent.includes(mName(x.doneBy||x.who)||'')&&star});
+  step('Handy-Kalender: Export mit Erinnerung',()=>{const ics=buildICS(),mu=h.events.find(e=>e.type==='muell');return ics.startsWith('BEGIN:VCALENDAR')&&ics.trim().endsWith('END:VCALENDAR')&&(!mu||ics.includes('SUMMARY:'+icsEsc(mu.title)))&&ics.includes('BEGIN:VALARM')&&!ics.includes('SUMMARY:Neujahr')});
+  step('Müllkalender (.ics) importieren',()=>{const d1=addDays(T,3).replace(/-/g,''),d2=addDays(T,10).replace(/-/g,'');const txt=['BEGIN:VCALENDAR','BEGIN:VEVENT','SUMMARY:Restmüll (Test)','DTSTART;VALUE=DATE:'+d1,'RRULE:FREQ=WEEKLY;INTERVAL=2','END:VEVENT','BEGIN:VEVENT','SUMMARY:Elternabend\\, Klasse 3 (Test)','DTSTART;TZID=Europe/Berlin:'+d2+'T193000','END:VEVENT','END:VCALENDAR'].join('\r\n');
+   const r=importICS(txt),m=h.events.find(e=>e.title==='Restmüll (Test)'),e=h.events.find(e=>e.title==='Elternabend, Klasse 3 (Test)');const again=importICS(txt);
+   const ok=r.n===2&&m&&m.type==='muell'&&m.repeat==='biweekly'&&e&&e.time==='19:30'&&e.type==='familie'&&again.n===0;h.events=h.events.filter(x=>!x.title.endsWith('(Test)')||x.title==='Hochzeitstag (Test)');return ok});
+  step('Rezept in die Einkaufsliste einfügen',()=>{go('einkauf');click('[data-act="paste-list"]');sheet.querySelector('#paste-txt').value='• 200 g Dinkelmehl (fein)\n3 Wachteleier\n1 Bund Kerbel, gehackt\n\n2. 1 Prise Meersalz';sheet.querySelector('form').requestSubmit();
+   const L=['Dinkelmehl','Wachteleier','Kerbel','Meersalz'],f=t=>h.shop.find(y=>y.title===t&&!y.done);const ok=f(L[0])&&f(L[0]).qty==='200 g'&&f(L[1])&&f(L[1]).qty==='3'&&f(L[2])&&f(L[2]).qty==='1 Bund'&&f(L[3])&&f(L[3]).qty==='1 Prise'&&ovl.hidden;h.shop=h.shop.filter(y=>!L.includes(y.title));return ok});
   step('Einrichtung: alle Schritte durchklicken',()=>{obStart(1);const nx=()=>click('#ob [data-act="ob-next"]');const s=[];nx();s.push(OB.step===2);click('#ob [data-k="haustiere"]');nx();nx();s.push(OB.step===3&&OB.err.length>0);
    const n=document.querySelector('#ob-name');n.value='Sam';n.dispatchEvent(new Event('input',{bubbles:true}));nx();s.push(OB.step===4);
    document.querySelector('#ob-mem-name').value='Kim';document.querySelector('#ob-mem-role').value='Partner/in';click('#ob [data-act="ob-add"]');document.querySelector('#ob-mem-name').value='Ole';document.querySelector('#ob-mem-role').value='Kind';click('#ob [data-act="ob-add"]');
