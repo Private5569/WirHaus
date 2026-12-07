@@ -1,8 +1,10 @@
 {
-  "version": "0.3.2",
+  "version": "0.3.3",
   "datum": "2026-12-07",
   "neu": [
-    "Neues modernes Design im Stil von iOS 26: Glas-Menüleiste, bunte Personenkarten",
-    "Live-Karte zeigt, wann der nächste Termin ist"
+    "Hell oder Dunkel selbst wählen (Einstellungen > Darstellung)",
+    "Müllabfuhr eintragen: alle 2 Wochen, an Feiertagen automatisch verschoben",
+    "Feiertage rot im Kalender, passend zu eurem Bundesland",
+    "Aufgeräumte Formulare: gleich breite Felder und Knöpfe"
   ]
 }
