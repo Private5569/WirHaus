@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7">
+<title>Datenschutz – WirHaus</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/inter.css">
+<style>
+:root{color-scheme:light dark;--bg:#F2F2F7;--card:#fff;--ink:#1C1C1E;--muted:#6C6C70;--line:#E5E5EA;--blue:#0071E3}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1C1C1E;--ink:#fff;--muted:#98989F;--line:#38383A;--blue:#0A84FF}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Inter",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+a{color:var(--blue)}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;margin-bottom:8px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+section{background:var(--card);border-radius:22px;padding:18px 20px;margin:0 0 12px}
+h2{font-size:19px;letter-spacing:-.01em;margin:0 0 6px}
+p,li{margin:6px 0}
+ul{padding-left:20px;margin:6px 0}
+.box{background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:8px}
+.todo{border:2px dashed #FF9F0A}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ Zurück zu WirHaus</a>
+<h1>Datenschutz</h1>
+<p class="sub">Kurz gesagt: WirHaus braucht kein Konto, zeigt keine Werbung, setzt keine Cookies und verfolgt niemanden. Stand: 7. Dezember 2026.</p>
+
+<section>
+<h2>1. Wer ist verantwortlich?</h2>
+<div class="box todo" id="verantwortlich">
+<p><b>Angaben folgen:</b> Name und Anschrift der verantwortlichen Person werden vor der Veröffentlichung ergänzt.</p>
+</div>
+</section>
+
+<section>
+<h2>2. Was WirHaus speichert</h2>
+<p>Alles, was ihr in WirHaus eintragt: Namen und Rollen der Haushaltsmitglieder, Geburtstage, Aufgaben, Termine, die Einkaufsliste und – wenn ihr sie nutzt – Einträge unter „Mein Zuhause“ (z. B. Geräte, Verträge, Kontakte, Bilder) sowie Handynummern für Einladungen.</p>
+<p><b>Auf eurem Gerät:</b> Diese Daten liegen zuerst nur im Speicher eures Browsers bzw. der installierten App. Solange ihr den Haushalt nicht teilt, verlässt nichts davon euer Gerät.</p>
+</section>
+
+<section>
+<h2>3. Gemeinsamer Haushalt (wenn ihr teilt)</h2>
+<p>Tippt ihr auf „Haushalt teilen“, wird eine Kopie eurer Haushaltsdaten verschlüsselt übertragen und auf Servern von <b>Supabase</b> gespeichert, damit alle Familienmitglieder dasselbe sehen. Der Speicherort ist ein Rechenzentrum in <b>Frankfurt am Main (EU)</b>.</p>
+<ul>
+<li>Es gibt keine Konten, keine E-Mail-Adressen und keine Passwörter. Zugang hat nur, wer den Einladungscode bzw. den daraus erzeugten geheimen Schlüssel auf seinem Gerät hat.</li>
+<li>Gespeichert werden die Haushaltsdaten sowie technische Angaben wie Erstellungs- und Änderungszeitpunkt.</li>
+<li>Welches Familienmitglied ein Gerät benutzt („Wer bist du?“), bleibt auf dem Gerät.</li>
+<li>Supabase verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Supabase kann beim Betrieb technische Protokolldaten (z. B. IP-Adressen) kurzzeitig verarbeiten.</li>
+</ul>
+<p><b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (ihr nutzt die gemeinsame Funktion bewusst) bzw. lit. f (sicherer Betrieb).</p>
+</section>
+
+<section>
+<h2>4. Erinnerungen aufs Handy (Push)</h2>
+<p>Wenn ihr Erinnerungen einschaltet, erzeugt euer Browser bzw. Handy eine Push-Adresse beim Mitteilungsdienst des Herstellers (z. B. Google, Apple oder Mozilla). Diese Adresse und die zugehörigen Schlüssel speichern wir zusammen mit eurem Haushalt, damit wir morgens und abends Erinnerungen schicken können.</p>
+<p>Die Inhalte der Mitteilungen werden Ende-zu-Ende verschlüsselt übertragen; der Mitteilungsdienst kann sie nicht lesen. Ausschalten jederzeit unter Einstellungen → Erinnerungen – dann wird die Push-Adresse gelöscht.</p>
+</section>
+
+<section>
+<h2>5. Webseite und App-Dateien</h2>
+<p>Die App-Dateien liegen bei <b>GitHub Pages</b> (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie die IP-Adresse, um die Seite auszuliefern und Missbrauch abzuwehren. Für die Übermittlung in die USA stützt sich GitHub auf das EU-US Data Privacy Framework bzw. Standardvertragsklauseln. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+<p>Schriftarten und alle übrigen Dateien werden von dort geladen – es gibt keine Verbindungen zu Google Fonts, Werbenetzwerken oder Analyse-Diensten.</p>
+</section>
+
+<section>
+<h2>6. Einladungen per WhatsApp oder SMS</h2>
+<p>Nur wenn ihr selbst auf „Per WhatsApp senden“ oder „Per SMS senden“ tippt, öffnet sich die jeweilige App mit dem Einladungstext. Was dort passiert, regeln deren Datenschutzbestimmungen.</p>
+</section>
+
+<section>
+<h2>7. Wie lange?</h2>
+<ul>
+<li><b>Auf dem Gerät:</b> bis ihr die Daten löscht oder die App bzw. die Website-Daten entfernt.</li>
+<li><b>Gemeinsamer Haushalt:</b> bis ihr ihn löscht – in WirHaus unter Einstellungen → Gemeinsamer Haushalt → „Online-Daten löschen“. Dann wird der Haushalt samt Push-Adressen sofort vom Server entfernt.</li>
+<li>„Gerät trennen“ entfernt nur die Verbindung dieses Geräts; die anderen behalten den Haushalt.</li>
+</ul>
+</section>
+
+<section>
+<h2>8. Kinder</h2>
+<p>Daten von Kindern (z. B. Name, Geburtstag, Aufgaben) tragen in der Regel die Eltern ein. Bitte nur eintragen, was für den Familienalltag nötig ist.</p>
+</section>
+
+<section>
+<h2>9. Eure Rechte</h2>
+<p>Ihr habt das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Die meisten Rechte könnt ihr direkt in der App ausüben (bearbeiten, löschen). Für alles andere genügt eine Nachricht an die oben genannte verantwortliche Person.</p>
+<p>Ihr könnt euch außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel in dem Bundesland, in dem ihr wohnt.</p>
+</section>
+
+<p><small>WirHaus · <a href="./">Zur App</a></small></p>
+</main>
+</body>
+</html>

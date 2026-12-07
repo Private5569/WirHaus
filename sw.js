@@ -1,8 +1,9 @@
 // WirHaus Offline-Speicher. Bei jeder neuen Version die Nummer erhöhen
 // (gleiche Nummer wie APP_VERSION in index.html und "version" in version.json).
-const CACHE = "wirhaus-0.6.0";
+const CACHE = "wirhaus-0.6.1";
 const FILES = ["./", "./index.html", "./installieren.html", "./qr.js", "./manifest.webmanifest",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
+  "./fonts/inter.css", "./fonts/inter-latin.woff2", "./fonts/inter-latin-ext.woff2", "./datenschutz.html"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

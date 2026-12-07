@@ -1,10 +1,11 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "datum": "2026-12-07",
   "neu": [
-    "Erinnerungen aufs Handy – auch wenn WirHaus geschlossen ist",
-    "Morgens um 7 Uhr: deine Aufgaben für heute",
-    "Abends um 19 Uhr: was morgen ansteht – Müllabfuhr (auch an Feiertagen richtig), Termine, Geburtstage",
-    "Einschalten unter Einstellungen → Erinnerungen"
+    "Obere Leiste läuft jetzt sauber mit: über die ganze Breite, mit feiner Linie beim Scrollen",
+    "Kein Nachfedern und kein weißes Aufblitzen mehr beim Hoch- und Runterziehen",
+    "Fenster wie „Aufgabe bearbeiten“ halten die Seite dahinter still",
+    "Datenschutz-Seite und „Online-Daten löschen“",
+    "Schrift kommt jetzt vom eigenen Server – keine Verbindung mehr zu Google"
   ]
 }

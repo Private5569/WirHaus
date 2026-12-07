@@ -12,8 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WirHaus">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500;14..32,600;14..32,700;14..32,800&display=swap">
+<link rel="stylesheet" href="fonts/inter.css">
 <style>
 /* VOICE  everyday: klar, ruhig, modern. Wenig auf einmal, große Flächen, klare Sprache.
    IDEA   Liquid Glass (wie iOS 26): Inhalte vorn, Bedienung schwebt als Glas darüber.
@@ -25,7 +24,11 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000000;--surface:#1C1C1E;--ink:#FFFFFF;--navy:#FFFFFF;--muted:#98989F;--border:#38383A;--soft:#2C2C2E;--terra:#0A84FF;--terraD:#64B5FF;--terraL:#0F2A47;--teal:#30D158;--tealL:#0F2E18;--red:#FF453A;--redL:#3A1512;--amber:#FFB340;--amberL:#3A2A0A;--btn:#0A84FF;--band:#2C2C2E;--bandInk:#FFFFFF;--bandSoft:rgba(255,255,255,.12);--shadow:none;--glass:rgba(44,44,46,.62);--glassB:rgba(255,255,255,.12);--segOn:#636366}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#000000;--surface:#1C1C1E;--ink:#FFFFFF;--navy:#FFFFFF;--muted:#98989F;--border:#38383A;--soft:#2C2C2E;--terra:#0A84FF;--terraD:#64B5FF;--terraL:#0F2A47;--teal:#30D158;--tealL:#0F2E18;--red:#FF453A;--redL:#3A1512;--amber:#FFB340;--amberL:#3A2A0A;--btn:#0A84FF;--band:#2C2C2E;--bandInk:#FFFFFF;--bandSoft:rgba(255,255,255,.12);--shadow:none;--glass:rgba(44,44,46,.62);--glassB:rgba(255,255,255,.12);--segOn:#636366}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Inter",-apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{background:var(--bg);overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.lock,html.lock body{overflow:hidden}
+button,a,.nb,.chk,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav,.nb,.top,.ib,.me,.chip,.seg{-webkit-user-select:none;user-select:none}
+body{overscroll-behavior:none;margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Inter",-apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .gl,nav,.ib,.me,.top{backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -40,19 +43,20 @@ nav .brand,nav .side{display:none}
 :focus-visible{outline:2px solid var(--terra);outline-offset:2px}
 main{flex:1;padding:0 16px 120px}
 .wrap{max-width:1140px;margin:0 auto}
-.top{display:flex;align-items:center;gap:8px;padding:12px 0 8px;position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.top{display:flex;align-items:center;gap:8px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:.5px solid transparent;transition:border-color .2s,background .2s}
+.top.scrolled{border-bottom-color:var(--border);background:color-mix(in srgb,var(--bg) 90%,transparent)}
 .top .hh{flex:1;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
 .logo{width:36px;height:36px;border-radius:11px;flex:none}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);position:relative;background:var(--glass);border:.5px solid var(--glassB);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 4px 14px rgba(0,0,0,.08)}
 .ib b{position:absolute;top:-3px;right:-3px;background:#FF3B30;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
 .me{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 5px;border-radius:99px;background:var(--glass);border:.5px solid var(--glassB);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 4px 14px rgba(0,0,0,.08);font-weight:700;font-size:14px}
-@media(min-width:600px){main{padding:0 28px 120px}nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 24px))}.nb{flex-direction:row;justify-content:center;gap:8px;font-size:14px}}
+@media(min-width:600px){main{padding:0 28px 120px}.top{margin:0 -28px;padding-left:28px;padding-right:28px}nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 24px))}.nb{flex-direction:row;justify-content:center;gap:8px;font-size:14px}}
 @media(min-width:1024px){
  nav{position:sticky;top:12px;left:auto;right:auto;bottom:auto;transform:none;margin:12px 0 12px 12px;height:calc(100vh - 24px);width:236px;flex:none;flex-direction:column;gap:4px;padding:22px 12px;border-radius:30px}
  nav .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px;font-weight:800;font-size:21px;color:var(--ink);letter-spacing:-.02em}
  nav .side{display:block;margin-top:auto;font-size:13px;color:var(--muted);padding:10px}
  .nb{flex:none;justify-content:flex-start;padding:12px 16px;font-size:15.5px;min-height:50px;border-radius:16px}
- main{padding:0 44px 48px}.top .hh .logo{display:none}}
+ main{padding:0 44px 48px}.top{margin:0 -44px;padding-left:44px;padding-right:44px}.top .hh .logo{display:none}}
 h1{margin:10px 0 2px;font-size:clamp(32px,3.4vw,42px);line-height:1.06;font-weight:800;color:var(--ink);letter-spacing:-.035em;text-wrap:balance}
 h2{margin:0;font-size:20px;color:var(--ink);font-weight:800;line-height:1.25;letter-spacing:-.02em}
 .sub{margin:4px 0 20px;color:var(--muted);font-size:16px;font-weight:600}
@@ -183,6 +187,7 @@ textarea{min-height:80px;resize:vertical}
 .home h2{color:var(--bandInk);font-size:22px}.home p{color:var(--bandInk);opacity:.85;margin:4px 0 0;font-size:14px}
 details.more{margin-top:16px}
 details.more>summary{cursor:pointer;font-weight:800;color:var(--muted);padding:10px 2px;list-style-position:inside}
+.sheet,.ob{overscroll-behavior:contain}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .ovl[hidden]{display:none}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
@@ -641,8 +646,8 @@ P.kalender=()=>{
  <div class="grid2">
   <section class="card"><div class="sec"><button class="ib" data-act="cal-prev" aria-label="Vorheriger Monat">${ic('left')}</button><h2 id="cal-title">${esc(title)}</h2><button class="ib" data-act="cal-next" aria-label="Nächster Monat">${ic('right')}</button></div>
    <div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<span class="dn">${d}</span>`).join('')}${cells.map(d=>{const os=occ.filter(o=>o.date===d&&o.ev.type!=='feiertag'),hn=holName(d);return `<button class="cd ${+d.slice(5,7)-1!==CAL.m?'out':''} ${d===t?'today':''} ${hn?'hol':''}" data-act="cal-day" data-d="${d}" aria-pressed="${d===CAL.sel}" aria-label="${fmtDate(d)}${hn?', '+esc(hn):''}, ${os.length} Termine" ${hn?`title="${esc(hn)}"`:''}>${parse(d).getDate()}<span class="dots">${os.slice(0,3).map(o=>`<i style="background:${evColor(o.ev)}"></i>`).join('')}</span></button>`}).join('')}</div>
-   <div class="acts" style="margin-top:12px"><button class="btn small" data-act="new-event">${ic('plus')}Termin</button><button class="btn small sec2" data-act="new-muell">${ic('trash')}Müllabfuhr</button><button class="btn small sec2" data-act="cal-today">Heute</button></div>
-   <button class="btn small sec2" data-act="cal-sync" style="width:100%;margin-top:8px">${ic('cal')}Handy-Kalender & Müllkalender-Import</button>
+   <div class="acts" style="margin-top:12px"><button class="btn small" data-act="new-event">${ic('plus')}Termin</button><button class="btn small sec2" data-act="new-muell">Müllabfuhr</button><button class="btn small sec2" data-act="cal-today">Heute</button></div>
+   <button class="btn small sec2" data-act="cal-sync" style="width:100%;margin-top:8px">${ic('cal')}Handy-Kalender & Import</button>
    <p class="note" style="margin:10px 0 0"><span class="hl" style="margin:0 6px 0 0">Rot</span>= Feiertag${S.settings.land?' in '+esc((LANDS.find(l=>l[0]===S.settings.land)||['',''])[1]):' (bundesweit) · Bundesland in den Einstellungen wählen'}</p></section>
   <section class="card"><div class="sec"><h2>${esc(dayLabel(CAL.sel))}${dayLabel(CAL.sel).length<10?' · '+fmtDate(CAL.sel):''}${holName(CAL.sel)?`<span class="hl">${esc(holName(CAL.sel))}</span>`:''}</h2><button class="link" data-act="new-event" data-d="${CAL.sel}">+ Termin</button></div>${sel.map(evRow).join('')||empty('Keine Termine an diesem Tag.')}
    <div class="sec" style="margin-top:18px"><h2>Demnächst</h2></div>${up.slice(0,8).map(evRow).join('')||empty('Keine Termine.')}</section>
@@ -691,7 +696,7 @@ function collPage(k){
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION='0.6.0';
+const APP_VERSION='0.6.1';
 let UPDATE=null,UPDATE_LATER=false;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpdate(){const el=$('#upd');if(!el)return;if(!UPDATE||UPDATE_LATER){el.hidden=true;return}
@@ -798,8 +803,12 @@ function commit(){save();render()}
 
 // ================= Sheets (Dialoge) =================
 const ovl=$('#ovl'),sheet=$('#sheet');
-function openSheet(title,body){sheet.innerHTML=`<div class="sh"><h2 id="sh-title">${esc(title)}</h2><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${body}`;ovl.hidden=false;const f=sheet.querySelector('input:not([type=checkbox]),select,textarea');if(f&&!TEST)f.focus()}
-function closeSheet(){ovl.hidden=true;sheet.innerHTML='';ONSAVE=null}
+function openSheet(title,body){sheet.innerHTML=`<div class="sh"><h2 id="sh-title">${esc(title)}</h2><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${body}`;ovl.hidden=false;scrollLock();sheet.scrollTop=0;const f=sheet.querySelector('input:not([type=checkbox]),select,textarea');if(f&&!TEST)f.focus()}
+function closeSheet(){ovl.hidden=true;sheet.innerHTML='';ONSAVE=null;scrollLock()}
+function scrollLock(){if(TEST)return;const on=!ovl.hidden||!$('#ob').hidden;document.documentElement.classList.toggle('lock',on)}
+const topBar=document.querySelector('.top');let TOPS=false;
+function topScrolled(){const s=window.scrollY>4;if(s!==TOPS){TOPS=s;topBar.classList.toggle('scrolled',s)}}
+window.addEventListener('scroll',topScrolled,{passive:true});
 function fieldHTML(f,v){
  const id='fx-'+f.k,val=v??'';let inp;
  if(f.t==='select')inp=`<select id="${id}" name="${f.k}">${(f.opt||[]).map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}" ${String(val)===String(a)?'selected':''}>${esc(b)}</option>`}).join('')}</select>`;
@@ -1019,8 +1028,8 @@ const OBSTEPS=7;let OB=null;
 const obDone=()=>{try{localStorage.setItem('wirhaus-onboarded','1')}catch(e){}};
 const obSeen=()=>{try{return!!localStorage.getItem('wirhaus-onboarded')}catch(e){return false}};
 const newCode=()=>'WH-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-function obStart(step){OB={step:step||1,int:new Set(['fair','termine','einkauf']),me:{name:'',role:'Mama',color:COLORS[0],birthday:''},mem:[],type:'',name:'',land:(S&&S.settings&&S.settings.land)||'',sug:null,muell:{on:true,wd:'2',every:'biweekly',kind:'Restmüll'},tut:0,only:step===7,err:''};const o=$('#ob');o.hidden=false;document.body.style.overflow='hidden';obRender()}
-function obClose(){OB=null;const o=$('#ob');o.hidden=true;o.innerHTML='';document.body.style.overflow=''}
+function obStart(step){OB={step:step||1,int:new Set(['fair','termine','einkauf']),me:{name:'',role:'Mama',color:COLORS[0],birthday:''},mem:[],type:'',name:'',land:(S&&S.settings&&S.settings.land)||'',sug:null,muell:{on:true,wd:'2',every:'biweekly',kind:'Restmüll'},tut:0,only:step===7,err:''};const o=$('#ob');o.hidden=false;scrollLock();obRender()}
+function obClose(){OB=null;const o=$('#ob');o.hidden=true;o.innerHTML='';scrollLock()}
 function obSuggest(){const kids=OB.mem.some(m=>m.role==='Kind'),pets=OB.int.has('haustiere');
  const L=[['Müll rausbringen','weekly'],['Spülmaschine ausräumen','daily'],['Wäsche waschen','weekly'],['Bad putzen','weekly'],['Staubsaugen','weekly'],['Großeinkauf erledigen','weekly'],['Bettwäsche wechseln','biweekly'],['Pflanzen gießen','weekly',0,0],['Rechnungen prüfen','monthly',0,0]];
  if(OB.type==='wg')L.push(['Gemeinsame Küche putzen','weekly']);
@@ -1058,7 +1067,7 @@ function obRender(){const o=OB,el=$('#ob');if(!o||!el)return;
   <div class="ob-list"><div class="ob-li"><span class="ti">${ic('users')}</span>Wer macht was – fair verteilt, auch wenn jemand unterwegs ist</div><div class="ob-li"><span class="ti t2">${ic('cal')}</span>Termine, Müllabfuhr und Feiertage an einem Ort</div><div class="ob-li"><span class="ti">${ic('bell')}</span>Erinnert die Richtigen – nicht immer dieselbe Person</div></div>
   <p class="note" style="text-align:center;margin-top:16px">In 2 Minuten eingerichtet. Ohne Konto, ohne E-Mail.</p>
   <p style="text-align:center;margin:6px 0 0"><button class="link" data-act="ob-code">Ich habe einen Einladungscode</button></p>`;
-  foot=`<button class="btn sec2" data-act="ob-demo">Nur umschauen</button>${next("Los geht's")}`}
+  foot=`<button class="btn sec2" data-act="ob-demo">Umschauen</button>${next("Los geht's")}`}
  else if(o.step===2){body=`<h1>Was soll WirHaus euch abnehmen?</h1><p class="sub" style="margin:0">Wähle alles, was passt. Du kannst es später jederzeit ändern.</p>
   <div class="ob-grid">${INTERESTS.map(([k,l,icn])=>`<button class="ob-tile" data-act="ob-int" data-k="${k}" aria-pressed="${o.int.has(k)}"><span class="ti">${ic(icn)}</span>${l}</button>`).join('')}</div>`;foot=back+next()}
  else if(o.step===3){const ini=(o.me.name.trim()[0]||'?').toUpperCase();
@@ -1169,7 +1178,7 @@ Object.assign(A,{
  'pin-off':()=>{S.settings.pin='';closeSheet();toast('Eltern-PIN entfernt');commit()},
  'cal-sync':()=>openSheet('Handy-Kalender',`<p style="margin-top:0">Holt eure Termine der nächsten 12 Monate in den Kalender eures Handys – mit Erinnerung. Bei der Müllabfuhr kommt sie am Abend vorher.</p><div class="acts stack"><button class="btn" data-act="ics-export">${ic('cal')}In Handy-Kalender übernehmen</button><label class="btn sec2" for="ics-file">${ic('plus')}Kalender-Datei importieren (.ics)</label></div><input type="file" id="ics-file" accept=".ics,text/calendar" style="display:none"><p class="note">Tipp: Viele Städte bieten den Müllkalender als .ics-Datei zum Herunterladen an – hier importieren und alle Abholtermine sind drin. Auch Google- und Apple-Kalender können .ics-Dateien exportieren.</p>`),
  'ics-export':()=>{downloadICS();toast('Kalender-Datei erstellt – öffnen und „Alle hinzufügen“ tippen')},
- 'paste-list':()=>openSheet('Rezept oder Liste einfügen',`<form data-form="paste" style="display:grid;gap:10px"><label class="fld" for="paste-txt">Eine Zutat pro Zeile<textarea id="paste-txt" rows="8" placeholder="200 g Mehl&#10;3 Eier&#10;1 Bund Petersilie"></textarea></label><p class="err" id="paste-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button class="btn" type="submit">Hinzufügen</button></div></form>`)
+ 'paste-list':()=>openSheet('Rezept einfügen',`<form data-form="paste" style="display:grid;gap:10px"><label class="fld" for="paste-txt">Eine Zutat pro Zeile<textarea id="paste-txt" rows="8" placeholder="200 g Mehl&#10;3 Eier&#10;1 Bund Petersilie"></textarea></label><p class="err" id="paste-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button class="btn" type="submit">Hinzufügen</button></div></form>`)
 });
 const XFORM={
  pin:f=>{if($('#pin-in').value===S.settings.pin){S.me=f.dataset.id;closeSheet();toast(`Du bist jetzt ${mName(S.me)}`);commit()}else{$('#pin-err').textContent='Die PIN stimmt nicht.';$('#pin-in').value=''}},
@@ -1269,18 +1278,22 @@ function withCloud(fn){if(TEST||cloudOn()||STORE.current!=='own'){fn();return}to
 function joinSheet(code){openSheet('Einladungscode eingeben',`<form data-form="join" style="display:grid;gap:10px"><p style="margin:0">Den Code hast du per WhatsApp oder SMS bekommen.</p><label class="fld" for="join-in">Code<input id="join-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. 4U96-C25X" maxlength="12" value="${esc(code?fmtCode(String(code).toUpperCase().replace(/[^A-Z0-9]/g,'')):'')}"></label>${S.demo?'':`<p class="note" style="margin:0">Der bisherige Haushalt „${esc(S.name)}“ auf diesem Gerät wird durch den gemeinsamen ersetzt.</p>`}<p class="err" id="join-err"></p><div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button class="btn" type="submit" id="join-btn">Beitreten</button></div></form>`)}
 function whoAmISheet(){openSheet('Wer bist du?',`<p style="margin-top:0">Willkommen in „${esc(S.name)}“! Tippe auf deinen Namen.</p><div class="rows">${S.members.map(m=>`<button class="row" style="width:100%;text-align:left" data-act="join-me" data-id="${esc(m.id)}">${av(m)}<span class="tmain" style="min-height:0"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}${m.invited?' · eingeladen':''}</span></span></button>`).join('')}</div><button class="btn sec2" data-act="join-new" style="width:100%;margin-top:12px">${ic('plus')}Ich stehe noch nicht drin</button>`)}
 function syncCard(){if(STORE.current!=='own')return '';
- if(!cloudOn())return `<section class="card" id="sync-card"><h2>Gemeinsamer Haushalt</h2><p class="note" style="margin:4px 0 12px">Damit alle dasselbe sehen: Haushalt teilen und den Code an Partner und Kinder schicken. Ohne Konto, ohne E-Mail. Gespeichert wird in Frankfurt (EU).</p><div class="acts stack"><button class="btn" data-act="cloud-share">${ic('users')}Haushalt teilen</button><button class="btn sec2" data-act="join-code">Ich habe einen Code</button></div></section>`;
+ if(!cloudOn())return `<section class="card" id="sync-card"><h2>Gemeinsamer Haushalt</h2><p class="note" style="margin:4px 0 12px">Damit alle dasselbe sehen: Haushalt teilen und den Code an Partner und Kinder schicken. Ohne Konto, ohne E-Mail. Gespeichert wird in Frankfurt (EU).</p><div class="acts stack"><button class="btn" data-act="cloud-share">${ic('users')}Haushalt teilen</button><button class="btn sec2" data-act="join-code">Ich habe einen Code</button></div><p class="note" style="margin:10px 0 0;text-align:center"><a href="datenschutz.html" target="_blank" rel="noopener" style="display:inline-block;padding:12px 16px">Datenschutz</a></p></section>`;
  const m=SYNCTXT[SY.st]||SYNCTXT.busy;
  return `<section class="card" id="sync-card"><div class="sec"><h2>Gemeinsamer Haushalt</h2><span class="pill ${SY.st==='ok'?'ok':'warn'}" id="sync-pill">${m[1]}</span></div><p class="note" style="margin:4px 0 10px">Alle Geräte mit diesem Code sehen dasselbe – Änderungen kommen in Sekunden an.</p>
   <div class="code-big" aria-label="Einladungscode">${esc(fmtCode(S.cloud.code))}</div>
   <div class="acts stack" style="margin-top:12px"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(joinText())}" target="_blank" rel="noopener">${ic('mail')}Code per WhatsApp schicken</a><button class="btn sec2" data-act="copy-invite" data-txt="${esc(joinText())}">Einladung kopieren</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn small sec2" data-act="cloud-sync">${ic('repeat')}Jetzt abgleichen</button><button class="btn small sec2" data-act="cloud-leave">Gerät trennen</button></div></section>`}
-KIDBLOCK.add('cloud-leave');
+  <div class="acts" style="margin-top:8px"><button class="btn small sec2" data-act="cloud-sync">${ic('repeat')}Jetzt abgleichen</button><button class="btn small sec2" data-act="cloud-leave">Gerät trennen</button></div>
+  <button class="btn del" data-act="cloud-delete" style="margin-top:6px">${ic('trash')}Online-Daten löschen</button>
+  <p class="note" style="margin:6px 0 0;text-align:center"><a href="datenschutz.html" target="_blank" rel="noopener" style="display:inline-block;padding:12px 16px">Datenschutz</a></p></section>`}
+KIDBLOCK.add('cloud-leave');KIDBLOCK.add('cloud-delete');
 Object.assign(A,{
  'cloud-share':el=>{el.disabled=true;el.textContent='Wird geteilt …';shareHousehold().then(()=>{toast('Euer Haushalt ist jetzt geteilt');render()},e=>{el.disabled=false;toast(navigator.onLine?'Teilen hat nicht geklappt: '+e.message:'Keine Internetverbindung');render()})},
  'join-code':()=>joinSheet(''),
  'cloud-sync':()=>{if(!navigator.onLine){toast('Keine Internetverbindung');return}SY.again=false;syncNow().then(()=>toast(SY.st==='ok'?'Alles abgeglichen ✓':'Abgleich hat nicht geklappt'))},
  'cloud-leave':()=>openSheet('Dieses Gerät trennen?',`<p style="margin-top:0">Dieses Gerät bekommt dann keine Änderungen mehr. Die anderen behalten den gemeinsamen Haushalt. Mit dem Code ${esc(fmtCode(S.cloud.code))} kannst du jederzeit wieder beitreten.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn danger" data-act="cloud-leave-yes">Trennen</button></div>`),
+ 'cloud-delete':()=>openSheet('Online-Daten löschen?',`<p style="margin-top:0">Der gemeinsame Haushalt „${esc(S.name)}“ wird <b>für alle</b> sofort vom Server gelöscht – auch Erinnerungen aufs Handy. Auf diesem Gerät bleiben die Daten erhalten. Die anderen Geräte behalten ihre letzte Kopie, bekommen aber keine Änderungen mehr.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn danger" data-act="cloud-delete-yes">Löschen</button></div>`),
+ 'cloud-delete-yes':el=>{el.disabled=true;const c=S.cloud;pushOff().finally(()=>rpc('wh_delete',{p_id:c.id,p_secret:c.secret}).then(()=>{wsClose();delete S.cloud;try{localStorage.removeItem(baseKey(c.id))}catch(e){}closeSheet();save(true);toast('Online-Daten gelöscht');render()},()=>{el.disabled=false;toast('Löschen hat nicht geklappt – bitte Internet prüfen')}))},
  'cloud-leave-yes':()=>{wsClose();delete S.cloud;closeSheet();save(true);toast('Gerät getrennt');render()},
  'join-me':el=>{const m=member(el.dataset.id);if(!m)return;S.me=m.id;if(m.invited){m.invited=false;log(`${m.name} ist dem Haushalt beigetreten`)}closeSheet();toast(`Hallo ${m.name}! Ihr seid jetzt verbunden.`);go('start');save()},
  'join-new':()=>{closeSheet();memberSheet(null)}
@@ -1315,7 +1328,7 @@ async function pushOn(){const perm=await Notification.requestPermission();if(per
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
  const j=sub.toJSON(),ok=await rpc('wh_push_sub',{p_id:S.cloud.id,p_secret:S.cloud.secret,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_member:S.me||''});
  if(!ok)throw new Error('kein Zugriff');localStorage.setItem(PUSHK,J({ep:j.endpoint,k:j.keys,m:S.me||'',h:S.cloud.id}));scheduleSync(0)}
-async function pushOff(){const p=pushInfo();try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+async function pushOff(){const p=pushInfo();if(!p)return;try{const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(r,2500))]),sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
  if(p)try{await rpc('wh_push_unsub',{p_endpoint:p.ep})}catch(e){}try{localStorage.removeItem(PUSHK)}catch(e){}}
 async function pushRefresh(){const p=pushInfo();if(!p||!cloudOn()||(p.m===(S.me||'')&&p.h===S.cloud.id))return;
  try{if(await rpc('wh_push_sub',{p_id:S.cloud.id,p_secret:S.cloud.secret,p_endpoint:p.ep,p_p256dh:p.k.p256dh,p_auth:p.k.auth,p_member:S.me||''})){p.m=S.me||'';p.h=S.cloud.id;localStorage.setItem(PUSHK,J(p))}}catch(e){}}
