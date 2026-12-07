@@ -149,6 +149,7 @@ textarea{min-height:80px;resize:vertical}
 .bar{height:7px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
 .grp{font-size:14px;font-weight:900;color:var(--muted);margin:18px 0 4px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@media(max-width:380px){.week{gap:3px}.dash .card.span3{padding:16px 12px}}
 .wd{border-radius:18px;padding:10px 4px;background:var(--soft);border:0;text-align:center;display:grid;gap:4px;justify-items:center}
 .wd.today{background:var(--terra);border-color:var(--terra);color:#fff}
 .wd small{font-size:12.5px;font-weight:800;color:inherit;opacity:.8}.wd b{font-size:19px;font-weight:900;line-height:1}
@@ -667,13 +668,13 @@ function collPage(k){
  ${sum?`<div class="card" style="margin-bottom:14px;font-weight:700">${esc(sum)}</div>`:''}
  <div class="qa" style="margin-bottom:14px"><button class="btn" data-act="new-entry" data-k="${k}">${ic('plus')}Eintrag hinzufügen</button></div>
  <div class="card"><div class="rows">${l.map(e=>{const al=c.alert&&c.alert(e);return `<div class="row ${c.check&&e[c.check]?'done':''}">${c.check?`<button class="chk" data-act="entry-check" data-k="${k}" data-id="${esc(e.id)}" aria-pressed="${!!e[c.check]}" aria-label="Abhaken: ${esc(e.name)}"><span>${ic('tick')}</span></button>`:`<span class="ti" style="width:38px;height:38px">${ic(c.icon)}</span>`}
-  <button class="tmain" data-act="edit-entry" data-k="${k}" data-id="${esc(e.id)}"><span class="t">${esc(e.name)}</span><span class="m">${esc(c.sub(e))}</span>${al?`<span class="pill warn" style="display:inline-block;margin-top:4px">${esc(al)}</span>`:''}${e.datei?`<img src="${esc(e.datei)}" alt="" style="display:block;max-width:160px;max-height:120px;border-radius:10px;margin-top:6px">`:''}</button>
+  <button class="tmain" data-act="edit-entry" data-k="${k}" data-id="${esc(e.id)}"><span class="t">${esc(e.name)}</span><span class="m">${esc(c.sub(e))}</span>${al?`<span class="pill warn" style="display:inline-block;margin-top:4px;white-space:normal;line-height:1.35;border-radius:12px">${esc(al)}</span>`:''}${e.datei?`<img src="${esc(e.datei)}" alt="" style="display:block;max-width:160px;max-height:120px;border-radius:10px;margin-top:6px">`:''}</button>
   ${c.action?`<button class="btn small sec2" data-act="entry-action" data-k="${k}" data-id="${esc(e.id)}">${c.action[0]}</button>`:''}</div>`}).join('')||empty('Noch keine Einträge. Lege den ersten an.')}</div></div>`;
 }
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION='0.3.4';
+const APP_VERSION='0.3.5';
 let UPDATE=null,UPDATE_LATER=false;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpdate(){const el=$('#upd');if(!el)return;if(!UPDATE||UPDATE_LATER){el.hidden=true;return}
