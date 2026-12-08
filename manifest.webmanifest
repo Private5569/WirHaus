@@ -11,6 +11,12 @@
   "background_color": "#F2F2F7",
   "theme_color": "#F2F2F7",
   "categories": ["lifestyle", "productivity"],
+  "shortcuts": [
+    { "name": "Neue Aufgabe", "short_name": "Aufgabe", "url": "./index.html#neu-aufgabe", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Auf die Einkaufsliste", "short_name": "Einkauf", "url": "./index.html#neu-einkauf", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Im Laden einkaufen", "short_name": "Im Laden", "url": "./index.html#laden", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Heute", "short_name": "Heute", "url": "./index.html#start", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -1,9 +1,14 @@
 {
-  "version": "0.7.1",
+  "version": "0.8.0",
   "datum": "2026-12-08",
   "neu": [
-    "Fenster wie „Neue Aufgabe“ bleiben jetzt immer über der Tastatur – nichts rutscht mehr weg",
-    "Hinter einem offenen Fenster bewegt sich die Seite nicht mehr mit",
-    "Viel einfacher: oben eintippen, Enter – fertig. Nach links wischen zum Löschen"
+    "Sprechen statt tippen: aufs Mikrofon tippen und „Milch, Brot und Eier“ sagen",
+    "Tage gleich mitschreiben: „Bad putzen Samstag“, „Arzt morgen 9 Uhr“, „24.12.“",
+    "Im Laden: große Liste, sortiert wie euer Laden – der Bildschirm bleibt an",
+    "Essensplan: Was gibt’s wann? Zutaten mit einem Tipp auf die Einkaufsliste",
+    "Pinnwand für WLAN-Passwort, Schulzeiten und Notfallnummern",
+    "Belohnungen: Kinder tauschen Sterne gegen Wünsche",
+    "Monatsrückblick, Daten sichern, neuer Einladungscode",
+    "English und Türkçe (Einstellungen → Darstellung)"
   ]
 }

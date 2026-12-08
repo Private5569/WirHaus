@@ -260,6 +260,34 @@ td.n{text-align:right;white-space:nowrap}
 @media(min-width:1024px){.card .faces{margin:4px 0 0;padding:4px 0}}
 .face{flex:0 0 116px;min-height:108px;padding:12px;border-radius:22px;gap:6px}
 .face .big{font-size:28px}
+/* 0.8 */
+.mic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none}
+.mic:hover{color:var(--terra)}
+.mic.on{color:#fff;background:var(--red);animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
+.qline,.sheet form.qline{display:flex;gap:8px;align-items:center}.qline>input{flex:1;min-width:0}
+.shopgo{width:100%;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.shopgo svg{color:var(--terra)}
+.lbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.lbar i{display:block;height:100%;background:var(--teal);border-radius:4px;transition:width .3s}
+.lrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 0;border-top:.5px solid var(--border);min-height:64px}
+.lrow:first-of-type,.grp+.lrow{border-top:0}
+.lrow .chk{width:52px;height:52px}.lrow .chk span{width:34px;height:34px}
+.lrow .t{font-size:20px;font-weight:700}.lrow .m{font-size:15.5px}
+.lrow.done .chk span{background:var(--teal);border-color:var(--teal);color:#fff}.lrow.done .t{text-decoration:line-through;color:var(--muted)}
+.meal{width:100%;text-align:left}.meal>svg{color:var(--muted)}
+.md{width:46px;flex:none;text-align:center;border-radius:14px;background:var(--soft);padding:5px 0;display:grid}
+.md small{font-size:12px;font-weight:800;color:var(--muted)}.md b{font-size:18px;line-height:1.1}
+.md.today{background:var(--terra);color:#fff}.md.today small{color:#fff;opacity:.85}
+.mealrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border-radius:18px;padding:10px 12px;margin:2px 0 8px}
+.mealrow .tmain{min-height:0}.mealrow .ti{width:40px;height:40px}.mealrow>svg{color:var(--muted)}
+.kidstars{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.ks{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:18px;padding:8px 14px 8px 8px}
+.ks b{display:block;font-size:16px}.ks small{display:block;font-size:14px;font-weight:700;color:var(--amber)}
+.rw{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ib[disabled]{opacity:.3;pointer-events:none}
+.one>.seg{max-width:380px}
+.ud svg{transform:rotate(90deg)}
 /* Erste Schritte (Einrichtung) */
 .ob{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:70;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ob[hidden]{display:none}
@@ -331,6 +359,12 @@ label.btn{cursor:pointer}
  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 16v6M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
+ <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M7 3v4M17 21V3c-2.5 1.5-3 5-3 8h3"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4" stroke-linecap="round"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4L12 16.3 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/></symbol>
@@ -440,13 +474,30 @@ function holidays(y){const land=(typeof S!=='undefined'&&S&&S.settings&&S.settin
 const holName=d=>d?holidays(+d.slice(0,4))[d]||'':'';
 /* Wiederkehrender Termin an einem Feiertag: normal / einen Werktag später / fällt aus */
 function holAdjust(ev,d){const r=ev.hol||'keep';if(r==='keep'||!holName(d))return d;if(r==='skip')return null;let x=addDays(d,1);for(let g=0;g<7&&(holName(x)||parse(x).getDay()===0);g++)x=addDays(x,1);return x}
-const CATS=['Lebensmittel','Drogerie','Haushalt','Sonstiges'];
-const KW={Drogerie:['shampoo','zahnpasta','duschgel','seife','deo','windel','creme','tampon','binden','rasier','zahnbürste','taschentücher','pflaster','sonnencreme','haargel','wattepads'],Haushalt:['spülmittel','waschmittel','müllbeutel','küchenrolle','toilettenpapier','klopapier','schwamm','batterie','glühbirne','reiniger','alufolie','backpapier','spültabs','weichspüler','frischhaltefolie','kerzen'],Sonstiges:['geschenk','karte','blumen','briefmarken']};
-const guessCat=t=>{const l=t.toLowerCase();for(const c in KW)if(KW[c].some(k=>l.includes(k)))return c;return'Lebensmittel'};
+/* Kategorien in typischer Laden-Reihenfolge (lässt sich pro Haushalt umsortieren) */
+const CATS=['Obst & Gemüse','Brot & Backwaren','Kühlregal','Fleisch & Fisch','Lebensmittel','Vorrat','Tiefkühl','Getränke','Süßes & Snacks','Drogerie','Haushalt','Sonstiges'];
+// Reihenfolge der Prüfung ist wichtig („Apfelsaft“ = Getränk, „Tomatenmark“ = Vorrat). „=wort“ heißt: Wort beginnt so.
+const KW={Getränke:['wasser','saft','cola','limo','bier','wein','sprudel','schorle','sekt','=eistee','smoothie'],
+ Drogerie:['shampoo','zahnpasta','duschgel','seife','deo','windel','creme','tampon','binden','rasier','zahnbürste','taschentücher','pflaster','sonnencreme','haargel','wattepads','spülung','zahnseide'],
+ Haushalt:['spülmittel','waschmittel','müllbeutel','küchenrolle','toilettenpapier','klopapier','schwamm','batterie','glühbirne','reiniger','alufolie','backpapier','spültabs','weichspüler','frischhaltefolie','kerzen','servietten','gefrierbeutel'],
+ Tiefkühl:['tiefkühl','=tk','pizza','=eis','=speiseeis','fischstäbchen','pommes','=eiscreme','tk-'],
+ 'Süßes & Snacks':['schoko','chips','keks','gummibär','bonbon','nutella','süßigkeit','riegel','popcorn','nüsse','salzstangen','lakritz','=kuchen'],
+ 'Brot & Backwaren':['brot','brötchen','toast','croissant','brezel','baguette','semmel','=wrap','=laugen'],
+ 'Fleisch & Fisch':['fleisch','=hack','wurst','schinken','salami','hähnchen','hühnchen','=pute','steak','schnitzel','lachs','fisch','garnelen','speck','aufschnitt','frikadelle','bratwurst'],
+ Kühlregal:['milch','joghurt','quark','käse','butter','sahne','=eier','schmand','mozzarella','=feta','margarine','pudding','=hefe','frischkäse','=skyr','kefir','buttermilch'],
+ Vorrat:['nudel','spaghetti','=reis','mehl','zucker','=salz','pfeffer','=öl','olivenöl','essig','müsli','haferflocken','konserve','=dose','tomatenmark','passierte','linsen','bohnen','honig','marmelade','senf','ketchup','mayo','brühe','gewürz','backpulver','cornflakes','kaffee','=tee','kakao','penne','fusilli','couscous','=mais'],
+ 'Obst & Gemüse':['apfel','äpfel','banane','birne','orange','zitrone','tomate','gurke','salat','paprika','kartoffel','zwiebel','knoblauch','möhre','karotte','brokkoli','zucchini','pilz','champignon','beere','trauben','avocado','=obst','gemüse','kräuter','petersilie','schnittlauch','basilikum','kerbel','lauch','spinat','kiwi','mango','ananas','ingwer','aubergine','=kohl','blumenkohl','rucola','radieschen','sellerie','melone','pfirsich','pflaume','limette'],
+ Sonstiges:['geschenk','=karte','blumen','briefmarken']};
+const guessCat=t=>{const l=t.toLowerCase(),w=l.split(/[^a-zäöüß]+/).filter(Boolean);for(const c in KW)if(KW[c].some(k=>k[0]==='='?w.some(x=>x.startsWith(k.slice(1))):l.includes(k)))return c;return'Lebensmittel'};
+const catOrder=()=>{const o=(S.settings.catOrder||[]).filter(c=>CATS.includes(c));return [...o,...CATS.filter(c=>!o.includes(c))]};
 const F=(k,l,t='text',req=0,opt)=>({k,l,t,req,opt});
 
 // Sammlungen: Mein Zuhause (core) und zuschaltbare Funktionen
 const COLL={
+ pinnwand:{core:1,title:'Pinnwand',icon:'pin',desc:'WLAN-Passwort, Schulzeiten, Notfallnummern – was alle wissen müssen.',
+  fields:[F('name','Überschrift','text',1),F('inhalt','Was steht drauf?','note')],
+  sub:e=>e.inhalt||'',
+  action:['Kopieren',e=>{try{navigator.clipboard.writeText(e.inhalt||e.name)}catch(x){}},e=>`„${e.name}“ kopiert`]},
  geraete:{core:1,title:'Geräte & Inventar',icon:'device',desc:'Geräte mit Kaufdatum, Garantie und Bedienungsanleitung.',
   fields:[F('name','Gerät','text',1),F('raum','Raum'),F('kauf','Kaufdatum','date'),F('garantie','Garantie bis','date'),F('anleitung','Bedienungsanleitung (Link oder Ablageort)'),F('notiz','Notiz','note')],
   sub:e=>[e.raum,e.kauf&&'gekauft '+fmtDate(e.kauf),e.garantie&&'Garantie bis '+fmtDate(e.garantie),e.anleitung&&'Anleitung: '+e.anleitung].filter(Boolean).join(' · '),
@@ -521,7 +572,7 @@ const active=()=>S.members.filter(m=>!m.invited);
 const isAway=(m,d)=>!!(m&&m.awayFrom&&d>=m.awayFrom&&d<=(m.awayTo||m.awayFrom));
 const av=(m,s='')=>m?`<span class="av ${s}" style="background:${esc(m.color)}" title="${esc(m.name)}">${esc(m.name.slice(0,1).toUpperCase())}</span>`:'';
 
-function baseHousehold(name,type){return{id:uid(),name,type,members:[],me:null,tasks:[],events:[],shop:[],favs:[],shopRepeat:[],notes:[],coll:Object.fromEntries(Object.keys(COLL).map(k=>[k,[]])),modules:Object.fromEntries(MODS.map(k=>[k,false])),settings:{kidsHalf:true,remTasks:true,remEvents:true,remBirthdays:true,remHome:true},invites:[]}}
+function baseHousehold(name,type){return{id:uid(),name,type,members:[],me:null,tasks:[],events:[],shop:[],favs:[],shopRepeat:[],notes:[],coll:Object.fromEntries(Object.keys(COLL).map(k=>[k,[]])),modules:Object.fromEntries(MODS.map(k=>[k,false])),settings:{kidsHalf:true,remTasks:true,remEvents:true,remBirthdays:true,remHome:true},invites:[],meals:[],rewards:[],redeemed:[]}}
 function addMember(h,name,role,birthday,extra){const m={id:uid(),name,role,birthday:birthday||'',color:COLORS[h.members.length%COLORS.length],awayFrom:'',awayTo:'',...extra};h.members.push(m);return m}
 
 function seedOwn(){
@@ -537,9 +588,12 @@ function seedOwn(){
  E('Zahnarzt Lena',d(0),'15:30','arzt',[l.id,a.id]);E('Elternabend Klasse 3b',d(1),'19:00','schule',[a.id,p.id]);E('Fußballtraining',d(2),'16:00','freizeit',[tm.id],'weekly');
  E('Restmüll-Abfuhr',d((3-new Date().getDay()+7)%7),'06:00','muell',[],'weekly');E('Grillabend mit Nachbarn',d(9),'18:30','familie',[a.id,p.id,l.id,tm.id]);E('Vorsorge Kinderarzt Tom',d(16),'09:15','arzt',[tm.id,p.id]);
  const SH=(title,qty,cat,done,by)=>h.shop.push({id:uid(),title,qty,cat,done:!!done,by:by||a.id,at:t});
- SH('Milch','2 × 1 l','Lebensmittel');SH('Vollkornbrot','1','Lebensmittel',true);SH('Äpfel','1 kg','Lebensmittel',false,l.id);SH('Zahnpasta','2','Drogerie');SH('Spülmittel','1','Haushalt',false,p.id);SH('Müsli','1 Packung','Lebensmittel',false,tm.id);
- h.favs=[{title:'Milch',qty:'2 × 1 l',cat:'Lebensmittel'},{title:'Bananen',qty:'1 Bund',cat:'Lebensmittel'},{title:'Toilettenpapier',qty:'1 Packung',cat:'Haushalt'}];
- h.shopRepeat=[{id:uid(),title:'Milch',qty:'2 × 1 l',cat:'Lebensmittel',every:7,last:t}];
+ SH('Milch','2 × 1 l','Kühlregal');SH('Vollkornbrot','1','Brot & Backwaren',true);SH('Äpfel','1 kg','Obst & Gemüse',false,l.id);SH('Zahnpasta','2','Drogerie');SH('Spülmittel','1','Haushalt',false,p.id);SH('Müsli','1 Packung','Vorrat',false,tm.id);SH('Tomaten','500 g','Obst & Gemüse',false,a.id);
+ h.favs=[{title:'Milch',qty:'2 × 1 l',cat:'Kühlregal'},{title:'Bananen',qty:'1 Bund',cat:'Obst & Gemüse'},{title:'Toilettenpapier',qty:'1 Packung',cat:'Haushalt'}];
+ h.shopRepeat=[{id:uid(),title:'Milch',qty:'2 × 1 l',cat:'Kühlregal',every:7,last:t}];
+ h.meals=[{id:uid(),date:t,title:'Spaghetti Bolognese',ingr:['500 g Spaghetti','400 g Hackfleisch','1 Dose Tomaten','1 Zwiebel']},{id:uid(),date:d(1),title:'Gemüsesuppe',ingr:['1 kg Kartoffeln','3 Möhren','1 Lauch']},{id:uid(),date:d(3),title:'Pfannkuchen',ingr:['250 g Mehl','4 Eier','500 ml Milch']}];
+ h.rewards=[{id:uid(),title:'Eis essen gehen',cost:5},{id:uid(),title:'Länger aufbleiben (30 Min.)',cost:8},{id:uid(),title:'Kino',cost:15}];h.redeemed=[];
+ h.coll.pinnwand.push({id:uid(),name:'WLAN',inhalt:'Netz: Mueller-Home · Passwort: hier eintragen'},{id:uid(),name:'Schule Lena',inhalt:'Grundschule am Park · 8:00–13:15 Uhr · Sekretariat 0123 45678'},{id:uid(),name:'Müll',inhalt:'Restmüll mittwochs · Gelber Sack alle 2 Wochen freitags'});
  const C=(k,e)=>h.coll[k].push({id:uid(),...e});
  C('geraete',{name:'Waschmaschine',raum:'Keller',kauf:addMonths(t,-23),garantie:addDays(t,20),anleitung:'Ordner „Geräte“, Flurschrank'});C('geraete',{name:'Kühlschrank',raum:'Küche',kauf:addMonths(t,-40),garantie:addMonths(t,-4)});
  C('versicherungen',{name:'Privathaftpflicht',art:'Haftpflicht',beitrag:6.5,faellig:addMonths(t,4)});C('versicherungen',{name:'Hausrat',art:'Hausrat',beitrag:11.9,faellig:addDays(t,25)});
@@ -560,7 +614,7 @@ function load(){
  if(S.demo===undefined)S.demo=S.name==='Familie Müller'&&S.members.some(m=>m.name==='Anna')&&S.members.some(m=>m.name==='Peter');
  return fresh;
 }
-function migrate(h){for(const m of h.members||[]){let i=OLDCOLORS.indexOf(m.color);if(i<0)i=EARTHCOLORS.indexOf(m.color);if(i>=0)m.color=COLORS[i]}h.coll=h.coll||{};for(const k in COLL)h.coll[k]=h.coll[k]||[];h.modules=h.modules||{};for(const k of MODS)h.modules[k]=!!h.modules[k];h.notes=h.notes||[];h.favs=h.favs||[];h.shopRepeat=h.shopRepeat||[];h.invites=h.invites||[];h.settings=Object.assign({kidsHalf:true,remTasks:true,remEvents:true,remBirthdays:true,remHome:true,land:''},h.settings||{})}
+function migrate(h){for(const m of h.members||[]){let i=OLDCOLORS.indexOf(m.color);if(i<0)i=EARTHCOLORS.indexOf(m.color);if(i>=0)m.color=COLORS[i]}h.coll=h.coll||{};for(const k in COLL)h.coll[k]=h.coll[k]||[];h.modules=h.modules||{};for(const k of MODS)h.modules[k]=!!h.modules[k];h.notes=h.notes||[];h.favs=h.favs||[];h.shopRepeat=h.shopRepeat||[];h.invites=h.invites||[];h.meals=h.meals||[];h.rewards=h.rewards||[];h.redeemed=h.redeemed||[];h.settings=Object.assign({kidsHalf:true,remTasks:true,remEvents:true,remBirthdays:true,remHome:true,land:''},h.settings||{})}
 function save(noSync){if(TEST)return;try{localStorage.setItem(KEY,JSON.stringify(STORE))}catch(e){}if(!noSync&&typeof scheduleSync==='function')try{scheduleSync()}catch(e){}}
 function log(text){S.notes.unshift({id:uid(),text,at:new Date().toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),read:false});S.notes.length=Math.min(S.notes.length,40)}
 
@@ -628,7 +682,9 @@ const swa=(k,id)=>isKid()?'':` data-swipe="${k}:${esc(id)}"`;
 const rdel=(k,id)=>isKid()?'':`<button class="rdel" data-act="row-del" data-key="${k}:${esc(id)}" aria-label="Löschen" tabindex="-1">${ic('trash')}</button>`;
 /* Seitenkopf mit ⋯-Menü und Schnell-Eingabe */
 const head=(title,sub,more)=>`<div class="ph"><div class="pht"><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>${more?`<button class="ib" data-act="${more}" aria-label="Mehr Funktionen">${ic('more')}</button>`:''}</div>`;
-const addBar=(form,id,ph,err,label)=>`<form class="addbar" data-form="${form}" autocomplete="off"><input id="${id}" placeholder="${esc(ph)}" aria-label="${esc(label||ph)}" enterkeyhint="done" autocomplete="off"><button type="submit" class="addgo" aria-label="Hinzufügen">${ic('plus')}</button></form><p class="err" id="${err}" role="alert"></p>`;
+const SPEECH=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+const micBtn=id=>SPEECH?`<button type="button" class="mic" data-act="mic" data-for="${id}" aria-label="Sprechen statt tippen">${ic('mic')}</button>`:'';
+const addBar=(form,id,ph,err,label)=>`<form class="addbar" data-form="${form}" autocomplete="off"><input id="${id}" placeholder="${esc(ph)}" aria-label="${esc(label||ph)}" enterkeyhint="done" autocomplete="off">${micBtn(id)}<button type="submit" class="addgo" aria-label="Hinzufügen">${ic('plus')}</button></form><p class="err" id="${err}" role="alert"></p>`;
 const menu=items=>`<div class="menu">${items.filter(Boolean).map(([act,icon,t,m,extra])=>`<button class="mi" data-act="${act}" ${extra||''}><span class="ti">${ic(icon)}</span><span class="tmain"><span class="t">${t}</span>${m?`<span class="m">${m}</span>`:''}</span>${ic('right')}</button>`).join('')}</div>`;
 const empty=t=>`<p class="empty">${t}</p>`;
 
@@ -663,8 +719,9 @@ P.start=()=>{
  ${urgent?`<button class="hint" data-act="bell">${ic('alert')}<span>${urgent} ${urgent>1?'Dinge brauchen':'Sache braucht'} eure Aufmerksamkeit</span>${ic('right')}</button>`:''}
  <div class="dash">
   <section class="card span2" id="start-today"><div class="sec"><h2>Heute</h2><button class="link" data-nav="aufgaben">Alle Aufgaben</button></div>
+   ${(m=>`<button class="mealrow" data-act="meal" data-d="${t}"><span class="ti t2">${ic('food')}</span><span class="tmain"><span class="m">Heute gibt’s</span><span class="t">${m?esc(m.title):'Noch nichts geplant – antippen'}</span></span>${ic('right')}</button>`)(mealOn(t))}
    ${evT.map(evRow).join('')}<div class="rows">${today.slice(0,6).map(taskRow).join('')||(evT.length?'':empty('Alles erledigt. Schön!'))}</div>${today.length>6?`<button class="link" data-nav="aufgaben">+ ${today.length-6} weitere</button>`:''}</section>
-  <section class="fam card" aria-label="Wir heute"><div class="sec"><h2>Wir heute</h2><button class="link" data-act="invite">+ Einladen</button></div>
+  <section class="fam card" aria-label="Wir heute"><div class="sec"><h2>Wir heute</h2>${kidsList().length&&starsOn()?`<button class="link" data-act="rewards">⭐ Belohnungen</button>`:`<button class="link" data-act="invite">+ Einladen</button>`}</div>
    <div class="faces" id="who-today">${active().map(face).join('')}</div></section>
   <button class="card shopsum" data-nav="einkauf"><span class="ti t2">${ic('cart')}</span><span class="tmain"><span class="t">Einkaufsliste${shop.length?` · ${shop.length}`:''}</span><span class="m">${shopTxt}</span></span>${ic('right')}</button>
  </div>`;
@@ -679,7 +736,7 @@ P.aufgaben=()=>{
  const who=FILTER.startsWith('m:')?mName(FILTER.slice(2)):FILTER==='meine'?'dich':'';
  return `${head('Aufgaben',`${open.length} offen${who?' für '+esc(who):''} · Kreis antippen = erledigt`,'task-more')}
  <div class="one">
- ${addBar('quick-task','quick-task',who?`Neue Aufgabe für ${who} …`:'Neue Aufgabe … z. B. Bad putzen','qt-err','Neue Aufgabe')}
+ ${addBar('quick-task','quick-task',who?`Neue Aufgabe für ${who} …`:'z. B. Bad putzen Samstag','qt-err','Neue Aufgabe')}
  <div class="chips sx">${[['alle','Alle'],['meine','Meine']].map(([k,l])=>`<button class="chip" data-act="filter" data-f="${k}" aria-pressed="${FILTER===k}">${l}</button>`).join('')}${active().filter(m=>m.id!==S.me).map(m=>`<button class="chip pchip" data-act="filter" data-f="m:${esc(m.id)}" aria-pressed="${FILTER==='m:'+m.id}">${av(m,'s')}${esc(m.name)}${isAway(m,t)?' ✈︎':''}</button>`).join('')}</div>
  <section class="card">
   ${Object.entries(g).filter(([,l])=>l.length).map(([k,l])=>`<p class="grp">${k}</p><div class="rows">${l.map(taskRow).join('')}</div>`).join('')||empty('Keine offenen Aufgaben. Stark!')}
@@ -710,12 +767,16 @@ P.kalender=()=>{
 P.einkauf=()=>{
  const open=S.shop.filter(x=>!x.done),done=S.shop.filter(x=>x.done);
  const favs=S.favs.map((f,i)=>[f,i]).filter(([f])=>!open.some(x=>x.title.toLowerCase()===f.title.toLowerCase()));
+ const tabs=`<div class="seg" role="group" aria-label="Ansicht">${[['liste','Liste'],['essen','Essensplan']].map(([k,l])=>`<button data-act="shop-tab" data-t="${k}" aria-pressed="${SHOPTAB===k}">${ic(k==='liste'?'cart':'food')}${l}</button>`).join('')}</div>`;
+ if(SHOPTAB==='essen')return `${head('Einkauf','Was essen wir diese Woche?','shop-more')}<div class="one">${tabs}${mealsView()}</div>`;
  return `${head('Einkauf',open.length?`${open.length} ${open.length>1?'Sachen fehlen':'Sache fehlt'} · antippen = im Wagen`:'Alles da!','shop-more')}
  <div class="one">
- ${addBar('shop','shop-title','Was fehlt? … z. B. 2 l Milch','sh-err','Artikel hinzufügen')}
+ ${tabs}
+ ${addBar('shop','shop-title','Was fehlt? z. B. Milch, Brot','sh-err','Artikel hinzufügen')}
  ${favs.length?`<div class="chips sx" aria-label="Schnell nachkaufen">${favs.map(([f,i])=>`<button class="chip" data-act="add-fav" data-i="${i}">${ic('plus')}${esc(f.title)}</button>`).join('')}</div>`:''}
+ ${open.length?`<button class="btn shopgo" data-act="shop-mode">${ic('cart')}Im Laden – Liste groß anzeigen</button>`:''}
  <section class="card">
-  ${CATS.map(c=>{const l=open.filter(x=>x.cat===c);return l.length?`<p class="grp">${c}</p><div class="rows">${l.map(shopRow).join('')}</div>`:''}).join('')||empty('Alles eingekauft!')}
+  ${catOrder().map(c=>{const l=open.filter(x=>catOf(x)===c);return l.length?`<p class="grp">${c}</p><div class="rows">${l.map(shopRow).join('')}</div>`:''}).join('')||empty('Alles eingekauft!')}
   ${done.length?`<details class="more"${open.length?'':' open'}><summary>Im Wagen (${done.length})</summary><div class="rows">${done.map(shopRow).join('')}</div><button class="btn small sec2" style="margin-top:10px" data-act="clear-shop">${ic('trash')}Aus der Liste entfernen</button></details>`:''}
  </section>
  </div>`;
@@ -744,7 +805,7 @@ function collPage(k){
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION='0.7.1';
+const APP_VERSION='0.8.0';
 let UPDATE=null,UPDATE_LATER=false;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpdate(){const el=$('#upd');if(!el)return;if(!UPDATE||UPDATE_LATER){el.hidden=true;return}
@@ -799,8 +860,10 @@ P.einstellungen=()=>{
    ${MODS.map(k=>sw(COLL[k].icon,COLL[k].title,COLL[k].desc,S.modules[k],`data-mod="${k}"`)).join('')}</section>
   <div style="display:grid;gap:16px;align-content:start">
    ${learnCard()}
+   ${STORE.current==='own'?backupCard():''}
    <section class="card" id="look-card"><h2>Darstellung</h2><p class="note" style="margin:4px 0 10px">Gilt für dieses Gerät.</p>
     <div class="seg" role="group" aria-label="Darstellung">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button data-act="theme" data-v="${v}" aria-pressed="${THEME===v}">${l}</button>`).join('')}</div>
+    <label class="fld" style="margin-top:16px" data-notr>Sprache · Language · Dil<select data-change="lang">${LANGS.map(([k,l])=>`<option value="${k}" ${LANG===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="fld" style="margin-top:16px">Feiertage im Kalender<select data-change="land">${LANDS.map(([k,l])=>`<option value="${k}" ${(st.land||'')===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label></section>
    <section class="card" id="rem-card"><h2>Erinnerungen</h2>
     ${pushBlock()}
@@ -839,19 +902,20 @@ function render(){
  const r=ROUTE;let html;
  try{html=r.startsWith('c-')?collPage(r.slice(2)):(P[r]||P.start)()}catch(err){console.error(err);html=`<div class="card"><h1>Hoppla</h1><p>Diese Seite konnte nicht angezeigt werden: ${esc(err.message)}</p><button class="btn" data-nav="start">Zur Startseite</button></div>`}
  view.innerHTML=`<div class="view">${html}</div>`;
- const navR=r.startsWith('c-')?'zuhause':r==='test'?'einstellungen':r;
+ const navR=r.startsWith('c-')?'zuhause':r==='test'?'einstellungen':r==='laden'?'einkauf':r;
  document.querySelectorAll('.nb').forEach(b=>b.dataset.nav===navR?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('#hh-name').textContent=S.name;
  const me=member(S.me);$('#me-btn').innerHTML=me?`${av(me,'s')}<span>${esc(me.name)}</span>`:'Profil';
  const n=reminders().length+S.notes.filter(x=>!x.read).length,b=$('#bell-n');b.hidden=!n;b.textContent=n>99?'99+':n;
  document.title='WirHaus';
+ trAll();appBadge();
 }
-function go(r){ROUTE=r;if(!TEST){try{history.replaceState(null,'','#'+r)}catch(e){}window.scrollTo(0,0)}render()}
+function go(r){ROUTE=r;if(!TEST){try{history.replaceState(null,'','#'+r)}catch(e){}window.scrollTo(0,0);wakeFor(r)}render()}
 function commit(){save();render()}
 
 // ================= Sheets (Dialoge) =================
 const ovl=$('#ovl'),sheet=$('#sheet');
-function openSheet(title,body){sheet.innerHTML=`<div class="sh"><h2 id="sh-title">${esc(title)}</h2><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${body}`;ovl.hidden=false;scrollLock();sheet.scrollTop=0;const f=sheet.querySelector('input:not([type=checkbox]),select,textarea');if(f&&!TEST)f.focus()}
+function openSheet(title,body){sheet.innerHTML=`<div class="sh"><h2 id="sh-title">${esc(title)}</h2><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${body}`;tr(sheet);ovl.hidden=false;scrollLock();sheet.scrollTop=0;const f=sheet.querySelector('input:not([type=checkbox]),select,textarea');if(f&&!TEST)f.focus()}
 function closeSheet(){ovl.hidden=true;sheet.innerHTML='';ONSAVE=null;scrollLock()}
 function scrollLock(){if(TEST)return;const on=!ovl.hidden||!$('#ob').hidden;document.documentElement.classList.toggle('lock',on);vvSync()}
 /* Fenster immer im sichtbaren Bereich halten – auch wenn die Handy-Tastatur aufgeht (iPhone verschiebt sonst alles) */
@@ -920,7 +984,7 @@ function entrySheet(k,e){const c=COLL[k],isNew=!e;e=e||{};
   if(file&&!v[file.k])v[file.k]=e[file.k]||'';apply();toast('Gespeichert')},isNew?null:'del-entry');sheet.dataset.id=e.id||'';sheet.dataset.k=k}
 
 let TOASTT;
-function toast(text,undo){const t=$('#toast');t.innerHTML=`<span>${esc(text)}</span>${undo?'<button data-act="undo">Rückgängig</button>':''}`;t.hidden=false;clearTimeout(TOASTT);TOASTT=setTimeout(()=>t.hidden=true,undo?6000:2500)}
+function toast(text,undo){const t=$('#toast');t.innerHTML=`<span>${esc(text)}</span>${undo?'<button data-act="undo">Rückgängig</button>':''}`;tr(t);t.hidden=false;clearTimeout(TOASTT);TOASTT=setTimeout(()=>t.hidden=true,undo?6000:2500)}
 function removeWithUndo(list,item,label){const i=list.indexOf(item);if(i<0)return;list.splice(i,1);UNDO={list,item,i};toast(label+' gelöscht',true)}
 
 // ================= Aktionen =================
@@ -988,8 +1052,8 @@ const A={
  'edit-entry':el=>entrySheet(el.dataset.k,S.coll[el.dataset.k].find(e=>e.id===el.dataset.id)),
  'del-entry':()=>{const k=sheet.dataset.k;removeWithUndo(S.coll[k],S.coll[k].find(e=>e.id===sheet.dataset.id),'Eintrag');closeSheet();commit()},
  'entry-check':el=>{const c=COLL[el.dataset.k],e=S.coll[el.dataset.k].find(x=>x.id===el.dataset.id);if(e){e[c.check]=!e[c.check];commit()}},
- 'entry-action':el=>{const c=COLL[el.dataset.k],e=S.coll[el.dataset.k].find(x=>x.id===el.dataset.id);if(e){c.action[1](e);toast(`${e.name}: ${c.action[0].toLowerCase()}`);commit()}},
- undo:()=>{if(!UNDO)return;if(UNDO.restoreShop)S.shop.push(...UNDO.restoreShop);else UNDO.list.splice(UNDO.i,0,UNDO.item);UNDO=null;$('#toast').hidden=true;commit()},
+ 'entry-action':el=>{const c=COLL[el.dataset.k],e=S.coll[el.dataset.k].find(x=>x.id===el.dataset.id);if(e){c.action[1](e);toast(c.action[2]?c.action[2](e):`${e.name}: ${c.action[0].toLowerCase()}`);commit()}},
+ undo:()=>{if(!UNDO)return;if(UNDO.restoreShop)S.shop.push(...UNDO.restoreShop);else if(UNDO.added){const i=UNDO.list.indexOf(UNDO.added);if(i>=0)UNDO.list.splice(i,1);if(!ovl.hidden&&sheet.querySelector('.kidstars'))rewardsSheet()}else UNDO.list.splice(UNDO.i,0,UNDO.item);UNDO=null;$('#toast').hidden=true;commit()},
  bell:()=>{const r=reminders();openSheet('Benachrichtigungen',`<h2 style="font-size:16px">Erinnerungen</h2><div class="rows">${r.map(x=>`<button class="row" style="width:100%;text-align:left" data-act="bell-go" data-go="${esc(x.go)}"><span class="pill ${x.k}">${x.k==='warn'?'!':'•'}</span><span class="tmain" style="min-height:0"><span class="t" style="font-weight:600">${esc(x.text)}</span></span></button>`).join('')||empty('Keine Erinnerungen.')}</div><h2 style="font-size:16px;margin-top:16px">Aktivitäten im Haushalt</h2><div class="rows">${S.notes.map(n=>`<div class="row"><span class="tmain" style="min-height:0"><span class="t" style="font-weight:${n.read?600:800}">${esc(n.text)}</span><span class="m">${esc(n.at)}</span></span></div>`).join('')||empty('Noch keine Aktivitäten.')}</div>`);S.notes.forEach(n=>n.read=true);save();render()},
  'bell-go':el=>{closeSheet();go(el.dataset.go)},
  'pick-me':()=>{openSheet('Wer bist du?',`<div class="rows">${active().map(m=>`<button class="row" style="width:100%;text-align:left" data-act="set-me" data-id="${esc(m.id)}">${av(m)}<span class="tmain" style="min-height:0"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}</span></span>${m.id===S.me?'<span class="pill ok">aktiv</span>':''}</button>`).join('')}</div><p class="note">Alles, was du einträgst, wird diesem Profil zugeordnet.</p>`)},
@@ -1176,6 +1240,12 @@ TIPS.splice(1,0,['Erinnerungen aufs Handy','Einstellungen → „Erinnerungen“
 TIPS.push(['Verschieben oder auslassen','Aufgabe antippen: oben gibt es „Erledigt“, „Morgen“ und – bei Wiederholungen – „Diesmal auslassen“. Dann bleibt nichts rot als überfällig stehen.'],
  ['Kinder & Eltern-PIN','Kinder dürfen abhaken und eintragen, aber nichts löschen. Mit der Eltern-PIN (Einstellungen) kann ein Kind nicht einfach ins Elternprofil wechseln. Für jede erledigte Aufgabe gibt es einen Stern.'],
  ['Handy-Kalender & Müllkalender','Kalender → ⋯ → „Handy-Kalender & Import“: Termine mit Erinnerung ins Handy übernehmen. Den Müllkalender eurer Stadt (.ics-Datei) könnt ihr dort auch importieren.'],
+ ['Sprechen statt tippen','Aufs Mikrofon im Eingabefeld tippen und sagen: „Milch, Brot und Eier“ oder „Bad putzen Samstag“. Tage wie „morgen“, „Freitag“ oder „24.12.“ versteht WirHaus auch beim Tippen.'],
+ ['Im Laden','Einkauf → „Im Laden“: große Liste, sortiert wie euer Laden, der Bildschirm bleibt an. Reihenfolge unter ⋯ anpassen.'],
+ ['Essensplan','Einkauf → „Essensplan“: Was gibt’s wann? Zutaten eintragen – mit einem Tipp stehen sie auf der Einkaufsliste.'],
+ ['Belohnungen für Kinder','Jede erledigte Aufgabe bringt einen Stern. Unter Aufgaben → ⋯ → „Belohnungen“ legt ihr Wünsche fest, z. B. „15 Sterne = Kino“.'],
+ ['Daten sichern','Einstellungen → „Daten sichern“: Alles als Datei speichern und bei Bedarf wiederherstellen.'],
+ ['Schneller Zugriff','Ist WirHaus installiert: lange aufs App-Symbol drücken → „Neue Aufgabe“, „Einkauf“ oder „Im Laden“. Am Symbol steht, wie viele Aufgaben heute für dich offen sind.'],
  ['Rezept auf die Einkaufsliste','Einkauf → ⋯ → „Rezept oder Liste einfügen“: Zutaten kopieren, einfügen, fertig. Mengen wie „200 g“ werden erkannt.']);
 const learnCard=()=>`<section class="card"><h2>WirHaus kennenlernen</h2><p class="note" style="margin:4px 0 12px">Tour, Tipps und Erklärungen – jederzeit wieder.</p><div class="acts stack"><button class="btn" data-act="ob-tour">${ic('star')}Kurze Tour (5 Schritte)</button><button class="btn sec2" data-act="tips">${ic('doc')}Tipps & Erklärungen</button><button class="btn sec2" data-act="ob-redo">${ic('repeat')}Haushalt neu einrichten</button></div></section>`;
 
@@ -1252,18 +1322,36 @@ function xChange(el){
 // ================= Einfach & schnell (0.7) =================
 const cap=s=>s&&!/^.[A-ZÄÖÜ]/.test(s)?s[0].toUpperCase()+s.slice(1):s;
 /* Eintippen + Enter. Rückgabe: Fehlertext oder '' */
+/* Datum aus dem Text lesen: heute, morgen, übermorgen, Samstag, nächsten Montag, am Wochenende, nächste Woche, in 3 Tagen, 24.12. */
+const WDN=['sonntag','montag','dienstag','mittwoch','donnerstag','freitag','samstag'];
+const cutOut=(v,m)=>(v.slice(0,m.index)+' '+v.slice(m.index+m[0].length)).replace(/\s+/g,' ').replace(/^[\s,.\-–]+|[\s,\-–]+$/g,'').replace(/\s+([,.!?])/g,'$1').trim();
+function parseWhen(v){const t=TODAY();let m;const B='(?:^|\\s)(?:bis\\s+|am\\s+|ab\\s+)?',E='(?=\\s|$|[,.!?])';
+ if(m=v.match(new RegExp(B+'(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4}|\\d{2})?'+E,'i'))){const dd=+m[1],mm=+m[2];if(dd>=1&&dd<=31&&mm>=1&&mm<=12){let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):+t.slice(0,4);let d=`${y}-${pad(mm)}-${pad(dd)}`;if(!m[3]&&d<t)d=`${y+1}-${pad(mm)}-${pad(dd)}`;return{date:d,rest:cutOut(v,m)}}}
+ if(m=v.match(new RegExp(B+'(übermorgen|uebermorgen)'+E,'i')))return{date:addDays(t,2),rest:cutOut(v,m)};
+ if(m=v.match(new RegExp(B+'(morgen)'+E,'i')))return{date:addDays(t,1),rest:cutOut(v,m)};
+ if(m=v.match(new RegExp(B+'(heute)'+E,'i')))return{date:t,rest:cutOut(v,m)};
+ if(m=v.match(new RegExp(B+'in\\s+(\\d{1,3}|einem|einer|zwei|drei)\\s+(tag(?:en)?|woche(?:n)?)'+E,'i'))){const n={einem:1,einer:1,zwei:2,drei:3}[m[1].toLowerCase()]||+m[1];return{date:addDays(t,/^w/i.test(m[2])?n*7:n),rest:cutOut(v,m)}}
+ if(m=v.match(new RegExp(B+'(nächste|naechste|kommende)\\s+woche'+E,'i'))){const wd=parse(t).getDay();return{date:addDays(t,((8-wd)%7)||7),rest:cutOut(v,m)}}
+ if(m=v.match(new RegExp('(?:^|\\s)(?:bis\\s+)?(?:am|übers|zum|diesen|dieses)\\s+wochenende'+E,'i'))){const wd=parse(t).getDay();return{date:addDays(t,(6-wd+7)%7),rest:cutOut(v,m)}}
+ if(m=v.match(new RegExp(B+'(nächsten|naechsten|kommenden)?\\s*('+WDN.join('|')+')s?'+E,'i'))){const want=WDN.indexOf(m[2].toLowerCase()),wd=parse(t).getDay();let n=(want-wd+7)%7;if(m[1]&&n===0)n=7;return{date:addDays(t,n),rest:cutOut(v,m)}}
+ return{date:null,rest:v}}
 function quickTask(v,fair){v=String(v||'').trim();if(!v)return 'Bitte schreib kurz, was gemacht werden muss.';
- const due=TODAY(),who=fair?pickFair(due):FILTER.startsWith('m:')?FILTER.slice(2):FILTER==='meine'?S.me:pickFair(due);v=cap(v);
+ const pw=parseWhen(v);if(pw.date&&pw.rest)v=pw.rest;
+ const due=pw.date&&pw.rest?pw.date:TODAY(),who=fair?pickFair(due):FILTER.startsWith('m:')?FILTER.slice(2):FILTER==='meine'?S.me:pickFair(due);v=cap(v);
  S.tasks.push({id:uid(),title:v,who,due,prio:'normal',repeat:'none',rotate:false,remind:true,done:false,doneAt:'',doneBy:''});
- log(`${mName(S.me)||'Jemand'} hat „${v}“ an ${mName(who)||'niemanden'} verteilt`);toast(`„${v}“ → ${mName(who)||'niemand'}`);return ''}
+ log(`${mName(S.me)||'Jemand'} hat „${v}“ an ${mName(who)||'niemanden'} verteilt`);toast(`„${v}“ → ${mName(who)||'niemand'}${due!==TODAY()?' · '+dayLabel(due):''}`);return ''}
+/* Mehrere auf einmal: „Milch, Brot und 6 Eier“ */
 function quickShop(v){v=String(v||'').trim();if(!v)return 'Bitte schreib, was fehlt.';
- let qty='',title=v;const m=v.match(QTYRE);if(m&&m[2].trim()){qty=m[1].trim();title=m[2].trim()}title=cap(title);
- if(S.shop.some(x=>!x.done&&x.title.toLowerCase()===title.toLowerCase()))return `„${title}“ steht schon auf der Liste.`;
- const it=addShop(title,qty,'auto');toast(`${title} → ${it.cat}`);return ''}
+ const parts=v.split(/\s*(?:,|;|\n|\s+und\s+|\s+sowie\s+|\s+&\s+)\s*/i).map(x=>x.trim()).filter(Boolean),added=[],dup=[];
+ for(const p of parts){let qty='',title=p;const m=p.match(QTYRE);if(m&&m[2].trim()){qty=m[1].trim();title=m[2].trim()}title=cap(title);
+  if(S.shop.some(x=>!x.done&&x.title.toLowerCase()===title.toLowerCase())){dup.push(title);continue}added.push(addShop(title,qty,'auto'))}
+ if(!added.length)return dup.length>1?'Das steht alles schon auf der Liste.':`„${dup[0]}“ steht schon auf der Liste.`;
+ toast(added.length>1?`${added.length} Sachen auf der Liste${dup.length?` · ${dup.length} standen schon drauf`:''}`:`${added[0].title} → ${added[0].cat}${dup.length?` · ${dup.join(', ')} stand schon drauf`:''}`);return ''}
 const TIMERE=/(?:^|\s)(?:um\s+)?(?:(\d{1,2})[:.](\d{2})(?:\s*uhr)?|(\d{1,2})\s*uhr)(?=\s|$|[,.!])/i;
 function quickEvent(v,date){v=String(v||'').trim();if(!v)return 'Bitte schreib, was ansteht – z. B. „Zahnarzt 15 Uhr“.';let time='';
- const m=v.match(TIMERE);if(m){const h=+(m[1]||m[3]),mi=+(m[2]||0);if(h<24&&mi<60){time=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');v=(v.slice(0,m.index)+' '+v.slice(m.index+m[0].length)).replace(/\s+/g,' ').replace(/^[\s,.-]+|[\s,.-]+$/g,'')}}
- if(!v)return 'Und was ist um '+time+'? Bitte noch einen Titel dazu.';v=cap(v);
+ const pw=parseWhen(v);if(pw.date&&pw.rest){date=pw.date;v=pw.rest}
+ const m=v.match(TIMERE);if(m){const h=+(m[1]||m[3]),mi=+(m[2]||0);if(h<24&&mi<60){time=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');v=cutOut(v,m)}}
+ if(!v)return 'Und was ist um '+time+'? Bitte noch einen Titel dazu.';v=cap(v);if(CAL&&pw.date)CAL={y:+date.slice(0,4),m:+date.slice(5,7)-1,sel:date};
  const muell=/m[üu]ll|tonne|papier|gelbe[rn]? sack|wertstoff/i.test(v);
  S.events.push({id:uid(),title:v,date,time,type:muell?'muell':'familie',members:[],repeat:'none',hol:'keep',remind:true,note:''});
  log(`${mName(S.me)||'Jemand'} hat den Termin „${v}“ eingetragen`);toast(`${v} · ${dayLabel(date)}${time?' um '+time:''}`);return ''}
@@ -1283,12 +1371,182 @@ document.addEventListener('click',e=>{if(Date.now()-SWIPED<450){e.stopPropagatio
 KIDBLOCK.add('row-del');
 Object.assign(A,{
  'row-del':el=>swipeDelete(el.dataset.key),
- qadd:el=>{const s=el.dataset.k==='shop';openSheet(s?'Auf die Einkaufsliste':'Neue Aufgabe',`<form data-form="qadd" data-k="${s?'shop':'task'}"><input id="qa-in" placeholder="${s?'Was fehlt? … z. B. 2 l Milch':'Was muss gemacht werden?'}" aria-label="${s?'Artikel':'Aufgabe'}" autocomplete="off" enterkeyhint="done"><p class="err" id="qa-err" role="alert"></p><button class="btn" type="submit">${ic('plus')}Hinzufügen</button></form><p class="note">${s?'Menge und Kategorie erkennt WirHaus selbst.':'WirHaus verteilt die Aufgabe gerecht. Antippen in der Liste für Details.'}</p>`)},
- 'task-more':()=>openSheet('Aufgaben',menu([['new-task','plus','Ausführlich anlegen','Mit Person, Datum und Wiederholung'],!isKid()&&['distribute','users','Gerecht aufteilen','Wer weniger zu tun hat, bekommt mehr'],!isKid()&&['fix-absent','plane','Abwesende vertreten','Andere übernehmen, solange jemand weg ist']])),
+ qadd:el=>{const s=el.dataset.k==='shop';openSheet(s?'Auf die Einkaufsliste':'Neue Aufgabe',`<form data-form="qadd" data-k="${s?'shop':'task'}"><div class="qline"><input id="qa-in" placeholder="${s?'z. B. Milch, Brot und 6 Eier':'z. B. Bad putzen Samstag'}" aria-label="${s?'Artikel':'Aufgabe'}" autocomplete="off" enterkeyhint="done">${micBtn('qa-in')}</div><p class="err" id="qa-err" role="alert"></p><button class="btn" type="submit">${ic('plus')}Hinzufügen</button></form><p class="note">${s?'Mehrere Sachen mit Komma oder „und“. Menge und Kategorie erkennt WirHaus selbst.':'Tag mit dazuschreiben, z. B. „morgen“ oder „Freitag“. WirHaus verteilt gerecht.'}${SPEECH?' Oder aufs Mikrofon tippen und sprechen.':''}</p>`)},
+ 'task-more':()=>openSheet('Aufgaben',menu([['new-task','plus','Ausführlich anlegen','Mit Person, Datum und Wiederholung'],!isKid()&&['distribute','users','Gerecht aufteilen','Wer weniger zu tun hat, bekommt mehr'],!isKid()&&['fix-absent','plane','Abwesende vertreten','Andere übernehmen, solange jemand weg ist'],kidsList().length&&starsOn()&&['rewards','gift','Belohnungen','Sterne gegen Wünsche eintauschen'],['month-review','chart','Monatsrückblick','Wer hat wie viel geschafft?']])),
  'cal-more':()=>openSheet('Kalender',menu([['new-event','plus','Termin ausführlich','Uhrzeit, Wiederholung, wer dabei ist',`data-d="${CAL?CAL.sel:TODAY()}"`],['new-muell','repeat','Müllabfuhr eintragen','Wiederkehrend, Feiertage werden beachtet'],['cal-sync','phone','Handy-Kalender & Import','Termine aufs Handy, Müllkalender laden']])+
   `<p class="grp">Nur diese anzeigen</p><div class="chips">${Object.entries(ET).map(([k,[l,c]])=>`<button class="chip" data-act="cal-filter" data-t="${k}" aria-pressed="${CALF.has(k)}"><i style="width:10px;height:10px;border-radius:50%;background:${c};display:inline-block"></i>${l}</button>`).join('')}</div><p class="note" style="margin:0"><span class="hl" style="margin:0 6px 0 0">Rot</span>= Feiertag${S.settings.land?' in '+esc((LANDS.find(l=>l[0]===S.settings.land)||['',''])[1]):' (bundesweit) · Bundesland in den Einstellungen wählen'}</p>`),
- 'shop-more':()=>{const d=S.shop.filter(x=>x.done).length;openSheet('Einkauf',menu([['paste-list','doc','Rezept oder Liste einfügen','Jede Zeile wird ein Artikel'],['repeat-shop','repeat','Regelmäßig kaufen',S.shopRepeat.length?S.shopRepeat.map(r=>esc(r.title)).join(', '):'z. B. Milch jede Woche'],d&&['clear-shop','trash','Erledigte entfernen',`${d} im Wagen`]]))}
+ 'shop-more':()=>{const d=S.shop.filter(x=>x.done).length;openSheet('Einkauf',menu([['shop-mode','cart','Im Laden','Große Liste, Bildschirm bleibt an'],['cat-order','repeat','Reihenfolge im Laden','So sortiert „Im Laden“ die Liste'],['paste-list','doc','Rezept oder Liste einfügen','Jede Zeile wird ein Artikel'],['repeat-shop','repeat','Regelmäßig kaufen',S.shopRepeat.length?S.shopRepeat.map(r=>esc(r.title)).join(', '):'z. B. Milch jede Woche'],d&&['clear-shop','trash','Erledigte entfernen',`${d} im Wagen`]]))}
 });
+
+// ================= 0.8: Sprechen, Essensplan, Im Laden, Belohnungen, Rückblick, Sicherung, Sprachen =================
+let SHOPTAB='liste',MEALW=0,MREV=0,RESTORE=null,WAKE=null;
+const catOf=x=>CATS.includes(x.cat)?x.cat:'Sonstiges';
+// --- Sprechen statt tippen ---
+let REC=null;
+function micStart(btn){const inp=document.getElementById(btn.dataset.for);if(!SPEECH||!inp)return;
+ if(REC){try{REC.stop()}catch(e){}return}
+ let r;try{r=new SPEECH()}catch(e){toast('Spracheingabe geht in diesem Browser leider nicht');return}
+ REC=r;r.lang=LANG==='en'?'en-US':LANG==='tr'?'tr-TR':'de-DE';r.interimResults=true;r.maxAlternatives=1;let fin='';
+ btn.classList.add('on');inp.placeholder=LANG==='de'?'Ich höre zu …':'…';
+ r.onresult=e=>{let s='';for(const x of e.results){s+=x[0].transcript}inp.value=s.trim();if(e.results[e.results.length-1].isFinal)fin=inp.value};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Bitte das Mikrofon für WirHaus erlauben');else if(e.error==='no-speech')toast('Nichts gehört – bitte noch mal')};
+ r.onend=()=>{REC=null;btn.classList.remove('on');const v=(fin||inp.value).trim();if(v&&inp.form){inp.value=v;inp.form.requestSubmit()}};
+ try{r.start()}catch(e){REC=null;btn.classList.remove('on')}}
+// --- Essensplan ---
+const mealOn=d=>S.meals.find(x=>x.date===d);
+const mealIdeas=()=>{const seen=new Set(),out=[];for(const x of S.meals.slice().sort((a,b)=>b.date.localeCompare(a.date))){const k=x.title.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(x)}}return out.slice(0,10)};
+function mealsView(){const t=TODAY(),start=addDays(t,MEALW*7),days=[...Array(7)].map((_,i)=>addDays(start,i));
+ const ms=days.map(mealOn).filter(Boolean),ni=ms.reduce((a,x)=>a+(x.ingr||[]).length,0);
+ return `<section class="card"><div class="sec"><button class="ib" data-act="meal-week" data-n="-1" aria-label="Woche davor" ${MEALW<=0?'disabled':''}>${ic('left')}</button><h2>${MEALW===0?'Die nächsten 7 Tage':MEALW===1?'Danach':fmtShort(start)+' – '+fmtShort(days[6])}</h2><button class="ib" data-act="meal-week" data-n="1" aria-label="Woche danach">${ic('right')}</button></div>
+  <div class="rows">${days.map(d=>{const m=mealOn(d),dt=parse(d);return `<button class="row meal" data-act="meal" data-d="${d}"><span class="md ${d===t?'today':''}"><small>${d===t?'Heute':WD[dt.getDay()].slice(0,2)}</small><b>${dt.getDate()}</b></span><span class="tmain"><span class="t" ${m?'':'style="color:var(--muted);font-weight:600"'}>${m?esc(m.title):'Was gibt’s?'}</span>${m&&m.ingr&&m.ingr.length?`<span class="m">${m.ingr.length} Zutaten</span>`:''}</span>${ic(m?'right':'plus')}</button>`}).join('')}</div>
+  ${ni?`<button class="btn sec2" style="width:100%;margin-top:12px" data-act="meal-week-shop">${ic('cart')}Alle Zutaten dieser Tage auf die Liste</button>`:''}</section>
+  <p class="note" style="margin:0">Tipp: Beim Gericht die Zutaten eintragen – dann landen sie mit einem Tipp auf der Einkaufsliste.</p>`}
+function mealSheet(d){const m=mealOn(d),ideas=mealIdeas().filter(x=>!m||x.title!==m.title);
+ openSheet(dayLabel(d)+(dayLabel(d).length<10?' · '+fmtDate(d):''),`<form data-form="meal" data-d="${d}" style="display:grid;gap:12px">
+  <label class="fld" for="meal-title">Was gibt’s?<div class="qline"><input id="meal-title" value="${esc(m?m.title:'')}" placeholder="z. B. Spaghetti Bolognese" autocomplete="off">${micBtn('meal-title')}</div></label>
+  ${ideas.length?`<div><p class="grp" style="margin:0 0 6px">Schon mal gekocht</p><div class="chips" style="margin:0">${ideas.map(x=>`<button type="button" class="chip" data-act="meal-pick" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div></div>`:''}
+  <label class="fld" for="meal-ingr">Zutaten (eine pro Zeile, freiwillig)<textarea id="meal-ingr" rows="5" placeholder="500 g Nudeln&#10;1 Glas Tomatensoße">${esc(m&&m.ingr?m.ingr.join('\n'):'')}</textarea></label>
+  <p class="err" id="meal-err"></p>
+  <div class="acts"><button type="button" class="btn sec2" data-act="close">Abbrechen</button><button type="submit" class="btn">Speichern</button></div>
+  <button type="button" class="btn sec2" data-act="meal-save-shop">${ic('cart')}Speichern & Zutaten auf die Liste</button>
+  ${m?`<button type="button" class="btn del" data-act="meal-del">${ic('trash')}Aus dem Plan nehmen</button>`:''}</form>`)}
+function mealSave(toShop){const f=sheet.querySelector('form[data-form="meal"]');if(!f)return;const d=f.dataset.d,title=cap($('#meal-title').value.trim());
+ const ingr=$('#meal-ingr').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,40);
+ if(!title){$('#meal-err').textContent='Bitte schreib, was es gibt.';return}
+ let m=mealOn(d);if(m)Object.assign(m,{title,ingr});else{m={id:uid(),date:d,title,ingr};S.meals.push(m)}
+ S.meals=S.meals.filter(x=>x.date>=addDays(TODAY(),-60));
+ let msg=`${dayLabel(d)}: ${title}`;if(toShop&&ingr.length){const r=pasteItems(ingr.join('\n'));msg+=` · ${r.n} Zutaten auf der Liste`}
+ closeSheet();toast(msg);commit()}
+// --- Im Laden ---
+P.laden=()=>{const open=S.shop.filter(x=>!x.done),done=S.shop.filter(x=>x.done),tot=open.length+done.length,pc=tot?Math.round(done.length/tot*100):0;
+ const big=x=>`<button class="lrow ${x.done?'done':''}" data-act="toggle-shop" data-id="${esc(x.id)}" aria-pressed="${x.done}"><span class="chk"><span>${ic('tick')}</span></span><span class="tmain"><span class="t">${esc(x.title)}</span>${x.qty?`<span class="m">${esc(x.qty)}</span>`:''}</span></button>`;
+ return `<div class="ph"><div class="pht"><h1>Im Laden</h1><p class="sub">${done.length} von ${tot} im Wagen · antippen = drin</p></div><button class="btn small" data-act="laden-done" style="margin-top:12px">Fertig</button></div>
+ <div class="one"><div class="lbar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div>
+ ${open.length?`<section class="card">${catOrder().map(c=>{const l=open.filter(x=>catOf(x)===c);return l.length?`<p class="grp">${c}</p>${l.map(big).join('')}`:''}).join('')}</section>`:`<section class="card" style="text-align:center;padding:28px 18px"><p style="font-size:40px;margin:0">🎉</p><h2>Alles im Wagen!</h2><p class="note">Gut gemacht. Zuhause sehen alle sofort, dass eingekauft ist.</p>${done.length?`<button class="btn" data-act="laden-finish" style="margin-top:8px">${ic('tick')}Liste leeren & fertig</button>`:''}</section>`}
+ ${done.length&&open.length?`<details class="more"><summary>Im Wagen (${done.length})</summary><section class="card">${done.map(big).join('')}</section></details>`:''}
+ <button class="link" data-act="cat-order" style="justify-self:start">${ic('repeat')} Reihenfolge der Gänge anpassen</button></div>`};
+async function wakeFor(r){try{if(r==='laden'&&'wakeLock' in navigator&&!WAKE){WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null})}else if(r!=='laden'&&WAKE){const w=WAKE;WAKE=null;w.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ROUTE==='laden')wakeFor('laden')});
+function catOrderSheet(){const o=catOrder();openSheet('Reihenfolge im Laden',`<p style="margin-top:0">So, wie ihr durch euren Laden geht. „Im Laden“ zeigt die Liste dann genau in dieser Reihenfolge.</p><div class="rows">${o.map((c,i)=>`<div class="row"><span class="tmain" style="min-height:0;padding:10px 0"><span class="t">${i+1}. ${c}</span></span><button class="ib ud" data-act="cat-move" data-c="${esc(c)}" data-n="-1" aria-label="${esc(c)} nach oben" ${i?'':'disabled'}>${ic('left')}</button><button class="ib ud" data-act="cat-move" data-c="${esc(c)}" data-n="1" aria-label="${esc(c)} nach unten" ${i<o.length-1?'':'disabled'}>${ic('right')}</button></div>`).join('')}</div><button class="btn sec2" style="width:100%;margin-top:12px" data-act="cat-reset">Standard-Reihenfolge</button>`)}
+// --- Belohnungen für Kinder ---
+const kidsList=()=>active().filter(m=>m.role==='Kind');
+const starsEarned=id=>S.tasks.filter(x=>x.done&&(x.doneBy||x.who)===id).length;
+const starBal=id=>Math.max(0,starsEarned(id)-S.redeemed.filter(r=>r.who===id).reduce((a,r)=>a+(+r.cost||0),0));
+function rewardsSheet(){const kids=isKid()?[member(S.me)]:kidsList(),adult=!isKid();
+ if(!kidsList().length){openSheet('Belohnungen',`<p style="margin-top:0">Belohnungen sind für Kinder gedacht: Für jede erledigte Aufgabe gibt es einen Stern, und Sterne lassen sich gegen Wünsche eintauschen. Tragt dafür ein Kind unter „Mein Zuhause“ ein.</p>`);return}
+ openSheet('Belohnungen',`<div class="kidstars">${kids.map(k=>`<div class="ks">${av(k)}<span><b>${esc(k.name)}</b><small>⭐ ${starBal(k.id)} ${starBal(k.id)===1?'Stern':'Sterne'}</small></span></div>`).join('')}</div>
+  <p class="grp">Wünsche</p><div class="rows">${S.rewards.slice().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="row"><span class="tmain" style="min-height:0;padding:8px 0"><span class="t">${esc(r.title)}</span><span class="m">${r.cost} ⭐</span></span>
+   <span class="rw">${kids.map(k=>{const ok=starBal(k.id)>=r.cost;return `<button class="btn small ${ok?'':'sec2'}" data-act="reward-redeem" data-id="${esc(r.id)}" data-k="${esc(k.id)}" ${ok?'':'disabled'}>${kids.length>1?esc(k.name):'Einlösen'}</button>`}).join('')}</span>
+   ${adult?`<button class="ib" style="border:0;background:none;box-shadow:none" data-act="reward-del" data-id="${esc(r.id)}" aria-label="${esc(r.title)} entfernen">${ic('trash')}</button>`:''}</div>`).join('')||empty('Noch keine Wünsche – unten eintragen.')}</div>
+  ${adult?`<form data-form="reward" class="qline" style="margin-top:12px"><input id="rw-title" placeholder="Neuer Wunsch, z. B. Kino" autocomplete="off"><input id="rw-cost" type="number" inputmode="numeric" min="1" max="999" value="10" aria-label="Sterne" style="max-width:84px"><button class="addgo" type="submit" aria-label="Wunsch hinzufügen">${ic('plus')}</button></form><p class="err" id="rw-err"></p>`:''}
+  ${S.redeemed.length?`<p class="grp">Zuletzt eingelöst</p><div class="rows">${S.redeemed.slice(-5).reverse().map(r=>`<div class="row"><span class="tmain" style="min-height:0;padding:6px 0"><span class="t" style="font-weight:600">${esc(mName(r.who))}: ${esc(r.title)}</span><span class="m">${fmtShort(r.at)} · ${r.cost} ⭐</span></span></div>`).join('')}</div>`:''}
+  <p class="note">Jede erledigte Aufgabe = 1 Stern.${adult?' Kinder können selbst einlösen – ihr seht es dann unter der Glocke.':''}</p>`)}
+// --- Monatsrückblick ---
+function monthSheet(){const d0=new Date();d0.setDate(1);d0.setMonth(d0.getMonth()+MREV);const ym=ymd(d0).slice(0,7),pd=new Date(d0);pd.setMonth(pd.getMonth()-1);const pym=ymd(pd).slice(0,7);
+ const done=S.tasks.filter(x=>x.done&&(x.doneAt||'').startsWith(ym)),prev=S.tasks.filter(x=>x.done&&(x.doneAt||'').startsWith(pym));
+ const per=active().map(m=>({m,n:done.filter(x=>(x.doneBy||x.who)===m.id).length})).sort((a,b)=>b.n-a.n),max=Math.max(1,...per.map(p=>p.n));
+ const top={};done.forEach(x=>top[x.title]=(top[x.title]||0)+1);const tops=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const title=d0.toLocaleDateString('de-DE',{month:'long',year:'numeric'}),diffN=done.length-prev.length;
+ openSheet('Monatsrückblick',`<div class="sec"><button class="ib" data-act="mrev" data-n="-1" aria-label="Monat davor">${ic('left')}</button><h2>${esc(title)}</h2><button class="ib" data-act="mrev" data-n="1" aria-label="Monat danach" ${MREV>=0?'disabled':''}>${ic('right')}</button></div>
+  <p style="margin:4px 0 14px;font-size:17px"><b>${done.length}</b> ${done.length===1?'Aufgabe':'Aufgaben'} gemeinsam erledigt${prev.length||done.length?` · <span style="color:${diffN>=0?'var(--teal)':'var(--muted)'}">${diffN>=0?'+':''}${diffN} zum Vormonat</span>`:''}</p>
+  <div class="wkb">${per.map(({m,n})=>`<div class="wkr">${av(m,'s')}<span class="wkn">${esc(m.name)}</span><span class="wkbar">${n?`<i style="width:${Math.max(6,Math.round(n/max*100))}%;background:${esc(m.color)}"></i>`:''}</span><b>${n}</b></div>`).join('')}</div>
+  ${tops.length?`<p class="grp">Am häufigsten erledigt</p><div class="rows">${tops.map(([t,n])=>`<div class="row"><span class="tmain" style="min-height:0;padding:6px 0"><span class="t" style="font-weight:600">${esc(t)}</span></span><span class="pill">${n}×</span></div>`).join('')}</div>`:''}
+  <p class="note">${done.length?'Danke an alle – jede Hand zählt! 💛':'In diesem Monat wurde noch nichts abgehakt.'}</p>`)}
+// --- Daten sichern ---
+function backupCard(){return `<section class="card" id="backup-card"><h2>Daten sichern</h2><p class="note" style="margin:4px 0 12px">Alles von „${esc(S.name)}“ als Datei aufs Handy oder in die Cloud legen – falls mal etwas schiefgeht.${S.settings.lastBackup?` Zuletzt gesichert: ${fmtDate(S.settings.lastBackup)}.`:''}</p>
+ <div class="acts stack"><button class="btn sec2" data-act="backup-save">${ic('save')}Sicherung herunterladen</button><label class="btn sec2" for="backup-file">${ic('repeat')}Sicherung wiederherstellen</label></div><input type="file" id="backup-file" accept=".json,application/json" style="display:none"></section>`}
+function backupSave(){const o={app:'WirHaus',version:APP_VERSION,saved:new Date().toISOString(),name:S.name,data:shareable(S)};delete o.data.pushPlan;
+ const blob=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`WirHaus-Sicherung-${TODAY()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ S.settings.lastBackup=TODAY();commit();toast('Sicherung gespeichert – am besten in iCloud, Google Drive oder per Mail an dich')}
+function backupCheck(txt){let o;try{o=JSON.parse(txt)}catch(e){return null}const d=o&&o.app==='WirHaus'&&o.data;return d&&typeof d==='object'&&Array.isArray(d.members)&&Array.isArray(d.tasks)&&Array.isArray(d.events)&&Array.isArray(d.shop)?o:null}
+function backupApply(o){const keep={};for(const k of[...LOCALK,'cloud'])if(S[k]!==undefined)keep[k]=S[k];const n=Object.assign(jclone(o.data),keep);migrate(n);
+ STORE.households[STORE.current]=n;S=n;if(S.me&&!member(S.me))S.me=active()[0]?active()[0].id:null;log(`${mName(S.me)||'Jemand'} hat eine Sicherung wiederhergestellt`)}
+// --- App-Symbol: Zahl der heutigen Aufgaben ---
+function appBadge(){if(TEST)return;try{if(!navigator.setAppBadge)return;const n=S.tasks.filter(x=>!x.done&&x.who===S.me&&x.due&&x.due<=TODAY()).length;(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
+
+KIDBLOCK.add('reward-del');KIDBLOCK.add('reward-add');KIDBLOCK.add('backup-restore-yes');KIDBLOCK.add('cloud-rotate');KIDBLOCK.add('cloud-rotate-yes');KIDBLOCK.add('cat-reset');
+Object.assign(A,{
+ mic:el=>micStart(el),
+ 'shop-tab':el=>{SHOPTAB=el.dataset.t;render()},
+ meal:el=>mealSheet(el.dataset.d),
+ 'meal-week':el=>{MEALW=Math.max(0,MEALW+ +el.dataset.n);render()},
+ 'meal-pick':el=>{const x=S.meals.find(m=>m.id===el.dataset.id);if(!x)return;$('#meal-title').value=x.title;$('#meal-ingr').value=(x.ingr||[]).join('\n')},
+ 'meal-save-shop':()=>mealSave(true),
+ 'meal-del':()=>{const f=sheet.querySelector('form[data-form="meal"]'),m=f&&mealOn(f.dataset.d);if(m)removeWithUndo(S.meals,m,'Gericht');closeSheet();commit()},
+ 'meal-week-shop':()=>{const s=addDays(TODAY(),MEALW*7),l=[...Array(7)].map((_,i)=>mealOn(addDays(s,i))).filter(Boolean).flatMap(m=>m.ingr||[]);const r=pasteItems(l.join('\n'));toast(r.n?`${r.n} Zutaten auf der Liste${r.dup?` · ${r.dup} standen schon drauf`:''}`:'Das steht alles schon auf der Liste');commit()},
+ 'shop-mode':()=>{closeSheet();go('laden')},
+ 'laden-done':()=>go('einkauf'),
+ 'laden-finish':()=>{const d=S.shop.filter(x=>x.done);S.shop=S.shop.filter(x=>!x.done);UNDO={restoreShop:d};log(`${mName(S.me)||'Jemand'} hat eingekauft`);toast(`Eingekauft! ${d.length} Sachen von der Liste`,true);save();go('einkauf')},
+ 'cat-order':()=>catOrderSheet(),
+ 'cat-move':el=>{const o=catOrder(),i=o.indexOf(el.dataset.c),j=i+ +el.dataset.n;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.settings.catOrder=o;save();catOrderSheet();render()},
+ 'cat-reset':()=>{delete S.settings.catOrder;save();catOrderSheet();render()},
+ rewards:()=>rewardsSheet(),
+ 'reward-redeem':el=>{const r=S.rewards.find(x=>x.id===el.dataset.id),k=member(el.dataset.k);if(!r||!k)return;if(isKid()&&k.id!==S.me){kidNo();return}if(starBal(k.id)<r.cost){toast('Noch nicht genug Sterne');return}
+  const it={id:uid(),who:k.id,title:r.title,cost:r.cost,at:TODAY()};S.redeemed.push(it);S.redeemed=S.redeemed.slice(-100);UNDO={list:S.redeemed,added:it};log(`${k.name} hat „${r.title}“ eingelöst (${r.cost} ⭐)`);save();rewardsSheet();render();toast(`🎉 ${k.name}: ${r.title}!`,true)},
+ 'reward-del':el=>{S.rewards=S.rewards.filter(x=>x.id!==el.dataset.id);save();rewardsSheet()},
+ 'month-review':()=>{MREV=0;monthSheet()},
+ mrev:el=>{MREV=Math.min(0,MREV+ +el.dataset.n);monthSheet()},
+ 'backup-save':()=>backupSave(),
+ 'backup-restore-yes':()=>{if(!RESTORE)return;backupApply(RESTORE);RESTORE=null;closeSheet();save();toast('Sicherung wiederhergestellt');go('start')},
+ 'cloud-rotate':()=>openSheet('Neuen Einladungscode erzeugen?',`<p style="margin-top:0">Der alte Code ${esc(fmtCode(S.cloud.code))} funktioniert dann nicht mehr. Wer schon dabei ist, bleibt dabei – nur neue Leute brauchen den neuen Code.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn" data-act="cloud-rotate-yes">Neuer Code</button></div>`),
+ 'cloud-rotate-yes':el=>{el.disabled=true;const c=S.cloud;rpc('wh_rotate',{p_id:c.id,p_secret:c.secret}).then(code=>{c.code=code;save(true);closeSheet();toast('Neuer Code: '+fmtCode(code));render()},()=>{el.disabled=false;toast('Hat nicht geklappt – bitte Internet prüfen')})}
+});
+XFORM.meal=()=>mealSave(false);
+XFORM.reward=()=>{const t=$('#rw-title').value.trim(),c=Math.round(+$('#rw-cost').value);if(isKid()){kidNo();return}if(!t){$('#rw-err').textContent='Was wünscht ihr euch?';return}if(!(c>=1&&c<=999)){$('#rw-err').textContent='Bitte 1 bis 999 Sterne.';return}S.rewards.push({id:uid(),title:cap(t),cost:c});save();rewardsSheet()};
+const xChange07=xChange;
+xChange=function(el){
+ if(el.id==='backup-file'){const file=el.files&&el.files[0];if(!file)return true;if(isKid()){kidNo();return true}const fr=new FileReader();fr.onload=()=>{const o=backupCheck(fr.result);el.value='';if(!o){toast('Das ist keine WirHaus-Sicherung');return}RESTORE=o;const d=o.data;
+  openSheet('Sicherung wiederherstellen?',`<p style="margin-top:0">„${esc(d.name||'Haushalt')}“ vom ${esc(new Date(o.saved).toLocaleDateString('de-DE'))}: ${d.members.length} Personen, ${d.tasks.filter(x=>!x.done).length} offene Aufgaben, ${d.events.length} Termine, ${d.shop.length} Einkäufe.</p><p>Alles, was gerade in „${esc(S.name)}“ steht, wird dadurch ersetzt${cloudOn()?' – auch auf den anderen Handys':''}.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn" data-act="backup-restore-yes">Wiederherstellen</button></div>`)};fr.readAsText(file);return true}
+ if(el.dataset.change==='lang'){LANG=el.value;try{localStorage.setItem('wirhaus-lang',LANG)}catch(e){}document.documentElement.lang=LANG;render();toast(LANG==='en'?'Language: English':LANG==='tr'?'Dil: Türkçe':'Sprache: Deutsch');return true}
+ return xChange07(el)};
+
+// --- Sprachen: Englisch und Türkisch (Hauptbildschirme) ---
+let LANG=(()=>{try{const l=localStorage.getItem('wirhaus-lang');return['de','en','tr'].includes(l)?l:'de'}catch(e){return'de'}})();
+const LANGS=[['de','Deutsch'],['en','English'],['tr','Türkçe']];
+const I18N={
+ en:{'Start':'Home','Aufgaben':'Tasks','Kalender':'Calendar','Einkauf':'Shopping','Zuhause':'Home base','Mein Zuhause':'My home','Einstellungen':'Settings',
+  'Guten Morgen':'Good morning','Hallo':'Hello','Guten Abend':'Good evening','Heute':'Today','Morgen':'Tomorrow','Gestern':'Yesterday','Übermorgen':'Day after tomorrow','Alle Aufgaben':'All tasks','Wir heute':'Us today','+ Einladen':'+ Invite','Einkaufsliste':'Shopping list',
+  'Aufgabe':'Task','Termin':'Event','Alles erledigt. Schön!':'All done. Nice!','Alles da – nichts fehlt.':'All stocked – nothing missing.','heute alles erledigt':'all done today','Heute frei':'Free today','Unterwegs':'Away','Alle':'All','Meine':'Mine','Demnächst':'Coming up','Ohne Datum':'No date','Keine offenen Aufgaben. Stark!':'No open tasks. Great!',
+  'Neue Aufgabe':'New task','Ausführlich anlegen':'Add with details','Mit Person, Datum und Wiederholung':'With person, date and repeat','Gerecht aufteilen':'Share fairly','Wer weniger zu tun hat, bekommt mehr':'Whoever has less gets more','Abwesende vertreten':'Cover for absent people','Andere übernehmen, solange jemand weg ist':'Others take over while someone is away',
+  'Belohnungen':'Rewards','Sterne gegen Wünsche eintauschen':'Trade stars for wishes','Monatsrückblick':'Monthly review','Wer hat wie viel geschafft?':'Who got how much done?','Diese Woche geschafft':'Done this week','Gemeinsam schafft ihr mehr, als man denkt. Danke an alle!':'Together you get more done than you think. Thanks, everyone!',
+  'Tag antippen, Termin eintippen – fertig.':'Tap a day, type the event – done.','Nichts geplant.':'Nothing planned.','Danach':'After that','Termin ausführlich':'Event with details','Uhrzeit, Wiederholung, wer dabei ist':'Time, repeat, who is coming','Müllabfuhr eintragen':'Add bin collection','Wiederkehrend, Feiertage werden beachtet':'Recurring, respects holidays','Handy-Kalender & Import':'Phone calendar & import','Termine aufs Handy, Müllkalender laden':'Events to your phone, load bin calendar','Nur diese anzeigen':'Show only',
+  'Liste':'List','Essensplan':'Meal plan','Im Laden':'In the store','Alles eingekauft!':'Everything bought!','Alles da!':'All stocked!','Rezept oder Liste einfügen':'Paste recipe or list','Jede Zeile wird ein Artikel':'Each line becomes an item','Regelmäßig kaufen':'Buy regularly','Erledigte entfernen':'Remove checked items','Reihenfolge im Laden':'Store order','So sortiert „Im Laden“ die Liste':'How "In the store" sorts the list','Aus der Liste entfernen':'Remove from list','Fertig':'Done','Alles im Wagen!':'Everything in the cart!','Liste leeren & fertig':'Clear list & finish',' Reihenfolge der Gänge anpassen':' Adjust aisle order',
+  'Die nächsten 7 Tage':'The next 7 days','Was gibt’s?':'What’s for dinner?','Alle Zutaten dieser Tage auf die Liste':'Add all ingredients to the list','Schon mal gekocht':'Cooked before','Speichern & Zutaten auf die Liste':'Save & add ingredients to list','Aus dem Plan nehmen':'Remove from plan',
+  'Obst & Gemüse':'Fruit & veg','Brot & Backwaren':'Bread & bakery','Kühlregal':'Chilled','Fleisch & Fisch':'Meat & fish','Lebensmittel':'Groceries','Vorrat':'Pantry','Tiefkühl':'Frozen','Getränke':'Drinks','Süßes & Snacks':'Sweets & snacks','Drogerie':'Toiletries','Haushalt':'Household','Sonstiges':'Other',
+  'Alles rund ums Haus an einem Ort.':'Everything about your home in one place.','Einladen':'Invite','+ Person':'+ Person','Mehr Bereiche':'More areas','Budget, Haustiere, Putzplan …':'Budget, pets, cleaning …','Noch leer':'Still empty','Pinnwand':'Notice board','Geräte & Inventar':'Appliances','Versicherungen':'Insurance','Wichtige Dokumente':'Important documents','Wartung & Reparaturen':'Maintenance','Ansprechpartner & Handwerker':'Contacts & tradespeople',
+  'Abbrechen':'Cancel','Speichern':'Save','Löschen':'Delete','Hinzufügen':'Add','Schließen':'Close','Erledigt':'Done','Diesmal auslassen':'Skip this time','Nächste Woche':'Next week','Rückgängig':'Undo','Mehr Funktionen':'More','Sprechen statt tippen':'Speak instead of typing',
+  'Aufgabe bearbeiten':'Edit task','Wer?':'Who?','Fällig am':'Due','Priorität':'Priority','Wiederholen':'Repeat','Erinnern':'Remind','Bei Wiederholung reihum verteilen':'Rotate when repeating','Automatisch gerecht verteilen':'Share fairly automatically','Noch niemand':'Nobody yet','Neuer Termin':'New event','Termin bearbeiten':'Edit event','Datum':'Date','Uhrzeit':'Time','Art':'Type','Wer ist dabei?':'Who is coming?','Notiz':'Note','Artikel':'Item','Menge':'Quantity','Kategorie':'Category','Artikel bearbeiten':'Edit item','Als Favorit merken':'Save as favourite','Auf die Einkaufsliste':'Add to shopping list',
+  'Darstellung':'Appearance','Automatisch':'Automatic','Hell':'Light','Dunkel':'Dark','Sprache':'Language','Gilt für dieses Gerät.':'Applies to this device.','Erinnerungen':'Reminders','Gemeinsamer Haushalt':'Shared household','Euer Haushalt':'Your household','Unsere Leute':'Our people','Extras einschalten':'Turn on extras','Daten sichern':'Back up data','Sicherung herunterladen':'Download backup','Sicherung wiederherstellen':'Restore backup','App & Updates':'App & updates','WirHaus kennenlernen':'Get to know WirHaus','Kinder & Eltern':'Kids & parents','Neuen Code erzeugen':'New invite code',
+  'Benachrichtigungen':'Notifications','Wer bist du?':'Who are you?','Wünsche':'Wishes','Zuletzt eingelöst':'Recently redeemed','Einlösen':'Redeem','Am häufigsten erledigt':'Done most often','Heute gibt’s':'Today we’re having','Im Laden – Liste groß anzeigen':'In the store – show big list','Jemanden einladen':'Invite someone','Noch nichts geplant – antippen':'Nothing planned yet – tap','Große Liste, Bildschirm bleibt an':'Big list, screen stays on','⭐ Belohnungen':'⭐ Rewards','Was essen wir diese Woche?':'What are we eating this week?','Mama':'Mum','Papa':'Dad','Kind':'Child','Partner/in':'Partner'},
+ tr:{'Start':'Ana sayfa','Aufgaben':'Görevler','Kalender':'Takvim','Einkauf':'Alışveriş','Zuhause':'Evimiz','Mein Zuhause':'Evim','Einstellungen':'Ayarlar',
+  'Guten Morgen':'Günaydın','Hallo':'Merhaba','Guten Abend':'İyi akşamlar','Heute':'Bugün','Morgen':'Yarın','Gestern':'Dün','Übermorgen':'Öbür gün','Alle Aufgaben':'Tüm görevler','Wir heute':'Bugün biz','+ Einladen':'+ Davet et','Einkaufsliste':'Alışveriş listesi',
+  'Aufgabe':'Görev','Termin':'Randevu','Alles erledigt. Schön!':'Hepsi bitti. Harika!','Alles da – nichts fehlt.':'Her şey var – eksik yok.','heute alles erledigt':'bugün her şey bitti','Heute frei':'Bugün boş','Unterwegs':'Dışarıda','Alle':'Hepsi','Meine':'Benimkiler','Demnächst':'Yakında','Ohne Datum':'Tarihsiz','Keine offenen Aufgaben. Stark!':'Açık görev yok. Süper!',
+  'Neue Aufgabe':'Yeni görev','Ausführlich anlegen':'Ayrıntılı ekle','Mit Person, Datum und Wiederholung':'Kişi, tarih ve tekrar ile','Gerecht aufteilen':'Adil paylaştır','Wer weniger zu tun hat, bekommt mehr':'İşi az olana daha çok','Abwesende vertreten':'Olmayanların yerine bak','Andere übernehmen, solange jemand weg ist':'Biri yokken diğerleri üstlenir',
+  'Belohnungen':'Ödüller','Sterne gegen Wünsche eintauschen':'Yıldızları dileklerle değiştir','Monatsrückblick':'Aylık özet','Wer hat wie viel geschafft?':'Kim ne kadar yaptı?','Diese Woche geschafft':'Bu hafta yapılanlar','Gemeinsam schafft ihr mehr, als man denkt. Danke an alle!':'Birlikte düşündüğünüzden fazlasını yapıyorsunuz. Herkese teşekkürler!',
+  'Tag antippen, Termin eintippen – fertig.':'Güne dokun, randevuyu yaz – bitti.','Nichts geplant.':'Plan yok.','Danach':'Sonra','Termin ausführlich':'Ayrıntılı randevu','Uhrzeit, Wiederholung, wer dabei ist':'Saat, tekrar, kimler katılıyor','Müllabfuhr eintragen':'Çöp gününü ekle','Wiederkehrend, Feiertage werden beachtet':'Tekrarlı, tatiller dikkate alınır','Handy-Kalender & Import':'Telefon takvimi & içe aktar','Termine aufs Handy, Müllkalender laden':'Randevular telefona, çöp takvimini yükle','Nur diese anzeigen':'Sadece bunları göster',
+  'Liste':'Liste','Essensplan':'Yemek planı','Im Laden':'Markette','Alles eingekauft!':'Her şey alındı!','Alles da!':'Her şey var!','Rezept oder Liste einfügen':'Tarif veya liste yapıştır','Jede Zeile wird ein Artikel':'Her satır bir ürün olur','Regelmäßig kaufen':'Düzenli al','Erledigte entfernen':'Alınanları kaldır','Reihenfolge im Laden':'Market sırası','So sortiert „Im Laden“ die Liste':'„Markette“ listeyi böyle sıralar','Aus der Liste entfernen':'Listeden kaldır','Fertig':'Bitti','Alles im Wagen!':'Her şey sepette!','Liste leeren & fertig':'Listeyi temizle & bitir',' Reihenfolge der Gänge anpassen':' Reyon sırasını ayarla',
+  'Die nächsten 7 Tage':'Önümüzdeki 7 gün','Was gibt’s?':'Ne pişiyor?','Alle Zutaten dieser Tage auf die Liste':'Tüm malzemeleri listeye ekle','Schon mal gekocht':'Daha önce pişenler','Speichern & Zutaten auf die Liste':'Kaydet & malzemeleri listeye ekle','Aus dem Plan nehmen':'Plandan çıkar',
+  'Obst & Gemüse':'Meyve & sebze','Brot & Backwaren':'Ekmek & unlu mamul','Kühlregal':'Soğuk reyon','Fleisch & Fisch':'Et & balık','Lebensmittel':'Gıda','Vorrat':'Kiler','Tiefkühl':'Dondurulmuş','Getränke':'İçecekler','Süßes & Snacks':'Tatlı & atıştırmalık','Drogerie':'Kişisel bakım','Haushalt':'Ev','Sonstiges':'Diğer',
+  'Alles rund ums Haus an einem Ort.':'Evle ilgili her şey tek yerde.','Einladen':'Davet et','+ Person':'+ Kişi','Mehr Bereiche':'Daha fazla alan','Budget, Haustiere, Putzplan …':'Bütçe, evcil hayvan, temizlik …','Noch leer':'Henüz boş','Pinnwand':'Pano','Geräte & Inventar':'Cihazlar','Versicherungen':'Sigortalar','Wichtige Dokumente':'Önemli belgeler','Wartung & Reparaturen':'Bakım & onarım','Ansprechpartner & Handwerker':'Kişiler & ustalar',
+  'Abbrechen':'İptal','Speichern':'Kaydet','Löschen':'Sil','Hinzufügen':'Ekle','Schließen':'Kapat','Erledigt':'Bitti','Diesmal auslassen':'Bu sefer atla','Nächste Woche':'Gelecek hafta','Rückgängig':'Geri al','Mehr Funktionen':'Daha fazla','Sprechen statt tippen':'Yazmak yerine konuş',
+  'Aufgabe bearbeiten':'Görevi düzenle','Wer?':'Kim?','Fällig am':'Son tarih','Priorität':'Öncelik','Wiederholen':'Tekrarla','Erinnern':'Hatırlat','Bei Wiederholung reihum verteilen':'Tekrarda sırayla dağıt','Automatisch gerecht verteilen':'Otomatik adil dağıt','Noch niemand':'Henüz kimse','Neuer Termin':'Yeni randevu','Termin bearbeiten':'Randevuyu düzenle','Datum':'Tarih','Uhrzeit':'Saat','Art':'Tür','Wer ist dabei?':'Kimler katılıyor?','Notiz':'Not','Artikel':'Ürün','Menge':'Miktar','Kategorie':'Kategori','Artikel bearbeiten':'Ürünü düzenle','Als Favorit merken':'Favorilere ekle','Auf die Einkaufsliste':'Alışveriş listesine',
+  'Darstellung':'Görünüm','Automatisch':'Otomatik','Hell':'Açık','Dunkel':'Koyu','Sprache':'Dil','Gilt für dieses Gerät.':'Bu cihaz için geçerli.','Erinnerungen':'Hatırlatıcılar','Gemeinsamer Haushalt':'Ortak hane','Euer Haushalt':'Haneniz','Unsere Leute':'Bizimkiler','Extras einschalten':'Ekstraları aç','Daten sichern':'Verileri yedekle','Sicherung herunterladen':'Yedeği indir','Sicherung wiederherstellen':'Yedeği geri yükle','App & Updates':'Uygulama & güncellemeler','WirHaus kennenlernen':'WirHaus’u tanı','Kinder & Eltern':'Çocuklar & ebeveynler','Neuen Code erzeugen':'Yeni davet kodu',
+  'Benachrichtigungen':'Bildirimler','Wer bist du?':'Sen kimsin?','Wünsche':'Dilekler','Zuletzt eingelöst':'Son kullanılanlar','Einlösen':'Kullan','Am häufigsten erledigt':'En sık yapılanlar','Heute gibt’s':'Bugün yemekte','Im Laden – Liste groß anzeigen':'Markette – listeyi büyük göster','Jemanden einladen':'Birini davet et','Noch nichts geplant – antippen':'Henüz plan yok – dokun','Große Liste, Bildschirm bleibt an':'Büyük liste, ekran açık kalır','⭐ Belohnungen':'⭐ Ödüller','Was essen wir diese Woche?':'Bu hafta ne yiyoruz?','Mama':'Anne','Papa':'Baba','Kind':'Çocuk','Partner/in':'Eş'}};
+const I18P={
+ en:[[/^(\d+) offen$/,'$1 open'],[/^(\d+) offen · Kreis antippen = erledigt$/,'$1 open · tap the circle = done'],[/^(\d+) offen für (.+) · Kreis antippen = erledigt$/,'$1 open for $2 · tap the circle = done'],[/^heute (\d+) Aufgaben?$/,'$1 tasks today'],[/^Erledigt \((\d+)\)$/,'Done ($1)'],[/^Im Wagen \((\d+)\)$/,'In the cart ($1)'],[/^(\d+) Sachen? fehl(en|t) · antippen = im Wagen$/,'$1 missing · tap = in the cart'],[/^(\d+) von (\d+) im Wagen · antippen = drin$/,'$1 of $2 in the cart · tap = in'],[/^(\d+) Einträge?$/,'$1 entries'],[/^(\d+) Hinweise?$/,'$1 notices'],[/^(\d+) Zutaten$/,'$1 ingredients'],[/^z\. B\. Bad putzen Samstag$/,'e.g. clean bathroom Saturday'],[/^Was fehlt\? z\. B\. Milch, Brot$/,'What’s missing? e.g. milk, bread'],[/^(.+): z\. B\. Arzt 15 Uhr$/,'$1: e.g. doctor 15:00'],[/^(\d+) Dinge? brauch(en|t) eure Aufmerksamkeit$/,'$1 things need your attention'],[/^Neue Aufgabe für (.+) …$/,'New task for $1 …'],[/^von (.+)$/,'from $1'],[/^(\d+) Sterne?$/,'$1 stars'],[/^z\. B\. Bad putzen Samstag$/,'e.g. clean bathroom Saturday']],
+ tr:[[/^(\d+) offen$/,'$1 açık'],[/^(\d+) offen · Kreis antippen = erledigt$/,'$1 açık · daireye dokun = bitti'],[/^(\d+) offen für (.+) · Kreis antippen = erledigt$/,'$2 için $1 açık · daireye dokun = bitti'],[/^heute (\d+) Aufgaben?$/,'bugün $1 görev'],[/^Erledigt \((\d+)\)$/,'Bitenler ($1)'],[/^Im Wagen \((\d+)\)$/,'Sepette ($1)'],[/^(\d+) Sachen? fehl(en|t) · antippen = im Wagen$/,'$1 eksik · dokun = sepette'],[/^(\d+) von (\d+) im Wagen · antippen = drin$/,'$2 üründen $1 sepette · dokun = alındı'],[/^(\d+) Einträge?$/,'$1 kayıt'],[/^(\d+) Hinweise?$/,'$1 uyarı'],[/^(\d+) Zutaten$/,'$1 malzeme'],[/^z\. B\. Bad putzen Samstag$/,'örn. banyo temizliği'],[/^Was fehlt\? z\. B\. Milch, Brot$/,'Ne eksik? örn. süt, ekmek'],[/^(.+): z\. B\. Arzt 15 Uhr$/,'$1: örn. doktor 15:00'],[/^(\d+) Dinge? brauch(en|t) eure Aufmerksamkeit$/,'$1 şey ilginizi bekliyor'],[/^Neue Aufgabe für (.+) …$/,'$1 için yeni görev …'],[/^von (.+)$/,'ekleyen: $1'],[/^(\d+) Sterne?$/,'$1 yıldız']]};
+const I18W={en:{Montag:'Monday',Dienstag:'Tuesday',Mittwoch:'Wednesday',Donnerstag:'Thursday',Freitag:'Friday',Samstag:'Saturday',Sonntag:'Sunday',Mo:'Mo',Di:'Tu',Mi:'We',Do:'Th',Fr:'Fr',Sa:'Sa',So:'Su','Jan.':'Jan','Feb.':'Feb','März':'Mar','Apr.':'Apr','Mai':'May','Juni':'Jun','Juli':'Jul','Aug.':'Aug','Sept.':'Sep','Okt.':'Oct','Nov.':'Nov','Dez.':'Dec',Heute:'Today',Morgen:'Tomorrow',Gestern:'Yesterday',ganztags:'all day',von:'from',Wöchentlich:'Weekly',Täglich:'Daily',Hoch:'High'},
+ tr:{Montag:'Pazartesi',Dienstag:'Salı',Mittwoch:'Çarşamba',Donnerstag:'Perşembe',Freitag:'Cuma',Samstag:'Cumartesi',Sonntag:'Pazar',Mo:'Pt',Di:'Sa',Mi:'Ça',Do:'Pe',Fr:'Cu',Sa:'Ct',So:'Pz','Jan.':'Oca','Feb.':'Şub','März':'Mar','Apr.':'Nis','Mai':'May','Juni':'Haz','Juli':'Tem','Aug.':'Ağu','Sept.':'Eyl','Okt.':'Eki','Nov.':'Kas','Dez.':'Ara',Heute:'Bugün',Morgen:'Yarın',Gestern:'Dün',ganztags:'tüm gün',von:'ekleyen:',Wöchentlich:'Haftalık',Täglich:'Günlük',Hoch:'Yüksek'}};
+function trText(s){const D=I18N[LANG],k=s.trim();if(!k)return null;if(D[k]!=null)return s.replace(k,D[k]);
+ for(const[re,to]of I18P[LANG])if(re.test(k))return s.replace(k,k.replace(re,to));
+ const g=k.match(/^([^,]+), (.+)$/);if(g&&D[g[1]]!=null)return s.replace(k,D[g[1]]+', '+g[2]);
+ const W=I18W[LANG];let ch=false;const out=k.split(/(\s*·\s*)/).map(p=>{if(D[p]!=null){ch=true;return D[p]}if(W[p]!=null){ch=true;return W[p]}for(const[re,to]of I18P[LANG])if(re.test(p)){ch=true;return p.replace(re,to)}if(/\d/.test(p)&&p.length<40){const q=p.replace(/[A-Za-zÄÖÜäöüß]+\.?/g,w=>W[w]!=null?(ch=true,W[w]):w);return q}return p}).join('');
+ return ch?s.replace(k,out):null}
+function tr(root){if(LANG==='de'||TEST||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const list=[];while(n=w.nextNode())list.push(n);
+ for(const t of list){const p=t.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.nodeName)||p.closest('[data-notr]'))continue;const r=trText(t.nodeValue);if(r!=null)t.nodeValue=r}
+ root.querySelectorAll('[placeholder],[aria-label]').forEach(el=>{for(const a of['placeholder','aria-label']){const v=el.getAttribute(a);if(v){const r=trText(v);if(r!=null)el.setAttribute(a,r)}}})}
+function trAll(){if(LANG==='de'||TEST)return;tr(view);tr(document.querySelector('nav'));tr(document.querySelector('.top'))}
+document.documentElement.lang=LANG;
 
 // ================= Gemeinsamer Haushalt: Sync über Supabase (EU) =================
 // Jeder Haushalt = 1 JSON-Dokument + geheimer Schlüssel. Zugriff nur über geprüfte Datenbank-Funktionen.
@@ -1384,6 +1642,7 @@ function syncCard(){if(STORE.current!=='own')return '';
   <div class="code-big" aria-label="Einladungscode">${esc(fmtCode(S.cloud.code))}</div>
   <div class="acts stack" style="margin-top:12px"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(joinText())}" target="_blank" rel="noopener">${ic('mail')}Code per WhatsApp schicken</a><button class="btn sec2" data-act="copy-invite" data-txt="${esc(joinText())}">Einladung kopieren</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn small sec2" data-act="cloud-sync">${ic('repeat')}Jetzt abgleichen</button><button class="btn small sec2" data-act="cloud-leave">Gerät trennen</button></div>
+  <button class="btn small sec2" data-act="cloud-rotate" style="width:100%;margin-top:8px">${ic('repeat')}Neuen Code erzeugen</button>
   <button class="btn del" data-act="cloud-delete" style="margin-top:6px">${ic('trash')}Online-Daten löschen</button>
   <p class="note" style="margin:6px 0 0;text-align:center"><a href="datenschutz.html" target="_blank" rel="noopener" style="display:inline-block;padding:12px 16px">Datenschutz</a></p></section>`}
 KIDBLOCK.add('cloud-leave');KIDBLOCK.add('cloud-delete');
@@ -1553,6 +1812,29 @@ function runSelfTest(){
   step('Mehr-Menüs öffnen und schließen',()=>['aufgaben:task-more','kalender:cal-more','einkauf:shop-more'].every(p=>{const[r,a]=p.split(':');go(r);click(`[data-act="${a}"]`);const ok=!ovl.hidden&&sheet.querySelectorAll('.mi').length>=2;closeSheet();return ok}));
   step('Löschen und Rückgängig',()=>{go('aufgaben');const x=h.tasks.find(y=>!y.done);const c=h.tasks.length;click(`[data-act="edit-task"][data-id="${x.id}"]`);click('[data-act="del-task"]');const a=h.tasks.length===c-1;click('[data-act="undo"]');return a&&h.tasks.length===c});
   step('Update-Hinweis anzeigen und aktualisieren',()=>{const ok1=newer('0.10.0','0.9.9')&&!newer(APP_VERSION,APP_VERSION)&&!newer('0.2.9',APP_VERSION);click('header [data-nav="einstellungen"]');click('[data-act="demo-update"]');const el=$('#upd'),shown=!el.hidden&&el.textContent.includes('0.4.0');click('[data-act="do-update"]');return ok1&&shown&&el.hidden&&!UPDATE});
+  step('Datum gleich mit eintippen',()=>{FILTER='alle';quickTask('Bad putzen X9 morgen');quickTask('Fenster X9 am 24.12.');quickTask('Keller X9 nächsten Samstag');quickTask('Wochenende planen X9');
+   const f=t=>h.tasks.find(y=>y.title===t),a=f('Bad putzen X9'),b=f('Fenster X9'),c=f('Keller X9'),d=f('Wochenende planen X9');const y=+T.slice(0,4),xm=`${y}-12-24`<T?`${y+1}-12-24`:`${y}-12-24`;
+   const ok=a&&a.due===addDays(T,1)&&b&&b.due===xm&&c&&parse(c.due).getDay()===6&&c.due>T&&c.due<=addDays(T,7)&&d&&d.due===T&&parseWhen('Zahnarzt übermorgen').date===addDays(T,2)&&parseWhen('in 3 Tagen Reifen').date===addDays(T,3)&&parseWhen('Milch').date===null;
+   h.tasks=h.tasks.filter(y=>!/X9/.test(y.title));return ok});
+  step('Mehrere Artikel auf einmal',()=>{const e=quickShop('Milch X9, Brot X9 und 6 Eier X9');const f=t=>h.shop.find(y=>y.title===t&&!y.done);const ok=!e&&f('Milch X9')&&f('Brot X9')&&f('Eier X9')&&f('Eier X9').qty==='6';const e2=quickShop('milch x9 und brot x9');h.shop=h.shop.filter(y=>!/X9/i.test(y.title));return ok&&e2.length>0});
+  step('Laden-Kategorien automatisch',()=>[['Apfelsaft','Getränke'],['Tomatenmark','Vorrat'],['Bananen','Obst & Gemüse'],['Reis','Vorrat'],['Eis','Tiefkühl'],['Hackfleisch','Fleisch & Fisch'],['Vollkornbrot','Brot & Backwaren'],['Shampoo','Drogerie'],['Gouda Käse','Kühlregal'],['Kartoffelchips','Süßes & Snacks'],['Toilettenpapier','Haushalt'],['Couscous','Vorrat']].every(([t,c])=>guessCat(t)===c));
+  step('Im Laden: groß abhaken und fertig',()=>{const keep=h.shop.slice();go('laden');const a=view.querySelector('h1').textContent==='Im Laden'&&ROUTE==='laden';const x=h.shop.find(y=>!y.done);if(x)click(`[data-act="toggle-shop"][data-id="${x.id}"]`);const b=!x||x.done;
+   h.shop.forEach(y=>y.done=true);go('laden');click('[data-act="laden-finish"]');const c=h.shop.length===0&&ROUTE==='einkauf';click('[data-act="undo"]');const d=h.shop.length===keep.length;h.shop=keep;keep.forEach(y=>y.done=false);return a&&b&&c&&d});
+  step('Reihenfolge der Gänge ändern',()=>{const i=catOrder().indexOf('Drogerie');A['cat-move']({dataset:{c:'Drogerie',n:'-1'}});const ok=catOrder().indexOf('Drogerie')===i-1;A['cat-reset']();closeSheet();return ok&&catOrder().indexOf('Drogerie')===i});
+  step('Essensplan: Gericht mit Zutaten auf die Liste',()=>{go('einkauf');click('[data-act="shop-tab"][data-t="essen"]');const d=addDays(T,2);click(`[data-act="meal"][data-d="${d}"]`);sheet.querySelector('#meal-title').value='lasagne X9';sheet.querySelector('#meal-ingr').value='500 g Hack X9\n1 Packung Lasagneplatten X9';click('#sheet [data-act="meal-save-shop"]');
+   const m=h.meals.find(x=>x.date===d),it=h.shop.find(y=>y.title==='Hack X9'&&!y.done);const ok=m&&m.title==='Lasagne X9'&&m.ingr.length===2&&it&&it.qty==='500 g'&&ovl.hidden&&view.textContent.includes('Lasagne X9');const c=h.shop.length;click('[data-act="meal-week-shop"]');const nodup=h.shop.length===c;
+   h.meals=h.meals.filter(x=>x!==m);h.shop=h.shop.filter(y=>!/X9/.test(y.title));SHOPTAB='liste';return ok&&nodup});
+  step('Belohnungen: Sterne einlösen',()=>{if(!kids.length)return true;const k=kids[0],a=adults[0];h.me=a.id;const add=[0,1,2].map(i=>({id:'rw-t'+i,title:'Stern X9',who:k.id,due:T,prio:'normal',repeat:'none',rotate:false,remind:true,done:true,doneAt:T,doneBy:k.id}));h.tasks.push(...add);
+   A.rewards();sheet.querySelector('#rw-title').value='Kino X9';sheet.querySelector('#rw-cost').value='2';sheet.querySelector('form').requestSubmit();const r=h.rewards.find(x=>x.title==='Kino X9');const b0=starBal(k.id);
+   click(`#sheet [data-act="reward-redeem"][data-id="${r.id}"][data-k="${k.id}"]`);const ok=r&&h.redeemed.some(x=>x.who===k.id&&x.title==='Kino X9')&&starBal(k.id)===b0-2;
+   h.me=k.id;rewardsSheet();const kidNoDel=!sheet.querySelector('[data-act="reward-del"]')&&!sheet.querySelector('#rw-title');closeSheet();h.me=h.tester;
+   h.tasks=h.tasks.filter(x=>!add.includes(x));h.rewards=h.rewards.filter(x=>x!==r);h.redeemed=h.redeemed.filter(x=>x.title!=='Kino X9');return ok&&kidNoDel});
+  step('Monatsrückblick',()=>{const x=h.tasks.find(y=>!y.done);toggleTask(x.id);A['month-review']();const ok=!ovl.hidden&&sheet.textContent.includes('Monatsrückblick')&&sheet.querySelectorAll('.wkr').length===active().length;closeSheet();toggleTask(x.id);return ok});
+  step('Daten sichern und wiederherstellen',()=>{const o={app:'WirHaus',saved:new Date().toISOString(),data:shareable(h)};const txt=JSON.stringify(o);const chk=backupCheck(txt)&&!backupCheck('{}')&&!backupCheck('kein json');
+   const before=S,me=h.me;h.tasks.push({id:'bk-x',title:'Nach Sicherung X9',who:me,due:T,done:false});backupApply(backupCheck(txt));const ok=S!==before&&!S.tasks.some(x=>x.id==='bk-x')&&S.tasks.length===o.data.tasks.length&&S.me===me;
+   STORE.households[STORE.current]=before;S=before;h.tasks=h.tasks.filter(x=>x.id!=='bk-x');return chk&&ok});
+  step('Sprachen: Englisch und Türkisch',()=>{const old=LANG;LANG='en';const en=trText('Aufgaben')==='Tasks'&&trText('3 offen')==='3 open'&&trText('Peter · Heute')==='Peter · Today'&&trText('Obst & Gemüse')==='Fruit & veg';LANG='tr';const t=trText('Einkauf')==='Alışveriş'&&trText('Im Wagen (2)')==='Sepette (2)';LANG=old;return en&&t});
+  step('Pinnwand unter Mein Zuhause',()=>{go('zuhause');click('[data-nav="c-pinnwand"]');const a=view.querySelector('h1').textContent==='Pinnwand';click('[data-act="new-entry"]');const f=sheet.querySelector('form');f.elements.name.value='WLAN X9';f.elements.inhalt.value='Passwort 1234';f.requestSubmit();const e=h.coll.pinnwand.find(x=>x.name==='WLAN X9');h.coll.pinnwand=h.coll.pinnwand.filter(x=>x!==e);return a&&e&&e.inhalt==='Passwort 1234'});
   step('Speichern und Laden',()=>{const j=JSON.stringify(h);return JSON.stringify(JSON.parse(j))===j});
   rows.push({name:h.name,type:h.type,kids:kids.length,members:h.members.filter(m=>!m.invited).length,tester:h.testerLabel,father:member(h.tester).role==='Papa',checks});
  }
@@ -1569,6 +1851,8 @@ render();save();
 if(!FRESH||JOIN)obDone();
 if(h0==='willkommen'||(FRESH&&!obSeen()&&h0!=='selbsttest'))obStart(1);
 $('#ver-side').textContent=`WirHaus ${APP_VERSION}${IS_ONLINE_SITE?'':' · Vorschau'}.`;
+if((h0==='neu-aufgabe'||h0==='neu-einkauf')&&$('#ob').hidden){try{history.replaceState(null,'',location.pathname+location.search+'#start')}catch(e){}setTimeout(()=>A.qadd({dataset:{k:h0==='neu-einkauf'?'shop':'task'}}),250)}
+if(ROUTE==='laden')wakeFor('laden');
 if(h0!=='selbsttest'){cloudStart();if(JOIN){try{history.replaceState(null,'',location.pathname+(NS?'?ns='+NS:'')+location.hash)}catch(e){}if(!(cloudOn()&&S.cloud.code===JOIN.toUpperCase().replace(/[^A-Z0-9]/g,'')))joinSheet(JOIN)}}
 updatedToast();startUpdateChecks();
 }
