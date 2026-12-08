@@ -1,11 +1,9 @@
 {
-  "version": "0.7.0",
+  "version": "0.7.1",
   "datum": "2026-12-08",
   "neu": [
-    "Viel einfacher: oben eintippen, Enter – fertig. Auf jeder Seite",
-    "„Zahnarzt 15 Uhr“ oder „2 l Milch“ – Uhrzeit und Menge erkennt WirHaus selbst",
-    "Nach links wischen zum Löschen – mit „Rückgängig“",
-    "Startseite aufgeräumt: Heute, wer was macht, Einkaufsliste – und drei Schnell-Knöpfe",
-    "Seltenes steckt jetzt hinter den drei Punkten ⋯ oben rechts"
+    "Fenster wie „Neue Aufgabe“ bleiben jetzt immer über der Tastatur – nichts rutscht mehr weg",
+    "Hinter einem offenen Fenster bewegt sich die Seite nicht mehr mit",
+    "Viel einfacher: oben eintippen, Enter – fertig. Nach links wischen zum Löschen"
   ]
 }
