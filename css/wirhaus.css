@@ -7,6 +7,7 @@
      4. Extras       – Mikrofon, Essensplan, Im Laden, Belohnungen
      5. Einrichtung  – Erste Schritte beim ersten Öffnen
      6. Familie      – Schnellaktionen, Wochenrückblick, Kinder
+     7. Mitmachen    – Familienrat (Abstimmen), Installieren, Test-Version-Hinweis
    Die Reihenfolge ist wichtig: spätere Regeln überschreiben frühere.
    ===================================================================== */
 
@@ -2326,3 +2327,46 @@ label.btn {
   font-variant-numeric: tabular-nums;
   user-select: all;
 }
+
+/* ===== 7. Mitmachen – Familienrat (Abstimmen), Installieren, Test-Version-Hinweis ===== */
+.row.rat { align-items: center; gap: 8px; }
+.row.rat .tmain { flex: 1 1 auto; }
+.row.rat.out .t { text-decoration: line-through; color: var(--muted); }
+.vav { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 4px; }
+.vav i { font-style: normal; font-size: 13px; margin: 0 2px 0 6px; }
+.vote {
+  flex: none; min-width: 52px; min-height: 44px; padding: 0 10px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+}
+.vote b { font-size: 14px; }
+.vote[aria-pressed='true'] { background: #e3f6e8; border-color: #34c759; }
+.vote.no[aria-pressed='true'] { background: #fde7ea; border-color: #ff3b30; }
+:root[data-theme='dark'] .vote[aria-pressed='true'] { background: #173d22; }
+:root[data-theme='dark'] .vote.no[aria-pressed='true'] { background: #44171b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .vote[aria-pressed='true'] { background: #173d22; }
+  :root:not([data-theme='light']) .vote.no[aria-pressed='true'] { background: #44171b; }
+}
+.beta {
+  margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: var(--soft, rgba(127,127,127,.1));
+  font-size: 14px; line-height: 1.45; color: var(--muted);
+}
+.beta b {
+  display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 99px;
+  background: #ff9f0a; color: #fff; font-size: 12px; letter-spacing: .3px;
+}
+.ob .beta { text-align: center; max-width: 440px; margin: 14px auto 0; }
+.instb { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; margin-bottom: 14px; }
+.instb .acts { grid-column: 1 / -1; margin-top: 8px; }
+.bigsteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bigsteps li { display: flex; gap: 14px; align-items: flex-start; font-size: 17px; line-height: 1.45; }
+.bigsteps small { color: var(--muted); font-size: 14px; }
+.stepn {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; background: #0071e3; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+}
+.shareic { display: inline-flex; vertical-align: middle; color: #0071e3; margin-left: 4px; }
+.btn.big { width: 100%; min-height: 60px; font-size: 19px; }.ratsheet form.qline { flex-wrap: wrap; gap: 8px; }
+.ratsheet form.qline input { flex: 1 1 100%; }
+.ratsheet form.qline select { flex: 1 1 auto !important; max-width: none !important; }

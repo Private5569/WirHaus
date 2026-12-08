@@ -5,9 +5,51 @@ const weight = m => (m.role === 'Kind' && S.settings.kidsHalf ? 0.5 : 1);
 const openLoad = id => S.tasks.filter(t => !t.done && t.who === id).length;
 // Überfällige oder undatierte Aufgaben sind „jetzt“ dran – maßgeblich ist dann heute.
 const effDate = d => (!d || d < TODAY() ? TODAY() : d);
-function pickFair(date, exclude) {
+// --- Altersgrenzen ---
+// Manche Aufgaben sind für kleine Kinder zu schwer oder gefährlich (Bügeleisen, Herd, Leiter, Geld, Behörden).
+// Richtwerte; die erste passende Zeile zählt (von oben nach unten). Eltern können trotzdem selbst zuteilen – mit Warnung.
+const AGE_RULES = [
+  [18, /rechnung|steuer|versicherung|vertrag|bank|überweis|eltern(abend|brief)|arzt|auto|tanken|reifen|kontrollier|behörde|amt\b|finanz/i],
+  [16, /rasen\s?mäh|mähen|motorsäge|heizung|grill/i],
+  [14, /bügeln|großeinkauf|einkauf erledigen|wocheneinkauf|babysit|fenster putzen/i],
+  [12, /koch|herd|backofen|backen|essen machen|mittagessen|abendessen|wäsche waschen|waschmaschine|leiter|glühbirne|fenster/i],
+  [10, /bad putzen|toilette|\bklo|gassi|pausenbrot|bettwäsche|küche wischen|küche putzen|kühlschrank|einkaufen/i],
+  [8, /staubsaug|wischen|wäsche|altpapier|müll|spülmaschine einräumen|abwasch|abspülen/i],
+  [6, /spülmaschine|tisch abräumen|füttern|schulranzen|aufhängen/i]
+];
+const minAge = title => {
+  for (const [a, re] of AGE_RULES) if (re.test(title || '')) return a;
+  return 0;
+};
+const ageOf = m => {
+  if (m && !m.birthday && +m.born) return new Date().getFullYear() - +m.born;
+  if (!m || !m.birthday) return null;
+  const b = parse(m.birthday),
+    n = new Date();
+  let a = n.getFullYear() - b.getFullYear();
+  if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
+  return a;
+};
+const ageCheckOn = () => S.settings.ageCheck !== false;
+// Kann dieses Familienmitglied die Aufgabe übernehmen? Erwachsene immer.
+// Kinder ohne Geburtstag: nur leichte Aufgaben (unter 10 Jahren), bis die Eltern das Alter eintragen.
+function canDo(m, title) {
+  if (!m || m.role !== 'Kind' || !ageCheckOn()) return true;
+  const need = minAge(title);
+  if (!need) return true;
+  const a = ageOf(m);
+  return a == null ? need < 10 : a >= need;
+}
+function ageWarn(m, title) {
+  if (!m || canDo(m, title)) return '';
+  const a = ageOf(m);
+  return `${m.name} ${a == null ? '(Alter nicht eingetragen)' : 'ist ' + a}: „${title}“ ist erst ab etwa ${minAge(title)} Jahren geeignet.`;
+}
+
+// Wer hat gerade am wenigsten zu tun? Kinder zählen halb; zu junge Kinder bekommen die Aufgabe gar nicht.
+function pickFair(date, exclude, title) {
   const d = effDate(date);
-  const c = active().filter(m => !isAway(m, d) && m.id !== exclude);
+  const c = active().filter(m => !isAway(m, d) && m.id !== exclude && canDo(m, title));
   if (!c.length) return null;
   return c.slice().sort((a, b) => openLoad(a.id) / weight(a) - openLoad(b.id) / weight(b))[0].id;
 }
@@ -17,7 +59,7 @@ function rebalance() {
     t.who = null;
     delete t.origWho;
   });
-  for (const t of open) t.who = pickFair(t.due);
+  for (const t of open) t.who = pickFair(t.due, undefined, t.title);
   return open.length;
 }
 // Vertretung: wer wegen Abwesenheit übernimmt, merkt sich die eigentlich zuständige Person (origWho).
@@ -27,7 +69,7 @@ function fixAbsent() {
     if (t.done) continue;
     const m = member(t.who);
     if (!m || isAway(m, effDate(t.due))) {
-      const nw = pickFair(t.due);
+      const nw = pickFair(t.due, undefined, t.title);
       if (nw !== t.who) {
         if (m && !t.origWho) t.origWho = m.id;
         t.who = nw;
@@ -87,7 +129,7 @@ function toggleTask(id) {
         due,
         origWho: undefined,
         nextId: undefined,
-        who: t.rotate ? pickFair(due, owner) : owner
+        who: t.rotate ? pickFair(due, owner, t.title) : owner
       };
       if (day) nt.day = day;
       S.tasks.push(nt);

@@ -64,15 +64,16 @@ function quickTask(v, fair) {
   if (!v) return 'Bitte schreib kurz, was gemacht werden muss.';
   const pw = parseWhen(v);
   if (pw.date && pw.rest) v = pw.rest;
+  v = cap(v);
   const due = pw.date && pw.rest ? pw.date : TODAY(),
     who = fair
-      ? pickFair(due)
+      ? pickFair(due, undefined, v)
       : FILTER.startsWith('m:')
         ? FILTER.slice(2)
         : FILTER === 'meine'
           ? S.me
-          : pickFair(due);
-  v = cap(v);
+          : pickFair(due, undefined, v);
+  const warn = ageWarn(member(who), v);
   S.tasks.push({
     id: uid(),
     title: v,
@@ -87,7 +88,11 @@ function quickTask(v, fair) {
     doneBy: ''
   });
   log(`${mName(S.me) || 'Jemand'} hat „${v}“ an ${mName(who) || 'niemanden'} verteilt`);
-  toast(`„${v}“ → ${mName(who) || 'niemand'}${due !== TODAY() ? ' · ' + dayLabel(due) : ''}`);
+  toast(
+    warn
+      ? '⚠︎ ' + warn
+      : `„${v}“ → ${mName(who) || 'niemand'}${due !== TODAY() ? ' · ' + dayLabel(due) : ''}`
+  );
   return '';
 }
 /* Mehrere auf einmal: „Milch, Brot und 6 Eier“ */
@@ -257,6 +262,7 @@ Object.assign(A, {
     openSheet(
       'Aufgaben',
       menu([
+        ['familienrat', 'users', 'Familienrat', 'Gemeinsam abstimmen: Was machen wir – was nicht?'],
         ['new-task', 'plus', 'Ausführlich anlegen', 'Mit Person, Datum und Wiederholung'],
         !isKid() && ['distribute', 'users', 'Gerecht aufteilen', 'Wer weniger zu tun hat, bekommt mehr'],
         !isKid() && [

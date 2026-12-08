@@ -29,10 +29,60 @@ function micStart(btn) {
   r.lang = LANG === 'en' ? 'en-US' : LANG === 'tr' ? 'tr-TR' : 'de-DE';
   r.interimResults = true;
   r.maxAlternatives = 1;
-  let fin = '';
+  let fin = '',
+    started = false,
+    heard = false,
+    ended = false,
+    failed = false;
+  const ph = inp.placeholder;
   btn.classList.add('on');
-  inp.placeholder = LANG === 'de' ? 'Ich höre zu …' : '…';
+  inp.placeholder = LANG === 'de' ? 'Einen Moment …' : '…';
+  // Aufräumen – genau einmal, egal ob durch Ende, Fehler oder Zeitüberschreitung.
+  // Früher blieb der Knopf rot hängen, wenn der Browser beim ersten Mal (Mikrofon-Erlaubnis) kein Ende meldete.
+  const finish = submit => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(t1);
+    clearTimeout(t2);
+    clearTimeout(t3);
+    REC = null;
+    btn.classList.remove('on');
+    inp.placeholder = ph;
+    try {
+      r.abort();
+    } catch (e) {}
+    const v = (fin || inp.value).trim();
+    if (submit && v && inp.form) {
+      inp.value = v;
+      inp.form.requestSubmit();
+    }
+  };
+  // Startet nicht innerhalb von 10 s (z. B. Erlaubnis-Fenster offen gelassen): abbrechen und erklären.
+  const t1 = setTimeout(() => {
+    if (!started) {
+      finish(false);
+      toast('Spracheingabe startet nicht – bitte Mikrofon erlauben und noch einmal tippen');
+    }
+  }, 10000);
+  // Gestartet, aber 8 s nichts gehört: beenden. Spätestens nach 20 s ist Schluss.
+  let t2 = 0;
+  const listen = () => {
+    clearTimeout(t2);
+    t2 = setTimeout(() => {
+      if (!heard) {
+        finish(false);
+        toast('Nichts gehört – bitte noch mal');
+      }
+    }, 8000);
+  };
+  const t3 = setTimeout(() => finish(true), 20000);
+  r.onstart = () => {
+    started = true;
+    inp.placeholder = LANG === 'de' ? 'Ich höre zu …' : '…';
+    listen();
+  };
   r.onresult = e => {
+    heard = true;
     let s = '';
     for (const x of e.results) {
       s += x[0].transcript;
@@ -41,24 +91,19 @@ function micStart(btn) {
     if (e.results[e.results.length - 1].isFinal) fin = inp.value;
   };
   r.onerror = e => {
+    failed = true;
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed')
-      toast('Bitte das Mikrofon für WirHaus erlauben');
+      toast('Bitte das Mikrofon für WirHaus erlauben (in den Einstellungen des Handys bzw. Browsers)');
     else if (e.error === 'no-speech') toast('Nichts gehört – bitte noch mal');
+    else if (e.error === 'network') toast('Spracheingabe braucht Internet');
+    else if (e.error === 'audio-capture') toast('Kein Mikrofon gefunden');
+    finish(e.error === 'no-speech' || e.error === 'aborted' ? false : !!fin);
   };
-  r.onend = () => {
-    REC = null;
-    btn.classList.remove('on');
-    const v = (fin || inp.value).trim();
-    if (v && inp.form) {
-      inp.value = v;
-      inp.form.requestSubmit();
-    }
-  };
+  r.onend = () => finish(!failed);
   try {
     r.start();
   } catch (e) {
-    REC = null;
-    btn.classList.remove('on');
+    finish(false);
   }
 }
 // --- Essensplan ---
@@ -81,7 +126,8 @@ function mealsView() {
     days = [...Array(7)].map((_, i) => addDays(start, i));
   const ms = days.map(mealOn).filter(Boolean),
     ni = ms.reduce((a, x) => a + (x.ingr || []).length, 0);
-  return `<section class="card"><div class="sec"><button class="ib" data-act="meal-week" data-n="-1" aria-label="Woche davor" ${MEALW <= 0 ? 'disabled' : ''}>${ic('left')}</button><h2>${MEALW === 0 ? 'Die nächsten 7 Tage' : MEALW === 1 ? 'Danach' : fmtShort(start) + ' – ' + fmtShort(days[6])}</h2><button class="ib" data-act="meal-week" data-n="1" aria-label="Woche danach">${ic('right')}</button></div>
+  const free = days.filter(d => !mealOn(d)).length;
+  return `${dietCard()}<section class="card"><div class="sec"><button class="ib" data-act="meal-week" data-n="-1" aria-label="Woche davor" ${MEALW <= 0 ? 'disabled' : ''}>${ic('left')}</button><h2>${MEALW === 0 ? 'Die nächsten 7 Tage' : MEALW === 1 ? 'Danach' : fmtShort(start) + ' – ' + fmtShort(days[6])}</h2><button class="ib" data-act="meal-week" data-n="1" aria-label="Woche danach">${ic('right')}</button></div>
   <div class="rows">${days
     .map(d => {
       const m = mealOn(d),
@@ -89,7 +135,8 @@ function mealsView() {
       return `<button class="row meal" data-act="meal" data-d="${d}"><span class="md ${d === t ? 'today' : ''}"><small>${d === t ? 'Heute' : WD[dt.getDay()].slice(0, 2)}</small><b>${dt.getDate()}</b></span><span class="tmain"><span class="t" ${m ? '' : 'style="color:var(--muted);font-weight:600"'}>${m ? esc(m.title) : 'Was gibt’s?'}</span>${m && m.ingr && m.ingr.length ? `<span class="m">${m.ingr.length} Zutaten</span>` : ''}</span>${ic(m ? 'right' : 'plus')}</button>`;
     })
     .join('')}</div>
-  ${ni ? `<button class="btn sec2" style="width:100%;margin-top:12px" data-act="meal-week-shop">${ic('cart')}Alle Zutaten dieser Tage auf die Liste</button>` : ''}</section>
+  ${free ? `<button class="btn sec2" style="width:100%;margin-top:12px" data-act="meal-fill">${ic('star')}${free > 1 ? free + ' freie Tage' : 'Freien Tag'} mit Ideen füllen</button>` : ''}
+  ${ni ? `<button class="btn sec2" style="width:100%;margin-top:8px" data-act="meal-week-shop">${ic('cart')}Alle Zutaten dieser Tage auf die Liste</button>` : ''}</section>
   <p class="note" style="margin:0">Tipp: Beim Gericht die Zutaten eintragen – dann landen sie mit einem Tipp auf der Einkaufsliste.</p>`;
 }
 function mealSheet(d) {
@@ -99,6 +146,7 @@ function mealSheet(d) {
     dayLabel(d) + (dayLabel(d).length < 10 ? ' · ' + fmtDate(d) : ''),
     `<form data-form="meal" data-d="${d}" style="display:grid;gap:12px">
   <label class="fld" for="meal-title">Was gibt’s?<div class="qline"><input id="meal-title" value="${esc(m ? m.title : '')}" placeholder="z. B. Spaghetti Bolognese" autocomplete="off">${micBtn('meal-title')}</div></label>
+  <div><p class="grp" style="margin:0 0 6px">Ideen für euch${dietOf() ? '' : ' · <button type="button" class="link" data-act="diet" style="padding:0">Wie esst ihr?</button>'}</p><div class="chips" id="meal-ideas" style="margin:0">${ideaChips()}</div></div>
   ${ideas.length ? `<div><p class="grp" style="margin:0 0 6px">Schon mal gekocht</p><div class="chips" style="margin:0">${ideas.map(x => `<button type="button" class="chip" data-act="meal-pick" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div></div>` : ''}
   <label class="fld" for="meal-ingr">Zutaten (eine pro Zeile, freiwillig)<textarea id="meal-ingr" rows="5" placeholder="500 g Nudeln&#10;1 Glas Tomatensoße">${esc(m && m.ingr ? m.ingr.join('\n') : '')}</textarea></label>
   <p class="err" id="meal-err"></p>

@@ -248,12 +248,21 @@ function taskSheet(t) {
     TF,
     t,
     v => {
+      // Eltern warnen, wenn ein Kind für die Aufgabe zu jung ist. Zweites „Speichern“ teilt trotzdem zu.
+      if (v.who && v.who !== 'auto') {
+        const w = ageWarn(member(v.who), v.title),
+          key = v.who + '|' + v.title;
+        if (w && ONSAVE.warned !== key) {
+          ONSAVE.warned = key;
+          throw new Error('⚠︎ ' + w + ' Trotzdem zuteilen? Dann noch einmal „Speichern“ tippen.');
+        }
+      }
       if (isNew) {
         const due = v.due || '';
         const nt = {
           id: uid(),
           title: v.title,
-          who: v.who === 'auto' ? pickFair(due) : v.who || null,
+          who: v.who === 'auto' ? pickFair(due, undefined, v.title) : v.who || null,
           due,
           prio: v.prio,
           repeat: v.repeat,
@@ -269,7 +278,7 @@ function taskSheet(t) {
         );
         toast('Aufgabe angelegt');
       } else {
-        const who = v.who === 'auto' ? pickFair(v.due) : v.who || null;
+        const who = v.who === 'auto' ? pickFair(v.due, undefined, v.title) : v.who || null;
         if (who !== t.who) delete t.origWho;
         Object.assign(t, v, { who });
         toast('Gespeichert');

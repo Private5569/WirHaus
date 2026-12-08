@@ -8,7 +8,7 @@ function taskRow(t) {
   return `<div class="row ${t.done ? 'done' : ''}"${swa('task', t.id)}>
   <button class="chk" data-act="toggle-task" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="${t.done ? 'Nicht erledigt' : 'Erledigt'}: ${esc(t.title)}"><span>${ic('tick')}</span></button>
   <button class="tmain" data-act="edit-task" data-id="${esc(t.id)}"><span class="t">${esc(t.title)}</span>
-   <span class="m">${m ? esc(m.name) : 'Noch niemand'}${t.due ? ' · ' + (overdue ? '<b style="color:var(--red)">' + dayLabel(t.due) + '</b>' : dayLabel(t.due)) : ''}${t.repeat && t.repeat !== 'none' ? ` · <span title="${esc(REPL[t.repeat])}" aria-label="${esc(REPL[t.repeat])}">↻</span>` : ''}${t.done && t.doneBy ? ' · erledigt von ' + esc(mName(t.doneBy)) : ''}${away ? ' · <b style="color:var(--amber)">abwesend</b>' : ''}</span></button>
+   <span class="m">${m ? esc(m.name) : 'Noch niemand'}${t.due ? ' · ' + (overdue ? '<b style="color:var(--red)">' + dayLabel(t.due) + '</b>' : dayLabel(t.due)) : ''}${t.repeat && t.repeat !== 'none' ? ` · <span title="${esc(REPL[t.repeat])}" aria-label="${esc(REPL[t.repeat])}">↻</span>` : ''}${t.done && t.doneBy ? ' · erledigt von ' + esc(mName(t.doneBy)) : ''}${away ? ' · <b style="color:var(--amber)">abwesend</b>' : ''}${!t.done && m && !canDo(m, t.title) ? ` · <b style="color:var(--amber)">⚠︎ eher ab ${minAge(t.title)}</b>` : ''}</span></button>
   ${t.prio === 'hoch' && !t.done ? '<span class="pill p-hoch">Hoch</span>' : m ? av(m, 's') : ''}${rdel('task', t.id)}</div>`;
 }
 const evColor = e => (ET[e.type] || ET.familie)[1];

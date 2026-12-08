@@ -1,11 +1,13 @@
 {
-  "version": "0.8.1",
+  "version": "0.9.0",
   "datum": "2026-12-08",
   "neu": [
-    "Monatliche Aufgaben und Termine am 31. landen jetzt richtig am Monatsende (z. B. 28. Februar)",
-    "Geburtstag am 29. Februar erscheint auch in Nicht-Schaltjahren",
-    "Aus Versehen abgehakt? Zurücknehmen entfernt jetzt auch die schon geplante nächste Runde",
-    "Bleibt WirHaus über Nacht offen, springt „Heute“ jetzt automatisch auf den neuen Tag",
-    "Aufgeräumt: der ganze Code ist neu sortiert und leichter zu pflegen"
+    "Test-Version: Name, Aussehen und vieles mehr werden sich noch ändern",
+    "Einfacher aufs Handy: auf der Startseite zeigt „So geht es“ nur die Schritte für dein Gerät",
+    "Familienrat: alle stimmen ab, was gemacht wird – und schlagen Neues vor",
+    "Bei der Einrichtung ist nichts mehr vorausgewählt – ihr entscheidet",
+    "Altersgrenzen: Bügeln, Kochen und Co. bekommen nur Kinder, die alt genug sind – sonst gibt es eine Warnung",
+    "Essen nach eurer Art: vegetarisch, vegan, eiweißreich, Thermomix … mit über 40 passenden Ideen",
+    "Spracheingabe hängt nicht mehr beim ersten Mal"
   ]
 }

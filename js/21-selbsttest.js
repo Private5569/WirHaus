@@ -1,0 +1,1393 @@
+// WirHaus · Selbsttest
+// Prüft alle Funktionen mit den 30 Testhaushalten (Adresse …#selbsttest).
+
+let LASTTEST = null;
+function runSelfTest() {
+  const t0 = performance.now(),
+    bk = { store: STORE, s: S, route: ROUTE, filter: FILTER, cal: CAL, calf: new Set(CALF) };
+  TEST = true;
+  const rows = [];
+  const click = sel => {
+    const el = view.querySelector(sel) || document.querySelector(sel);
+    if (!el) throw new Error('nicht gefunden: ' + sel);
+    el.click();
+    return el;
+  };
+  for (let i = 0; i < 30; i++) {
+    const h = genHousehold(i);
+    STORE = { v: 2, current: 't', households: { own: h, t: h } };
+    S = h;
+    FILTER = 'alle';
+    CAL = null;
+    CALF.clear();
+    const checks = [],
+      ok = (n, c) => checks.push([n, !!c]),
+      T = TODAY();
+    const step = (n, fn) => {
+      try {
+        ok(n, fn());
+      } catch (err) {
+        ok(n + ' (' + err.message + ')', false);
+      }
+    };
+    const kids = h.members.filter(m => m.role === 'Kind'),
+      adults = h.members.filter(m => m.role !== 'Kind');
+    step('Haushaltstyp stimmt', () =>
+      h.type === 'familie' ? kids.length > 0 && adults.length >= 1 : kids.length === 0 && adults.length === 2
+    );
+    for (const [r, t] of [
+      ['start', ''],
+      ['aufgaben', 'Aufgaben'],
+      ['kalender', 'Kalender'],
+      ['einkauf', 'Einkauf'],
+      ['zuhause', 'Mein Zuhause'],
+      ['einstellungen', 'Einstellungen']
+    ])
+      step('Navigation: ' + (t || 'Start'), () => {
+        click(`nav [data-nav="${r}"],header [data-nav="${r}"]`);
+        const h1 = view.querySelector('h1');
+        return ROUTE === r && h1 && (!t || h1.textContent === t) && !view.textContent.includes('Hoppla');
+      });
+    step('Aufgabe abhaken', () => {
+      click('nav [data-nav="aufgaben"]');
+      const x = h.tasks.find(y => !y.done && y.repeat === 'none');
+      click(`[data-act="toggle-task"][data-id="${x.id}"]`);
+      const a = x.done && x.doneBy === h.me;
+      click(`[data-act="toggle-task"][data-id="${x.id}"]`);
+      return a && !x.done;
+    });
+    step('Erledigt-Liste zeigt Haken', () => {
+      const x = h.tasks.find(y => !y.done);
+      click(`[data-act="toggle-task"][data-id="${x.id}"]`);
+      const b = view.querySelector(`[data-act="toggle-task"][data-id="${x.id}"]`);
+      const r =
+        b && b.getAttribute('aria-pressed') === 'true' && b.closest('.row').classList.contains('done');
+      click(`[data-act="toggle-task"][data-id="${x.id}"]`);
+      return r;
+    });
+    step('Wiederkehrende Aufgabe wird neu angelegt', () => {
+      const x = h.tasks.find(y => !y.done && y.repeat !== 'none' && y.due);
+      const nd = nextDate(x.due, x.repeat);
+      click(`[data-act="toggle-task"][data-id="${x.id}"]`);
+      return h.tasks.some(y => y !== x && y.title === x.title && !y.done && y.due === nd);
+    });
+    step('Zu spät abgehakt: nächste Wiederholung nicht überfällig', () => {
+      const m = active()[0];
+      h.tasks.push(
+        {
+          id: 'late-d',
+          title: 'Täglich (Test)',
+          who: m.id,
+          due: addDays(T, -3),
+          prio: 'normal',
+          repeat: 'daily',
+          rotate: false,
+          remind: true,
+          done: false,
+          doneAt: '',
+          doneBy: ''
+        },
+        {
+          id: 'late-w',
+          title: 'Wöchentlich (Test)',
+          who: m.id,
+          due: addDays(T, -2),
+          prio: 'normal',
+          repeat: 'weekly',
+          rotate: false,
+          remind: true,
+          done: false,
+          doneAt: '',
+          doneBy: ''
+        }
+      );
+      toggleTask('late-d');
+      toggleTask('late-w');
+      const d = h.tasks.find(y => y.title === 'Täglich (Test)' && !y.done),
+        w = h.tasks.find(y => y.title === 'Wöchentlich (Test)' && !y.done);
+      const ok = d && d.due === addDays(T, 1) && w && w.due === addDays(T, 5);
+      h.tasks = h.tasks.filter(y => y.title !== 'Täglich (Test)' && y.title !== 'Wöchentlich (Test)');
+      return ok;
+    });
+    step('Nach Abwesenheit zurückverteilt', () => {
+      const a = adults[0];
+      const mine = h.tasks
+        .filter(y => !y.done && y.who === a.id && y.due && y.due <= addDays(T, 2))
+        .map(y => y.id);
+      if (!mine.length)
+        (h.tasks.push({
+          id: 'back-1',
+          title: 'Rückgabe (Test)',
+          who: a.id,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          rotate: false,
+          remind: true,
+          done: false,
+          doneAt: '',
+          doneBy: ''
+        }),
+          mine.push('back-1'));
+      a.awayFrom = T;
+      a.awayTo = addDays(T, 2);
+      fixAbsent();
+      const moved = mine.every(id => {
+        const y = h.tasks.find(z => z.id === id);
+        return y.who !== a.id && y.origWho === a.id;
+      });
+      a.awayFrom = a.awayTo = '';
+      returnFromAbsence();
+      const back = mine.every(id => {
+        const y = h.tasks.find(z => z.id === id);
+        return y.who === a.id && !y.origWho;
+      });
+      h.tasks = h.tasks.filter(y => y.id !== 'back-1');
+      return moved && back;
+    });
+    step('Aufgabe spontan hinzufügen', () => {
+      const inp = view.querySelector('#quick-task');
+      inp.value = 'Testaufgabe ' + (i + 1);
+      inp.form.requestSubmit();
+      const n = h.tasks.find(y => y.title === 'Testaufgabe ' + (i + 1));
+      return n && member(n.who) && view.textContent.includes('Testaufgabe ' + (i + 1));
+    });
+    step('Leere Aufgabe wird abgelehnt', () => {
+      const c = h.tasks.length;
+      const inp = view.querySelector('#quick-task');
+      inp.value = '  ';
+      inp.form.requestSubmit();
+      return h.tasks.length === c && view.querySelector('#qt-err').textContent.length > 0;
+    });
+    step('Aufgabe mit Details anlegen', () => {
+      click('[data-act="task-more"]');
+      click('#sheet [data-act="new-task"]');
+      const f = sheet.querySelector('form');
+      f.elements.title.value = 'Fenster putzen (Test)';
+      f.elements.repeat.value = 'monthly';
+      f.elements.due.value = addDays(T, 2);
+      f.requestSubmit();
+      const n = h.tasks.find(y => y.title === 'Fenster putzen (Test)');
+      return n && n.repeat === 'monthly' && n.due === addDays(T, 2) && ovl.hidden;
+    });
+    step('Abwesende bekommen keine Aufgaben', () => {
+      const a = adults[0];
+      a.awayFrom = T;
+      a.awayTo = addDays(T, 3);
+      click('[data-act="task-more"]');
+      click('#sheet [data-act="distribute"]');
+      const bad = h.tasks.some(y => !y.done && y.who === a.id && (!y.due || y.due <= addDays(T, 3)));
+      a.awayFrom = a.awayTo = '';
+      return !bad;
+    });
+    step('Aufgaben gerecht verteilt', () => {
+      click('[data-act="task-more"]');
+      click('#sheet [data-act="distribute"]');
+      const closed = ovl.hidden;
+      // Erwachsene untereinander gerecht; Kinder bekommen wegen der Altersgrenzen eher weniger, nie mehr.
+      const L = m => openLoad(m.id) / weight(m),
+        ad = active().filter(m => m.role !== 'Kind').map(L),
+        ki = active().filter(m => m.role === 'Kind').map(L);
+      return closed && Math.max(...ad) - Math.min(...ad) <= 2.01 && ki.every(x => x <= Math.max(...ad) + 2.01);
+    });
+    step('Aufgabenübersicht pro Person', () => {
+      const m = h.members[h.members.length - 1];
+      click(`[data-act="filter"][data-f="m:${m.id}"]`);
+      const ids = [...view.querySelectorAll('[data-act="toggle-task"]')].map(b => b.dataset.id);
+      return ids.every(id => h.tasks.find(y => y.id === id).who === m.id);
+    });
+    step('Einkauf: Kategorie automatisch', () => {
+      click('nav [data-nav="einkauf"]');
+      view.querySelector('#shop-title').value = 'Shampoo (Test)';
+      view.querySelector('#shop-title').form.requestSubmit();
+      const x = h.shop.find(y => y.title === 'Shampoo (Test)');
+      return x && x.cat === 'Drogerie' && x.by === h.me;
+    });
+    step('Einkauf: abhaken', () => {
+      const x = h.shop.find(y => y.title === 'Shampoo (Test)');
+      click(`[data-act="toggle-shop"][data-id="${x.id}"]`);
+      return x.done;
+    });
+    step('Einkauf: Favorit speichern und wieder hinzufügen', () => {
+      const x = h.shop.find(y => y.title === 'Shampoo (Test)');
+      click(`[data-act="edit-shop"][data-id="${x.id}"]`);
+      click('#sheet [data-act="fav"]');
+      const fi = h.favs.findIndex(f => f.title === 'Shampoo (Test)');
+      click(`[data-act="add-fav"][data-i="${fi}"]`);
+      return fi >= 0 && h.shop.filter(y => y.title === 'Shampoo (Test)' && !y.done).length === 1;
+    });
+    step('Einkauf: doppelter Artikel wird abgefangen', () => {
+      const c = h.shop.length;
+      view.querySelector('#shop-title').value = 'shampoo (test)';
+      view.querySelector('#shop-title').form.requestSubmit();
+      return h.shop.length === c;
+    });
+    step('Anderes Familienmitglied trägt ein', () => {
+      const o = h.members.find(m => m.id !== h.me);
+      click('[data-act="pick-me"]');
+      click(`[data-act="set-me"][data-id="${o.id}"]`);
+      view.querySelector('#shop-title').value = 'Kekse (Test)';
+      view.querySelector('#shop-title').form.requestSubmit();
+      const x = h.shop.find(y => y.title === 'Kekse (Test)');
+      h.me = h.tester;
+      return x && x.by === o.id;
+    });
+    step('Wiederkehrender Einkauf', () => {
+      h.shopRepeat.push({
+        id: uid(),
+        title: 'Toilettenpapier',
+        qty: '1',
+        cat: 'Haushalt',
+        every: 7,
+        last: addDays(T, -8)
+      });
+      autoRepeatShop();
+      return h.shop.some(y => y.title === 'Toilettenpapier' && !y.done);
+    });
+    step('Kalender: Termin anlegen', () => {
+      click('nav [data-nav="kalender"]');
+      click('[data-act="cal-more"]');
+      click('#sheet [data-act="new-event"]');
+      const f = sheet.querySelector('form');
+      f.elements.title.value = 'Hochzeitstag (Test)';
+      f.elements.date.value = addDays(T, 5);
+      f.elements.type.value = 'familie';
+      f.elements.repeat.value = 'yearly';
+      f.requestSubmit();
+      return h.events.some(e => e.title === 'Hochzeitstag (Test)');
+    });
+    step('Kalender: jährliche Wiederholung', () => {
+      const d = addMonths(addDays(T, 5), 12);
+      return occurrences(d, d).some(o => o.ev.title === 'Hochzeitstag (Test)');
+    });
+    step('Kalender: Monat blättern', () => {
+      click('nav [data-nav="kalender"]');
+      const a = view.querySelector('#cal-title').textContent;
+      click('[data-act="cal-next"]');
+      const b = view.querySelector('#cal-title').textContent;
+      click('[data-act="cal-prev"]');
+      return a !== b && view.querySelector('#cal-title').textContent === a;
+    });
+    step('Kalender: Geburtstage automatisch', () => {
+      const m = h.members[0];
+      const nb = `${+T.slice(0, 4) + (m.birthday.slice(5) < T.slice(5) ? 1 : 0)}-${m.birthday.slice(5)}`;
+      return occurrences(nb, nb).some(o => o.ev.auto && o.ev.title.includes(m.name));
+    });
+    step('Kalender: wiederkehrende Müllabfuhr', () => {
+      const ev = h.events.find(e => e.type === 'muell');
+      return occurrences(T, addDays(T, 27)).filter(o => o.ev === ev).length >= 4;
+    });
+    step('Funktion einschalten (Haustiere)', () => {
+      h.modules.haustiere = false;
+      click('header [data-nav="einstellungen"]');
+      const s = view.querySelector('[data-mod="haustiere"]');
+      s.click();
+      click('nav [data-nav="zuhause"]');
+      return h.modules.haustiere && view.querySelector('[data-nav="c-haustiere"]');
+    });
+    step('Funktion benutzen (Eintrag anlegen)', () => {
+      click('[data-nav="c-haustiere"]');
+      click('[data-act="new-entry"]');
+      const f = sheet.querySelector('form');
+      f.elements.name.value = 'Tierarzt (Test)';
+      f.elements.naechstes.value = T;
+      f.requestSubmit();
+      return (
+        h.coll.haustiere.some(e => e.name === 'Tierarzt (Test)') &&
+        reminders().some(r => r.text.includes('Tierarzt (Test)'))
+      );
+    });
+    step('Funktion ausschalten', () => {
+      click('header [data-nav="einstellungen"]');
+      view.querySelector('[data-mod="haustiere"]').click();
+      click('nav [data-nav="zuhause"]');
+      return !h.modules.haustiere && !view.querySelector('[data-nav="c-haustiere"]');
+    });
+    step('Alle 9 Zusatzfunktionen öffnen', () =>
+      MODS.every(k => {
+        h.modules[k] = true;
+        go('c-' + k);
+        const ok = view.querySelector('h1').textContent === COLL[k].title;
+        h.modules[k] = false;
+        return ok;
+      })
+    );
+    step('Putzplan: als geputzt markieren', () => {
+      h.modules.putzplan = true;
+      go('c-putzplan');
+      const e = h.coll.putzplan[0];
+      click(`[data-act="entry-action"][data-id="${e.id}"]`);
+      return e.zuletzt === T;
+    });
+    step('Mitglied einladen', () => {
+      go('zuhause');
+      click('[data-act="invite"]');
+      sheet.querySelector('#inv-name').value = 'Oma (Test)';
+      sheet.querySelector('#inv-phone').value = '0151 / 234 567-89';
+      sheet.querySelector('form').requestSubmit();
+      const m = h.members.find(x => x.name === 'Oma (Test)');
+      const wa = sheet.querySelector('a[href^="https://wa.me/4915123456789?text="]'),
+        sms = sheet.querySelector('a[href^="sms:+4915123456789"]');
+      closeSheet();
+      return m && m.invited && m.code && m.phone === '+4915123456789' && wa && sms && !active().includes(m);
+    });
+    step('Falsche Handynummer wird abgelehnt', () => {
+      click('[data-act="invite"]');
+      sheet.querySelector('#inv-name').value = 'Falsch';
+      sheet.querySelector('#inv-phone').value = '12ab';
+      sheet.querySelector('form').requestSubmit();
+      const ok =
+        !h.members.some(x => x.name === 'Falsch') && sheet.querySelector('#inv-err').textContent.length > 0;
+      closeSheet();
+      return (
+        ok &&
+        normPhone('+43 660 1234567') === '+436601234567' &&
+        normPhone('0049 30 1234567') === '+49301234567'
+      );
+    });
+    step('Feiertage: Ostern, Weihnachten, Bundesland', () => {
+      const h = holidays(2026);
+      const ok =
+        h['2026-04-03'] === 'Karfreitag' &&
+        h['2026-05-25'] === 'Pfingstmontag' &&
+        h['2026-12-25'] &&
+        !h['2026-11-01'];
+      const old = S.settings.land;
+      S.settings.land = 'NW';
+      const nw = holName('2026-11-01') === 'Allerheiligen';
+      S.settings.land = old;
+      return ok && nw;
+    });
+    step('Müllabfuhr: an Feiertagen verschoben oder ausgefallen', () => {
+      const ev = {
+        id: 'tst-m',
+        title: 'Testmüll',
+        date: '2026-12-25',
+        time: '06:00',
+        type: 'muell',
+        members: [],
+        repeat: 'weekly',
+        hol: 'shift'
+      };
+      S.events.push(ev);
+      const ds = () =>
+        occurrences('2026-12-20', '2027-01-12')
+          .filter(o => o.ev === ev)
+          .map(o => o.date);
+      const a = ds();
+      ev.hol = 'skip';
+      const b = ds();
+      S.events.splice(S.events.indexOf(ev), 1);
+      return (
+        a.includes('2026-12-28') &&
+        a.includes('2027-01-02') &&
+        a.includes('2027-01-08') &&
+        !b.includes('2026-12-28') &&
+        b.includes('2027-01-08')
+      );
+    });
+    step('Formulare: Knöpfe gleich breit, Löschen darunter', () => {
+      const m = active()[0];
+      memberSheet(m);
+      const acts = sheet.querySelector('.acts'),
+        bs = [...acts.querySelectorAll('.btn')].map(b => Math.round(b.getBoundingClientRect().width));
+      const del = sheet.querySelector('.btn.del');
+      closeSheet();
+      return bs.length === 2 && Math.abs(bs[0] - bs[1]) <= 1 && (S.members.length < 2 || !!del);
+    });
+    step('Aufgabe verschieben und diesmal auslassen', () => {
+      const m = adults[0];
+      const x = {
+        id: 'mv-1',
+        title: 'Verschieben (Test)',
+        who: m.id,
+        due: T,
+        prio: 'normal',
+        repeat: 'weekly',
+        rotate: false,
+        remind: true,
+        done: false,
+        doneAt: '',
+        doneBy: ''
+      };
+      h.tasks.push(x);
+      taskSheet(x);
+      click('#sheet [data-act="task-move"][data-n="1"]');
+      const a = x.due === addDays(T, 1) && ovl.hidden;
+      taskSheet(x);
+      click('#sheet [data-act="task-skip"]');
+      const b = x.due === addDays(T, 8) && !x.done;
+      const y = { ...x, id: 'mv-2', repeat: 'none', due: addDays(T, -2) };
+      h.tasks.push(y);
+      taskSheet(y);
+      const c = !sheet.querySelector('[data-act="task-skip"]');
+      click('#sheet [data-act="task-move"][data-n="7"]');
+      const d = y.due === addDays(T, 7);
+      taskSheet(y);
+      click('#sheet [data-act="task-done"]');
+      const e = y.done;
+      h.tasks = h.tasks.filter(z => z.title !== 'Verschieben (Test)');
+      return a && b && c && d && e;
+    });
+    step('Kinder: kein Löschen, keine Einstellungen', () => {
+      if (!kids.length) return true;
+      const k = kids[0],
+        x = h.tasks.find(y => !y.done);
+      h.me = k.id;
+      taskSheet(x);
+      const noDel = !sheet.querySelector('.btn.del');
+      closeSheet();
+      go('einstellungen');
+      const before = h.modules.haustiere;
+      view.querySelector('[data-mod="haustiere"]').click();
+      const same = h.modules.haustiere === before;
+      const n = h.members.length;
+      go('zuhause');
+      const inv = view.querySelector('[data-act="invite"]');
+      if (inv) inv.click();
+      const noInv = ovl.hidden;
+      closeSheet();
+      h.me = h.tester;
+      return noDel && same && noInv && h.members.length === n;
+    });
+    step('Eltern-PIN schützt das Elternprofil', () => {
+      if (!kids.length) return true;
+      const k = kids[0],
+        a = adults[0];
+      h.settings.pin = '4711';
+      h.me = k.id;
+      click('[data-act="pick-me"]');
+      click(`[data-act="set-me"][data-id="${a.id}"]`);
+      const blocked = h.me === k.id && !!sheet.querySelector('#pin-in');
+      sheet.querySelector('#pin-in').value = '0000';
+      sheet.querySelector('form').requestSubmit();
+      const wrong = h.me === k.id && sheet.querySelector('#pin-err').textContent.length > 0;
+      sheet.querySelector('#pin-in').value = '4711';
+      sheet.querySelector('form').requestSubmit();
+      const right = h.me === a.id && ovl.hidden;
+      click('[data-act="pick-me"]');
+      click(`[data-act="set-me"][data-id="${k.id}"]`);
+      const down = h.me === k.id;
+      h.settings.pin = '';
+      h.me = h.tester;
+      return blocked && wrong && right && down;
+    });
+    step('Wochenrückblick und Sterne', () => {
+      const x = h.tasks.find(y => !y.done && y.repeat === 'none');
+      const k = kids[0];
+      if (k) {
+        h.me = k.id;
+      }
+      toggleTask(x.id);
+      go('start');
+      const star = !k || view.querySelector('#who-today').textContent.includes('⭐');
+      go('aufgaben');
+      const card = view.querySelector('#week-card');
+      toggleTask(x.id);
+      h.me = h.tester;
+      return card && card.textContent.includes(mName(x.doneBy || x.who) || '') && star;
+    });
+    step('Handy-Kalender: Export mit Erinnerung', () => {
+      const ics = buildICS(),
+        mu = h.events.find(e => e.type === 'muell');
+      return (
+        ics.startsWith('BEGIN:VCALENDAR') &&
+        ics.trim().endsWith('END:VCALENDAR') &&
+        (!mu || ics.includes('SUMMARY:' + icsEsc(mu.title))) &&
+        ics.includes('BEGIN:VALARM') &&
+        !ics.includes('SUMMARY:Neujahr')
+      );
+    });
+    step('Müllkalender (.ics) importieren', () => {
+      const d1 = addDays(T, 3).replace(/-/g, ''),
+        d2 = addDays(T, 10).replace(/-/g, '');
+      const txt = [
+        'BEGIN:VCALENDAR',
+        'BEGIN:VEVENT',
+        'SUMMARY:Restmüll (Test)',
+        'DTSTART;VALUE=DATE:' + d1,
+        'RRULE:FREQ=WEEKLY;INTERVAL=2',
+        'END:VEVENT',
+        'BEGIN:VEVENT',
+        'SUMMARY:Elternabend\\, Klasse 3 (Test)',
+        'DTSTART;TZID=Europe/Berlin:' + d2 + 'T193000',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const r = importICS(txt),
+        m = h.events.find(e => e.title === 'Restmüll (Test)'),
+        e = h.events.find(e => e.title === 'Elternabend, Klasse 3 (Test)');
+      const again = importICS(txt);
+      const ok =
+        r.n === 2 &&
+        m &&
+        m.type === 'muell' &&
+        m.repeat === 'biweekly' &&
+        e &&
+        e.time === '19:30' &&
+        e.type === 'familie' &&
+        again.n === 0;
+      h.events = h.events.filter(x => !x.title.endsWith('(Test)') || x.title === 'Hochzeitstag (Test)');
+      return ok;
+    });
+    step('Rezept in die Einkaufsliste einfügen', () => {
+      go('einkauf');
+      click('[data-act="shop-more"]');
+      click('#sheet [data-act="paste-list"]');
+      sheet.querySelector('#paste-txt').value =
+        '• 200 g Dinkelmehl (fein)\n3 Wachteleier\n1 Bund Kerbel, gehackt\n\n2. 1 Prise Meersalz';
+      sheet.querySelector('form').requestSubmit();
+      const L = ['Dinkelmehl', 'Wachteleier', 'Kerbel', 'Meersalz'],
+        f = t => h.shop.find(y => y.title === t && !y.done);
+      const ok =
+        f(L[0]) &&
+        f(L[0]).qty === '200 g' &&
+        f(L[1]) &&
+        f(L[1]).qty === '3' &&
+        f(L[2]) &&
+        f(L[2]).qty === '1 Bund' &&
+        f(L[3]) &&
+        f(L[3]).qty === '1 Prise' &&
+        ovl.hidden;
+      h.shop = h.shop.filter(y => !L.includes(y.title));
+      return ok;
+    });
+    step('Sync: Änderungen von zwei Handys zusammenführen', () => {
+      const b = {
+        name: 'X',
+        tasks: [
+          { id: 'a', t: 1 },
+          { id: 'b', t: 1 },
+          { id: 'c', t: 1 }
+        ],
+        shop: [{ id: 's1' }],
+        settings: { x: 1, y: 1 },
+        favs: [{ title: 'Milch' }],
+        coll: { geraete: [{ id: 'g1', n: 1 }] }
+      };
+      const l = jclone(b),
+        r = jclone(b);
+      l.tasks[0].t = 2;
+      l.tasks.push({ id: 'd', t: 1 });
+      l.tasks = l.tasks.filter(x => x.id !== 'c');
+      l.settings.x = 2;
+      l.shop.unshift({ id: 's2' });
+      l.favs.push({ title: 'Brot' });
+      l.coll.geraete[0].n = 5;
+      r.tasks[1].t = 3;
+      r.tasks.push({ id: 'e', t: 1 });
+      r.settings.y = 3;
+      r.name = 'Y';
+      r.shop.unshift({ id: 's3' });
+      r.coll.geraete.push({ id: 'g2', n: 1 });
+      const m = merge3(b, l, r, '');
+      const l2 = jclone(b),
+        r2 = jclone(b);
+      l2.tasks = l2.tasks.filter(x => x.id !== 'b');
+      r2.tasks[1].t = 9;
+      const m2 = merge3(b, l2, r2, '');
+      const l3 = jclone(b),
+        r3 = jclone(b);
+      r3.tasks = r3.tasks.filter(x => x.id !== 'a');
+      const m3 = merge3(b, l3, r3, '');
+      return (
+        m.tasks.map(x => x.id).join() === 'a,b,d,e' &&
+        m.tasks[0].t === 2 &&
+        m.tasks[1].t === 3 &&
+        m.settings.x === 2 &&
+        m.settings.y === 3 &&
+        m.name === 'Y' &&
+        m.shop.map(x => x.id).join() === 's3,s2,s1' &&
+        m.favs.length === 2 &&
+        m.coll.geraete.length === 2 &&
+        m.coll.geraete[0].n === 5 &&
+        m2.tasks.some(x => x.id === 'b' && x.t === 9) &&
+        m3.tasks.map(x => x.id).join() === 'b,c'
+      );
+    });
+    step('Sync: Profil und Schlüssel bleiben auf dem Gerät', () => {
+      const x = shareable(Object.assign({}, h, { cloud: { id: '1', secret: 'geheim' }, welcome: true }));
+      return (
+        !('me' in x) &&
+        !('cloud' in x) &&
+        !('welcome' in x) &&
+        !J(x).includes('geheim') &&
+        x.tasks.length === h.tasks.length &&
+        !cloudOn()
+      );
+    });
+    step('Push: Müll am Vorabend, Aufgaben am Morgen', () => {
+      const m = adults[0],
+        oa = [m.awayFrom, m.awayTo];
+      m.awayFrom = m.awayTo = '';
+      const ev = {
+        id: 'pp-1',
+        title: 'Müllabfuhr',
+        date: addDays(T, 1),
+        time: '06:00',
+        type: 'muell',
+        members: [],
+        repeat: 'none',
+        hol: 'keep',
+        remind: true
+      };
+      h.events.push(ev);
+      const tk = {
+        id: 'pp-t',
+        title: 'Push-Test-Aufgabe',
+        who: m.id,
+        due: T,
+        prio: 'normal',
+        repeat: 'none',
+        rotate: false,
+        remind: true,
+        done: false,
+        doneAt: '',
+        doneBy: ''
+      };
+      h.tasks.push(tk);
+      const p = buildPushPlan(),
+        e = p.find(x => x.d === T && x.s === 'e' && x.x.startsWith('Morgen kommt die Müllabfuhr')),
+        mo = p.find(x => x.d === T && x.s === 'm' && x.m === m.id && x.x.includes('Push-Test-Aufgabe'));
+      tk.done = true;
+      const gone = !buildPushPlan().some(x => x.x.includes('Push-Test-Aufgabe'));
+      h.events = h.events.filter(x => x !== ev);
+      h.tasks = h.tasks.filter(x => x !== tk);
+      [m.awayFrom, m.awayTo] = oa;
+      return !!e && !e.m && !!mo && gone && p.length <= 400;
+    });
+    step('Einrichtung: alle Schritte durchklicken', () => {
+      obStart(1);
+      const nx = () => click('#ob [data-act="ob-next"]');
+      const s = [];
+      nx();
+      s.push(OB.step === 2);
+      click('#ob [data-k="haustiere"]');
+      nx();
+      nx();
+      s.push(OB.step === 3 && OB.err.length > 0);
+      const n = document.querySelector('#ob-name');
+      n.value = 'Sam';
+      n.dispatchEvent(new Event('input', { bubbles: true }));
+      nx();
+      s.push(OB.step === 4);
+      document.querySelector('#ob-mem-name').value = 'Kim';
+      document.querySelector('#ob-mem-role').value = 'Partner/in';
+      click('#ob [data-act="ob-add"]');
+      document.querySelector('#ob-mem-name').value = 'Ole';
+      document.querySelector('#ob-mem-role').value = 'Kind';
+      click('#ob [data-act="ob-add"]');
+      nx();
+      s.push(OB.step === 5 && OB.type === 'familie' && OB.mem.length === 2);
+      nx();
+      s.push(OB.step === 6 && OB.sug.some(x => x.kid) && OB.sug.some(x => x.title === 'Haustier füttern'));
+      nx();
+      s.push(OB.step === 7 && !!document.querySelector('#ob .ob-tut'));
+      for (let k = 0; k < 4; k++) nx();
+      s.push(OB && OB.tut === 4);
+      obClose();
+      return s.every(Boolean) && $('#ob').hidden;
+    });
+    step('Einrichtung: Haushalt aus den Antworten', () => {
+      OB = {
+        int: new Set(['fair', 'putzplan', 'haustiere']),
+        me: { name: 'Sam', role: 'Papa', color: COLORS[2], birthday: '' },
+        mem: [
+          { name: 'Kim', role: 'Partner/in' },
+          { name: 'Ole', role: 'Kind' },
+          { name: 'Pia', role: 'Kind' }
+        ],
+        type: 'familie',
+        name: '',
+        land: 'BY',
+        sug: null,
+        muell: { on: true, wd: '2', every: 'biweekly', kind: 'Restmüll' }
+      };
+      obSuggest();
+      // Nichts ist vorausgewählt – hier wählt „die Familie“ alles aus
+      const noneOn = OB.sug.every(s => !s.on);
+      OB.sug.forEach(s => (s.on = true));
+      const nh = obBuild(OB);
+      OB = null;
+      const prevS = S;
+      S = nh;
+      const kt = nh.tasks.filter(x => x.title.startsWith('Schulranzen'));
+      const mu = nh.events.find(e => e.type === 'muell');
+      const ok =
+        noneOn &&
+        nh.members.length === 4 &&
+        nh.me === nh.members[0].id &&
+        nh.members[0].color === COLORS[2] &&
+        nh.modules.putzplan &&
+        nh.modules.haustiere &&
+        !nh.modules.budget &&
+        nh.tasks.length >= 10 &&
+        nh.tasks.every(x => member(x.who)) &&
+        kt.length === 2 &&
+        kt.every(x => member(x.who).role === 'Kind') &&
+        mu &&
+        mu.hol === 'shift' &&
+        mu.repeat === 'biweekly' &&
+        parse(mu.date).getDay() === 2 &&
+        nh.settings.land === 'BY' &&
+        nh.welcome;
+      const loads = nh.members.filter(m => m.role !== 'Kind').map(m => openLoad(m.id));
+      S = prevS;
+      return ok && Math.max(...loads) - Math.min(...loads) <= 2;
+    });
+    step('Kennenlernen: Tour und Tipps jederzeit', () => {
+      go('einstellungen');
+      click('[data-act="ob-tour"]');
+      const a = OB && OB.only && OB.step === 7;
+      click('#ob [data-act="ob-close"]');
+      click('[data-act="tips"]');
+      const b = sheet.querySelectorAll('details').length === TIPS.length;
+      closeSheet();
+      return a && b && $('#ob').hidden;
+    });
+    step('Start: Wer hat heute was zu tun', () => {
+      go('start');
+      const w = view.querySelector('#who-today').textContent;
+      return active().every(m => w.includes(m.name));
+    });
+    step('Start: Heute, Einkauf und Schnell-Knöpfe', () => {
+      go('start');
+      return (
+        !!view.querySelector('#start-today') &&
+        !!view.querySelector('.shopsum') &&
+        view.querySelectorAll('.qrow .qb').length === 3 &&
+        Array.isArray(reminders())
+      );
+    });
+    step('Start: Aufgabe und Einkauf mit einem Tipp', () => {
+      click('[data-act="qadd"][data-k="task"]');
+      sheet.querySelector('#qa-in').value = 'blumen gießen (Test)';
+      sheet.querySelector('form').requestSubmit();
+      const a = h.tasks.find(y => y.title === 'Blumen gießen (Test)');
+      const ok1 = a && member(a.who) && ovl.hidden;
+      click('[data-act="qadd"][data-k="shop"]');
+      sheet.querySelector('form').requestSubmit();
+      const e1 = !ovl.hidden && sheet.querySelector('#qa-err').textContent.length > 0;
+      sheet.querySelector('#qa-in').value = '500 g Hack (Test)';
+      sheet.querySelector('form').requestSubmit();
+      const b = h.shop.find(y => y.title === 'Hack (Test)' && !y.done);
+      h.tasks = h.tasks.filter(y => y !== a);
+      h.shop = h.shop.filter(y => y !== b);
+      return ok1 && e1 && b && b.qty === '500 g' && ovl.hidden;
+    });
+    step('Einkauf: Menge direkt mit eintippen', () => {
+      go('einkauf');
+      const i = view.querySelector('#shop-title');
+      i.value = '2 l Milch (Test)';
+      i.form.requestSubmit();
+      const x = h.shop.find(y => y.title === 'Milch (Test)');
+      const ok = x && x.qty === '2 l' && view.textContent.includes('Milch (Test)');
+      h.shop = h.shop.filter(y => y !== x);
+      return ok;
+    });
+    step('Kalender: Termin mit Uhrzeit eintippen', () => {
+      go('kalender');
+      click(`[data-act="cal-day"][data-d="${addDays(T, 2)}"]`);
+      const i = view.querySelector('#quick-event');
+      i.value = 'zahnarzt Lea um 15:30 Uhr';
+      i.form.requestSubmit();
+      const e = h.events.find(x => x.title === 'Zahnarzt Lea');
+      const j = view.querySelector('#quick-event');
+      j.value = 'Elterntreff X7 19 Uhr';
+      j.form.requestSubmit();
+      const f = h.events.find(x => x.title === 'Elterntreff X7');
+      const k = view.querySelector('#quick-event');
+      k.value = 'Gelbe Tonne X7';
+      k.form.requestSubmit();
+      const g = h.events.find(x => x.title === 'Gelbe Tonne X7');
+      const ok =
+        e &&
+        e.date === addDays(T, 2) &&
+        e.time === '15:30' &&
+        f &&
+        f.time === '19:00' &&
+        g &&
+        g.time === '' &&
+        g.type === 'muell' &&
+        view.textContent.includes('Zahnarzt Lea');
+      h.events = h.events.filter(x => ![e, f, g].includes(x));
+      CAL = null;
+      return ok;
+    });
+    step('Wischen löscht, Rückgängig holt zurück', () => {
+      go('aufgaben');
+      const x = h.tasks.find(y => !y.done);
+      const row = view.querySelector(`[data-swipe="task:${x.id}"]`);
+      const c = h.tasks.length;
+      swipeDelete(row.dataset.swipe);
+      const a = h.tasks.length === c - 1 && !h.tasks.includes(x);
+      click('[data-act="undo"]');
+      go('einkauf');
+      const s = h.shop.find(y => !y.done);
+      const sc = h.shop.length;
+      swipeDelete('shop:' + s.id);
+      const b = h.shop.length === sc - 1;
+      click('[data-act="undo"]');
+      return a && b && h.tasks.includes(x) && h.shop.includes(s);
+    });
+    step('Kinder können nicht wegwischen', () => {
+      if (!kids.length) return true;
+      h.me = kids[0].id;
+      go('aufgaben');
+      const none = !view.querySelector('[data-swipe]') && !view.querySelector('.rdel');
+      const x = h.tasks.find(y => !y.done),
+        c = h.tasks.length;
+      swipeDelete('task:' + x.id);
+      h.me = h.tester;
+      return none && h.tasks.length === c;
+    });
+    step('Mehr-Menüs öffnen und schließen', () =>
+      ['aufgaben:task-more', 'kalender:cal-more', 'einkauf:shop-more'].every(p => {
+        const [r, a] = p.split(':');
+        go(r);
+        click(`[data-act="${a}"]`);
+        const ok = !ovl.hidden && sheet.querySelectorAll('.mi').length >= 2;
+        closeSheet();
+        return ok;
+      })
+    );
+    step('Löschen und Rückgängig', () => {
+      go('aufgaben');
+      const x = h.tasks.find(y => !y.done);
+      const c = h.tasks.length;
+      click(`[data-act="edit-task"][data-id="${x.id}"]`);
+      click('[data-act="del-task"]');
+      const a = h.tasks.length === c - 1;
+      click('[data-act="undo"]');
+      return a && h.tasks.length === c;
+    });
+    step('Update-Hinweis anzeigen und aktualisieren', () => {
+      const ok1 =
+        newer('0.10.0', '0.9.9') && !newer(APP_VERSION, APP_VERSION) && !newer('0.2.9', APP_VERSION);
+      click('header [data-nav="einstellungen"]');
+      // In der Vorschau gibt es den Knopf „Update-Hinweis zeigen“, online „Nach Updates suchen“ – darum direkt aufrufen.
+      A['demo-update']();
+      const el = $('#upd'),
+        shown = !el.hidden && el.textContent.includes('0.4.0');
+      click('[data-act="do-update"]');
+      return ok1 && shown && el.hidden && !UPDATE;
+    });
+    step('Datum gleich mit eintippen', () => {
+      FILTER = 'alle';
+      quickTask('Bad putzen X9 morgen');
+      quickTask('Fenster X9 am 24.12.');
+      quickTask('Keller X9 nächsten Samstag');
+      quickTask('Wochenende planen X9');
+      const f = t => h.tasks.find(y => y.title === t),
+        a = f('Bad putzen X9'),
+        b = f('Fenster X9'),
+        c = f('Keller X9'),
+        d = f('Wochenende planen X9');
+      const y = +T.slice(0, 4),
+        xm = `${y}-12-24` < T ? `${y + 1}-12-24` : `${y}-12-24`;
+      const ok =
+        a &&
+        a.due === addDays(T, 1) &&
+        b &&
+        b.due === xm &&
+        c &&
+        parse(c.due).getDay() === 6 &&
+        c.due > T &&
+        c.due <= addDays(T, 7) &&
+        d &&
+        d.due === T &&
+        parseWhen('Zahnarzt übermorgen').date === addDays(T, 2) &&
+        parseWhen('in 3 Tagen Reifen').date === addDays(T, 3) &&
+        parseWhen('Milch').date === null;
+      h.tasks = h.tasks.filter(y => !/X9/.test(y.title));
+      return ok;
+    });
+    step('Mehrere Artikel auf einmal', () => {
+      const e = quickShop('Milch X9, Brot X9 und 6 Eier X9');
+      const f = t => h.shop.find(y => y.title === t && !y.done);
+      const ok = !e && f('Milch X9') && f('Brot X9') && f('Eier X9') && f('Eier X9').qty === '6';
+      const e2 = quickShop('milch x9 und brot x9');
+      h.shop = h.shop.filter(y => !/X9/i.test(y.title));
+      return ok && e2.length > 0;
+    });
+    step('Laden-Kategorien automatisch', () =>
+      [
+        ['Apfelsaft', 'Getränke'],
+        ['Tomatenmark', 'Vorrat'],
+        ['Bananen', 'Obst & Gemüse'],
+        ['Reis', 'Vorrat'],
+        ['Eis', 'Tiefkühl'],
+        ['Hackfleisch', 'Fleisch & Fisch'],
+        ['Vollkornbrot', 'Brot & Backwaren'],
+        ['Shampoo', 'Drogerie'],
+        ['Gouda Käse', 'Kühlregal'],
+        ['Kartoffelchips', 'Süßes & Snacks'],
+        ['Toilettenpapier', 'Haushalt'],
+        ['Couscous', 'Vorrat']
+      ].every(([t, c]) => guessCat(t) === c)
+    );
+    step('Im Laden: groß abhaken und fertig', () => {
+      const keep = h.shop.slice();
+      go('laden');
+      const a = view.querySelector('h1').textContent === 'Im Laden' && ROUTE === 'laden';
+      const x = h.shop.find(y => !y.done);
+      if (x) click(`[data-act="toggle-shop"][data-id="${x.id}"]`);
+      const b = !x || x.done;
+      h.shop.forEach(y => (y.done = true));
+      go('laden');
+      click('[data-act="laden-finish"]');
+      const c = h.shop.length === 0 && ROUTE === 'einkauf';
+      click('[data-act="undo"]');
+      const d = h.shop.length === keep.length;
+      h.shop = keep;
+      keep.forEach(y => (y.done = false));
+      return a && b && c && d;
+    });
+    step('Reihenfolge der Gänge ändern', () => {
+      const i = catOrder().indexOf('Drogerie');
+      A['cat-move']({ dataset: { c: 'Drogerie', n: '-1' } });
+      const ok = catOrder().indexOf('Drogerie') === i - 1;
+      A['cat-reset']();
+      closeSheet();
+      return ok && catOrder().indexOf('Drogerie') === i;
+    });
+    step('Essensplan: Gericht mit Zutaten auf die Liste', () => {
+      go('einkauf');
+      click('[data-act="shop-tab"][data-t="essen"]');
+      const d = addDays(T, 2);
+      click(`[data-act="meal"][data-d="${d}"]`);
+      sheet.querySelector('#meal-title').value = 'lasagne X9';
+      sheet.querySelector('#meal-ingr').value = '500 g Hack X9\n1 Packung Lasagneplatten X9';
+      click('#sheet [data-act="meal-save-shop"]');
+      const m = h.meals.find(x => x.date === d),
+        it = h.shop.find(y => y.title === 'Hack X9' && !y.done);
+      const ok =
+        m &&
+        m.title === 'Lasagne X9' &&
+        m.ingr.length === 2 &&
+        it &&
+        it.qty === '500 g' &&
+        ovl.hidden &&
+        view.textContent.includes('Lasagne X9');
+      const c = h.shop.length;
+      click('[data-act="meal-week-shop"]');
+      const nodup = h.shop.length === c;
+      h.meals = h.meals.filter(x => x !== m);
+      h.shop = h.shop.filter(y => !/X9/.test(y.title));
+      SHOPTAB = 'liste';
+      return ok && nodup;
+    });
+    step('Belohnungen: Sterne einlösen', () => {
+      if (!kids.length) return true;
+      const k = kids[0],
+        a = adults[0];
+      h.me = a.id;
+      const add = [0, 1, 2].map(i => ({
+        id: 'rw-t' + i,
+        title: 'Stern X9',
+        who: k.id,
+        due: T,
+        prio: 'normal',
+        repeat: 'none',
+        rotate: false,
+        remind: true,
+        done: true,
+        doneAt: T,
+        doneBy: k.id
+      }));
+      h.tasks.push(...add);
+      A.rewards();
+      sheet.querySelector('#rw-title').value = 'Kino X9';
+      sheet.querySelector('#rw-cost').value = '2';
+      sheet.querySelector('form').requestSubmit();
+      const r = h.rewards.find(x => x.title === 'Kino X9');
+      const b0 = starBal(k.id);
+      click(`#sheet [data-act="reward-redeem"][data-id="${r.id}"][data-k="${k.id}"]`);
+      const ok =
+        r && h.redeemed.some(x => x.who === k.id && x.title === 'Kino X9') && starBal(k.id) === b0 - 2;
+      h.me = k.id;
+      rewardsSheet();
+      const kidNoDel = !sheet.querySelector('[data-act="reward-del"]') && !sheet.querySelector('#rw-title');
+      closeSheet();
+      h.me = h.tester;
+      h.tasks = h.tasks.filter(x => !add.includes(x));
+      h.rewards = h.rewards.filter(x => x !== r);
+      h.redeemed = h.redeemed.filter(x => x.title !== 'Kino X9');
+      return ok && kidNoDel;
+    });
+    step('Monatsrückblick', () => {
+      const x = h.tasks.find(y => !y.done);
+      toggleTask(x.id);
+      A['month-review']();
+      const ok =
+        !ovl.hidden &&
+        sheet.textContent.includes('Monatsrückblick') &&
+        sheet.querySelectorAll('.wkr').length === active().length;
+      closeSheet();
+      toggleTask(x.id);
+      return ok;
+    });
+    step('Daten sichern und wiederherstellen', () => {
+      const o = { app: 'WirHaus', saved: new Date().toISOString(), data: shareable(h) };
+      const txt = JSON.stringify(o);
+      const chk = backupCheck(txt) && !backupCheck('{}') && !backupCheck('kein json');
+      const before = S,
+        me = h.me;
+      h.tasks.push({ id: 'bk-x', title: 'Nach Sicherung X9', who: me, due: T, done: false });
+      backupApply(backupCheck(txt));
+      const ok =
+        S !== before &&
+        !S.tasks.some(x => x.id === 'bk-x') &&
+        S.tasks.length === o.data.tasks.length &&
+        S.me === me;
+      STORE.households[STORE.current] = before;
+      S = before;
+      h.tasks = h.tasks.filter(x => x.id !== 'bk-x');
+      return chk && ok;
+    });
+    step('Sprachen: Englisch und Türkisch', () => {
+      const old = LANG;
+      LANG = 'en';
+      const en =
+        trText('Aufgaben') === 'Tasks' &&
+        trText('3 offen') === '3 open' &&
+        trText('Peter · Heute') === 'Peter · Today' &&
+        trText('Obst & Gemüse') === 'Fruit & veg';
+      LANG = 'tr';
+      const t = trText('Einkauf') === 'Alışveriş' && trText('Im Wagen (2)') === 'Sepette (2)';
+      LANG = old;
+      return en && t;
+    });
+    step('Pinnwand unter Mein Zuhause', () => {
+      go('zuhause');
+      click('[data-nav="c-pinnwand"]');
+      const a = view.querySelector('h1').textContent === 'Pinnwand';
+      click('[data-act="new-entry"]');
+      const f = sheet.querySelector('form');
+      f.elements.name.value = 'WLAN X9';
+      f.elements.inhalt.value = 'Passwort 1234';
+      f.requestSubmit();
+      const e = h.coll.pinnwand.find(x => x.name === 'WLAN X9');
+      h.coll.pinnwand = h.coll.pinnwand.filter(x => x !== e);
+      return a && e && e.inhalt === 'Passwort 1234';
+    });
+    // Grenzfälle: Monatsende, Schaltjahr, unmögliche Daten, Abhaken rückgängig, Aufräumen
+    step(
+      'Monatsende: 31. bleibt der 31.',
+      () =>
+        addMonths('2027-01-31', 1) === '2027-02-28' &&
+        addMonths('2028-01-31', 1) === '2028-02-29' &&
+        nextDate('2027-02-28', 'monthly', 31) === '2027-03-31' &&
+        addMonths('2027-03-31', -1) === '2027-02-28' &&
+        addMonths('2028-02-29', 12) === '2029-02-28' &&
+        nextDate('2029-02-28', 'yearly', 29) === '2030-02-28' &&
+        nextDate('2031-02-28', 'yearly', 29) === '2032-02-29' &&
+        addMonths('2026-12-15', 1) === '2027-01-15'
+    );
+    step('Monatlicher Termin am 31.', () => {
+      const ev = {
+        id: 'm31-x9',
+        title: 'Miete X9',
+        date: '2027-01-31',
+        time: '',
+        type: 'familie',
+        members: [],
+        repeat: 'monthly',
+        hol: 'keep',
+        remind: false,
+        note: ''
+      };
+      h.events.push(ev);
+      const ds = occurrences('2027-01-01', '2027-05-31')
+        .filter(o => o.ev === ev)
+        .map(o => o.date)
+        .join(',');
+      h.events = h.events.filter(x => x !== ev);
+      return ds === '2027-01-31,2027-02-28,2027-03-31,2027-04-30,2027-05-31';
+    });
+    step('Geburtstag am 29. Februar', () => {
+      const m = h.members[0],
+        old = m.birthday;
+      m.birthday = '2016-02-29';
+      const a = occurrences('2027-02-01', '2027-03-05').some(
+          o => o.ev.id === 'bd-' + m.id && o.date === '2027-02-28'
+        ),
+        b = occurrences('2028-02-01', '2028-03-05').some(
+          o => o.ev.id === 'bd-' + m.id && o.date === '2028-02-29'
+        );
+      m.birthday = old;
+      return a && b;
+    });
+    step(
+      'Unmögliches Datum wird nicht übernommen',
+      () =>
+        parseWhen('Arzt 31.2.').date === null &&
+        parseWhen('Arzt 30.4.').date !== null &&
+        parseWhen('Fest 29.2.2028').date === '2028-02-29'
+    );
+    step('Abhaken rückgängig: keine doppelte Wiederholung', () => {
+      const x = {
+        id: 'rp-x9',
+        title: 'Gießen X9',
+        who: h.me,
+        due: T,
+        prio: 'normal',
+        repeat: 'weekly',
+        rotate: false,
+        remind: true,
+        done: false,
+        doneAt: '',
+        doneBy: ''
+      };
+      h.tasks.push(x);
+      toggleTask(x.id);
+      const a = h.tasks.filter(y => y.title === 'Gießen X9' && !y.done).length === 1 && x.nextId;
+      toggleTask(x.id);
+      const b = h.tasks.filter(y => y.title === 'Gießen X9').length === 1 && !x.spawned;
+      toggleTask(x.id);
+      const c = h.tasks.filter(y => y.title === 'Gießen X9').length === 2;
+      h.tasks = h.tasks.filter(y => y.title !== 'Gießen X9');
+      return a && b && c;
+    });
+    step('Altes Erledigtes wird aufgeräumt, Sterne bleiben', () => {
+      const k = h.me,
+        b0 = starsEarned(k),
+        old = {
+          id: 'old-x9',
+          title: 'Alt X9',
+          who: k,
+          due: '2020-01-01',
+          prio: 'normal',
+          repeat: 'none',
+          done: true,
+          doneAt: '2020-01-02',
+          doneBy: k
+        };
+      h.tasks.push(old);
+      const b1 = starsEarned(k);
+      const n = pruneDone(),
+        ok = n >= 1 && !h.tasks.includes(old) && starsEarned(k) === b1 && b1 === b0 + 1;
+      h.starsOld[k]--;
+      return ok;
+    });
+    // --- Altersgrenzen ---
+    step('Altersgrenzen: Richtwerte', () => {
+      const r = [
+        ['Bügeln', 14],
+        ['Abendessen kochen', 12],
+        ['Rasen mähen', 16],
+        ['Rechnungen prüfen', 18],
+        ['Bad putzen', 10],
+        ['Müll rausbringen', 8],
+        ['Spülmaschine ausräumen', 6],
+        ['Tisch decken', 0],
+        ['Kinderzimmer aufräumen', 0],
+        ['Zähne putzen', 0]
+      ];
+      return r.every(([t, a]) => minAge(t) === a);
+    });
+    step('Zu junge Kinder bekommen schwere Aufgaben nicht', () => {
+      const k = { id: 'age-k9', name: 'Kiki', role: 'Kind', birthday: addMonths(T, -12 * 6), color: COLORS[0] },
+        u = { id: 'age-u9', name: 'Ulli', role: 'Kind', birthday: '', color: COLORS[1] },
+        b = { id: 'age-b9', name: 'Bo', role: 'Kind', birthday: '', born: new Date().getFullYear() - 15, color: COLORS[2] };
+      h.members.push(k, u, b);
+      const a =
+        ageOf(k) === 6 &&
+        ageOf(b) === 15 &&
+        !canDo(k, 'Bügeln') &&
+        canDo(k, 'Tisch decken') &&
+        canDo(k, 'Spülmaschine ausräumen') &&
+        !canDo(u, 'Bad putzen') &&
+        canDo(u, 'Schulranzen packen') &&
+        canDo(b, 'Bügeln') &&
+        !canDo(b, 'Auto tanken') &&
+        canDo(h.members.find(m => m.role !== 'Kind'), 'Auto tanken');
+      // viele schwere Aufgaben verteilen: nie an ein zu junges Kind
+      const add = ['Bügeln X9', 'Kochen X9', 'Rasen mähen X9', 'Fenster putzen X9', 'Bad putzen X9'].map(t => ({
+        id: 'age-' + t,
+        title: t,
+        who: null,
+        due: T,
+        prio: 'normal',
+        repeat: 'none',
+        done: false
+      }));
+      h.tasks.push(...add);
+      rebalance();
+      const ok = h.tasks.filter(x => !x.done).every(x => canDo(member(x.who), x.title));
+      const w = ageWarn(k, 'Bügeln X9');
+      const off = (h.settings.ageCheck = false, canDo(k, 'Bügeln'));
+      delete h.settings.ageCheck;
+      h.tasks = h.tasks.filter(x => !add.includes(x));
+      h.members = h.members.filter(m => ![k, u, b].includes(m));
+      rebalance();
+      return a && ok && /ab etwa 14/.test(w) && off;
+    });
+    step('Eltern werden gewarnt, wenn sie ein kleines Kind einteilen', () => {
+      const k = { id: 'age-w9', name: 'Wim', role: 'Kind', birthday: addMonths(T, -12 * 5), color: COLORS[3] };
+      h.members.push(k);
+      taskSheet(null);
+      const f = sheet.querySelector('form');
+      f.elements.title.value = 'Bügeln X9';
+      f.elements.who.value = k.id;
+      f.requestSubmit();
+      const warned = /ab etwa 14/.test($('#sh-err').textContent) && !h.tasks.some(x => x.title === 'Bügeln X9');
+      f.requestSubmit();
+      const t = h.tasks.find(x => x.title === 'Bügeln X9');
+      const saved = t && t.who === k.id && ovl.hidden;
+      go('aufgaben');
+      const shown = view.textContent.includes('eher ab 14');
+      h.tasks = h.tasks.filter(x => x !== t);
+      h.members = h.members.filter(m => m !== k);
+      return warned && saved && shown;
+    });
+    // --- Familienrat ---
+    step('Familienrat: vorschlagen, abstimmen, aufnehmen', () => {
+      const a = adults[0],
+        o = h.members.find(m => m.id !== a.id && !m.invited);
+      h.me = a.id;
+      A.familienrat();
+      const opened = !!sheet.querySelector('.ratsheet');
+      $('#prop-in').value = 'fenster X9 putzen';
+      $('#prop-rep').value = 'monthly';
+      sheet.querySelector('form[data-form="propose"]').requestSubmit();
+      const p = h.proposals.find(x => x.title === 'Fenster X9 putzen');
+      const proposed = p && p.repeat === 'monthly' && p.votes[a.id] === 1;
+      h.me = o.id;
+      click(`#sheet [data-act="vote"][data-k="p"][data-id="${p.id}"][data-v="1"]`);
+      const voted = p.votes[o.id] === 1;
+      h.me = a.id;
+      ratSheet();
+      click(`#sheet [data-act="prop-accept"][data-id="${p.id}"]`);
+      const t = h.tasks.find(x => x.title === 'Fenster X9 putzen' && !x.done);
+      const ok = opened && proposed && voted && t && t.repeat === 'monthly' && !h.proposals.includes(p) && member(t.who);
+      h.tasks = h.tasks.filter(x => x !== t);
+      closeSheet();
+      h.me = h.tester;
+      return ok;
+    });
+    step('Familienrat: Abgewähltes entfernen, rückgängig', () => {
+      const a = adults[0],
+        o = h.members.find(m => m.id !== a.id && !m.invited);
+      const x = { id: 'rat-x9', title: 'Silber polieren X9', who: a.id, due: T, prio: 'normal', repeat: 'weekly', done: false };
+      h.tasks.push(x);
+      h.me = a.id;
+      A.familienrat();
+      click(`#sheet [data-act="vote"][data-k="t"][data-id="${x.id}"][data-v="-1"]`);
+      h.me = o.id;
+      click(`#sheet [data-act="vote"][data-k="t"][data-id="${x.id}"][data-v="-1"]`);
+      const out = ratGroups().find(g => g.t === x).out;
+      // Kinder dürfen nicht entfernen
+      let kidBlocked = true;
+      if (kids.length) {
+        h.me = kids[0].id;
+        ratSheet();
+        kidBlocked = !sheet.querySelector('[data-act="rat-remove"]');
+      }
+      h.me = a.id;
+      ratSheet();
+      click('#sheet [data-act="rat-remove"]');
+      const gone = !h.tasks.includes(x);
+      click('[data-act="undo"]');
+      const back = h.tasks.includes(x);
+      h.tasks = h.tasks.filter(y => y !== x);
+      closeSheet();
+      h.me = h.tester;
+      return out && kidBlocked && gone && back;
+    });
+    step('Aufgaben-Seite zeigt den Familienrat', () => {
+      const add = [...Array(9)].map((_, i) => ({ id: 'rh' + i, title: 'Hinweis X9 ' + i, who: h.me, due: T, repeat: 'none', done: false }));
+      h.tasks.push(...add);
+      go('aufgaben');
+      const ok = !!view.querySelector('[data-act="familienrat"]');
+      h.tasks = h.tasks.filter(x => !add.includes(x));
+      return ok;
+    });
+    // --- Essen nach eurer Art ---
+    step('Essen: vegan, ohne Nüsse, Thermomix', () => {
+      const old = h.settings.diet;
+      h.settings.diet = { art: 'vegan', ziele: ['eiweiss'], ohne: ['nuss'], tm: true };
+      const ideas = dietIdeas(8);
+      const a = ideas.length >= 5 && ideas.every(r => r.tags.has('vg') && !r.tags.has('n'));
+      const b = ideas[0].tags.has('p') && ideas[0].tags.has('tm');
+      h.settings.diet = { art: 'veg', ziele: [], ohne: ['laktose', 'gluten'], tm: false };
+      const c = dietIdeas(40).every(r => (r.tags.has('v') || r.tags.has('vg')) && r.tags.has('lf') && r.tags.has('gf'));
+      h.settings.diet = { art: 'pesc', ziele: [], ohne: [], tm: false };
+      const d = dietIdeas(40).every(r => !r.tags.has('m'));
+      h.settings.diet = old;
+      return a && b && c && d && RECIPES.length >= 40;
+    });
+    step('Essen: Profil wählen und Woche füllen', () => {
+      const old = h.settings.diet,
+        oldMeals = h.meals.slice();
+      go('einkauf');
+      click('[data-act="shop-tab"][data-t="essen"]');
+      click('[data-act="diet"]');
+      click('#sheet [data-act="diet-set"][data-g="art"][data-v="veg"]');
+      click('#sheet [data-act="diet-set"][data-g="tm"]');
+      const prof = h.settings.diet && h.settings.diet.art === 'veg' && h.settings.diet.tm;
+      closeSheet();
+      MEALW = 1;
+      render();
+      click('[data-act="meal-fill"]');
+      const s = addDays(T, 7),
+        wk = [...Array(7)].map((_, i) => mealOn(addDays(s, i)));
+      const filled = wk.every(Boolean) && wk.every(m => { const r = recipe(m.title); return !r || r.tags.has('v') || r.tags.has('vg'); });
+      // Gericht-Fenster: Idee antippen füllt Name und Zutaten
+      click(`[data-act="meal"][data-d="${addDays(s, 0)}"]`);
+      const chip = sheet.querySelector('[data-act="meal-idea"]');
+      chip.click();
+      const pick = $('#meal-title').value === chip.dataset.t && $('#meal-ingr').value.split('\n').length >= 2;
+      closeSheet();
+      MEALW = 0;
+      SHOPTAB = 'liste';
+      h.meals = oldMeals;
+      h.settings.diet = old;
+      if (!old) delete h.settings.diet;
+      return prof && filled && pick;
+    });
+    // --- Installieren & Test-Version ---
+    step('Installieren: Anleitung und Test-Version-Hinweis', () => {
+      installSheet();
+      const a = !!(sheet.querySelector('.bigsteps') || sheet.querySelector('[data-act="install"]') || /installiert/.test(sheet.textContent));
+      closeSheet();
+      go('einstellungen');
+      // In der Vorschau (als Datei geöffnet) gibt es nichts zu installieren – dort fehlt der Knopf absichtlich.
+      const b =
+        view.textContent.includes('Test-Version') &&
+        (!IS_ONLINE_SITE || !!view.querySelector('[data-act="install-help"]'));
+      return a && b && /ändern/.test(BETA_TEXT);
+    });
+    step('Speichern und Laden', () => {
+      const j = JSON.stringify(h);
+      return JSON.stringify(JSON.parse(j)) === j;
+    });
+    rows.push({
+      name: h.name,
+      type: h.type,
+      kids: kids.length,
+      members: h.members.filter(m => !m.invited).length,
+      tester: h.testerLabel,
+      father: member(h.tester).role === 'Papa',
+      checks
+    });
+  }
+  STORE = bk.store;
+  S = bk.s;
+  FILTER = bk.filter;
+  CAL = bk.cal;
+  CALF = bk.calf;
+  TEST = false;
+  closeSheet();
+  $('#toast').hidden = true;
+  LASTTEST = {
+    rows,
+    fam: rows.filter(r => r.type === 'familie').length,
+    pairs: rows.filter(r => r.type === 'paar').length,
+    fathers: rows.filter(r => r.father).length,
+    members: rows.reduce((a, r) => a + r.members, 0),
+    kids: rows.reduce((a, r) => a + r.kids, 0),
+    ms: Math.round(performance.now() - t0)
+  };
+  return LASTTEST;
+}

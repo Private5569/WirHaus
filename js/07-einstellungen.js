@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '0.8.1';
+const APP_VERSION = '0.9.0';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -128,7 +128,7 @@ function installHtml() {
   const ios = `<ol class="steps"><li>Diese Seite in <b>Safari</b> öffnen</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben)</li><li><b>„Zum Home-Bildschirm“</b> wählen → <b>Hinzufügen</b></li></ol>`;
   return `${INSTALL_EVT ? `<button class="btn" data-act="install">${ic('plus')}Jetzt installieren</button>` : ''}
   ${IS_IOS ? ios : INSTALL_EVT ? '' : `<p class="note">In Chrome oder Edge: Menü <b>⋮</b> → <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>. Am PC geht es auch über das Installieren-Symbol rechts in der Adressleiste.</p>`}
-  <div class="qa" style="margin-top:10px"><button class="btn sec2" data-act="open-download">Download-Seite mit QR-Code</button></div>
+  <div class="qa" style="margin-top:10px"><button class="btn" data-act="install-help">Schritt für Schritt erklärt</button><button class="btn sec2" data-act="open-download">Download-Seite mit QR-Code</button></div>
   <p class="note">QR-Code mit einem anderen Handy oder Tablet scannen, um WirHaus dort auch zu installieren.</p>`;
 }
 
@@ -173,7 +173,7 @@ P.einstellungen = () => {
     ${sw('', 'Rund ums Haus', 'Garantie, Fristen, Wartung', st.remHome, 'data-set="remHome"')}
     ${sw('', 'Kinder zählen halb', 'Beim Aufteilen bekommen Kinder weniger', st.kidsHalf, 'data-set="kidsHalf"')}</section>
    ${familyCard(sw)}
-   <section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
+   <section class="card" id="install-card"><h2>App & Updates</h2>${betaNote()}${installHtml()}
     <div class="sec" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)"><span><span class="t">Version ${APP_VERSION}</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
   </div>
  </div>

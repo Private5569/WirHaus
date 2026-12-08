@@ -25,7 +25,7 @@ P.start = () => {
       mu = S.events.some(e => e.type === 'muell'),
       wb = 'background:#fff;color:#0A5BD6';
     return `<section class="card welcome"><div class="sec"><h2>Willkommen zuhause${me ? ', ' + esc(me.name) : ''}!</h2><button class="ib" data-act="welcome-close" aria-label="Schließen">${ic('x')}</button></div>
-  <p class="m" style="margin:2px 0 14px">Das ist eure Startseite. ${S.tasks.filter(x => !x.done).length} Aufgaben sind schon fair verteilt${mu ? ', die Müllabfuhr steht im Kalender' : ''}.</p>
+  <p class="m" style="margin:2px 0 14px">Das ist eure Startseite. ${(n => (n ? `${n} ${n > 1 ? 'Aufgaben sind' : 'Aufgabe ist'} schon fair verteilt` : 'Noch keine Aufgaben – entscheidet gemeinsam im Familienrat (Aufgaben → ⋯), was ihr braucht'))(S.tasks.filter(x => !x.done).length)}${mu ? ', die Müllabfuhr steht im Kalender' : ''}.</p>
   <p style="margin:0 0 10px;font-weight:800">Jetzt gemeinsam starten</p><div class="acts stack">${others.length ? others.map(m => `<button class="btn" style="${wb}" data-act="ob-invite" data-id="${esc(m.id)}">${ic('mail')}${esc(m.name)} einladen</button>`).join('') : `<button class="btn" style="${wb}" data-act="invite">${ic('mail')}Jemanden einladen</button>`}<button class="btn" style="background:rgba(255,255,255,.18);color:#fff" data-act="welcome-close">Später</button></div></section>`;
   };
   const nowHM =
@@ -60,6 +60,7 @@ P.start = () => {
  <p class="sub">${WD[new Date().getDay()]}, ${fmtDate(t)} · ${today.length ? `heute ${today.length} ${today.length > 1 ? 'Aufgaben' : 'Aufgabe'}` : 'heute alles erledigt'}</p>
  ${S.demo ? `<button class="hint demo" data-act="ob-open">${ic('house')}<span>Das ist eine Beispielfamilie. <u>Euren eigenen Haushalt einrichten</u> – dauert 2 Minuten.</span>${ic('right')}</button>` : ''}
  ${welcome()}
+ ${S.demo ? '' : installBanner() || helpHint()}
  <div class="qrow" role="group" aria-label="Schnell eintragen"><button class="qb" data-act="qadd" data-k="task">${ic('plus')}Aufgabe</button><button class="qb" data-act="new-event" data-d="${t}">${ic('plus')}Termin</button><button class="qb" data-act="qadd" data-k="shop">${ic('plus')}Einkauf</button></div>
  ${live()}
  ${urgent ? `<button class="hint" data-act="bell">${ic('alert')}<span>${urgent} ${urgent > 1 ? 'Dinge brauchen' : 'Sache braucht'} eure Aufmerksamkeit</span>${ic('right')}</button>` : ''}
@@ -89,6 +90,7 @@ P.aufgaben = () => {
   return `${head('Aufgaben', `${open.length} offen${who ? ' für ' + esc(who) : ''} · Kreis antippen = erledigt`, 'task-more')}
  <div class="one">
  ${addBar('quick-task', 'quick-task', who ? `Neue Aufgabe für ${who} …` : 'z. B. Bad putzen Samstag', 'qt-err', 'Neue Aufgabe')}
+ ${ratHint()}
  <div class="chips sx">${[
    ['alle', 'Alle'],
    ['meine', 'Meine']

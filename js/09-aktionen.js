@@ -311,7 +311,7 @@ const A = {
     if (!m) return;
     S.members = S.members.filter(x => x !== m);
     S.tasks.forEach(t => {
-      if (t.who === m.id) t.who = t.done ? t.who : pickFair(t.due);
+      if (t.who === m.id) t.who = t.done ? t.who : pickFair(t.due, undefined, t.title);
     });
     if (S.me === m.id) S.me = active()[0] ? active()[0].id : null;
     closeSheet();
@@ -381,6 +381,10 @@ const A = {
   undo: () => {
     if (!UNDO) return;
     if (UNDO.restoreShop) S.shop.push(...UNDO.restoreShop);
+    else if (UNDO.restoreTasks) {
+      S.tasks.push(...UNDO.restoreTasks);
+      if (!ovl.hidden && sheet.querySelector('.ratsheet')) ratSheet();
+    }
     else if (UNDO.added) {
       const i = UNDO.list.indexOf(UNDO.added);
       if (i >= 0) UNDO.list.splice(i, 1);

@@ -49,7 +49,8 @@ function baseHousehold(name, type) {
     invites: [],
     meals: [],
     rewards: [],
-    redeemed: []
+    redeemed: [],
+    proposals: []
   };
 }
 function addMember(h, name, role, birthday, extra) {
@@ -258,6 +259,7 @@ function migrate(h) {
   h.meals = h.meals || [];
   h.rewards = h.rewards || [];
   h.redeemed = h.redeemed || [];
+  h.proposals = h.proposals || []; // Familienrat: Vorschläge für neue Aufgaben
   h.settings = Object.assign(
     { kidsHalf: true, remTasks: true, remEvents: true, remBirthdays: true, remHome: true, land: '' },
     h.settings || {}

@@ -124,11 +124,12 @@ function obSuggest() {
     );
   if (pets) L.push(['Haustier füttern', 'daily'], ['Tierarzt-Termine prüfen', 'monthly', 0, 0]);
   const old = OB.sug ? Object.fromEntries(OB.sug.map(s => [s.title, s.on])) : {};
-  OB.sug = L.map(([title, repeat, kid, on]) => ({
+  // Nichts ist vorausgewählt: die Familie entscheidet selbst, was sie wirklich braucht.
+  OB.sug = L.map(([title, repeat, kid]) => ({
     title,
     repeat,
     kid: !!kid,
-    on: title in old ? old[title] : on !== 0
+    on: title in old ? old[title] : false
   }));
 }
 function obBuild(o) {
@@ -139,7 +140,12 @@ function obBuild(o) {
   h.me = me.id;
   const free = COLORS.filter(c => c !== o.me.color);
   o.mem.forEach((x, i) =>
-    addMember(h, x.name, x.role, '', { color: free[i % free.length], phone: x.phone || '' })
+    addMember(h, x.name, x.role, '', {
+      color: free[i % free.length],
+      phone: x.phone || '',
+      // nur das Geburtsjahr (ungefähr) – ein genauer Geburtstag kann später im Profil eingetragen werden
+      born: x.age !== '' && x.age != null ? new Date().getFullYear() - x.age : ''
+    })
   );
   INTERESTS.forEach(([k, , , mod]) => {
     if (mod && o.int.has(k)) h.modules[mod] = true;
@@ -160,7 +166,7 @@ function obBuild(o) {
     h.tasks.push({
       id: uid(),
       title,
-      who: who || pickFair(due),
+      who: who || pickFair(due, undefined, title),
       due,
       prio: 'normal',
       repeat,
@@ -205,6 +211,7 @@ function obFinish() {
   CAL = null;
   FILTER = 'alle';
   obDone();
+  lsSet('wirhaus-help-seen', '1'); // die Tour war gerade Teil der Einrichtung
   obClose();
   save();
   go('start');
@@ -272,7 +279,9 @@ function obAddMem() {
     OB.err = 'Bitte einen Namen eingeben.';
     return obRender();
   }
-  OB.mem.push({ name, role: r ? r.value : 'Kind' });
+  const ag = $('#ob-mem-age'),
+    age = ag && ag.value !== '' ? Math.max(0, Math.min(25, Math.round(+ag.value))) : '';
+  OB.mem.push({ name, role: r ? r.value : 'Kind', age });
   OB.err = '';
   obRender();
   const n = $('#ob-mem-name');
@@ -298,6 +307,7 @@ function obRender() {
     body = `<div class="ob-hero"><svg class="ob-logo"><use href="#logo"/></svg><h1 style="margin-top:22px">Willkommen bei WirHaus</h1><p class="sub" style="margin:6px auto 0;max-width:400px">Die App, die euren Haushalt mitdenkt – damit nicht alles an einer Person hängen bleibt.</p></div>
   <div class="ob-list"><div class="ob-li"><span class="ti">${ic('users')}</span>Wer macht was – fair verteilt, auch wenn jemand unterwegs ist</div><div class="ob-li"><span class="ti t2">${ic('cal')}</span>Termine, Müllabfuhr und Feiertage an einem Ort</div><div class="ob-li"><span class="ti">${ic('bell')}</span>Erinnert die Richtigen – nicht immer dieselbe Person</div></div>
   <p class="note" style="text-align:center;margin-top:16px">In 2 Minuten eingerichtet. Ohne Konto, ohne E-Mail.</p>
+  ${betaNote()}
   <p style="text-align:center;margin:6px 0 0"><button class="link" data-act="ob-code">Ich habe einen Einladungscode</button></p>`;
     foot = `<button class="btn sec2" data-act="ob-demo">Umschauen</button>${next("Los geht's")}`;
   } else if (o.step === 2) {
@@ -318,9 +328,11 @@ function obRender() {
     foot = back + next();
   } else if (o.step === 4) {
     body = `<h1>Wer wohnt mit dir?</h1><p class="sub" style="margin:0">Trag alle ein – auch Kinder ohne eigenes Handy. Einladen kannst du sie am Ende.</p>
-  ${o.mem.map((m, i) => `<div class="ob-row"><span class="av" style="background:${COLORS.filter(c => c !== o.me.color)[i % 7]}">${esc(m.name[0].toUpperCase())}</span><span class="tmain" style="min-height:0"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}</span></span><button class="ib" data-act="ob-rm" data-i="${i}" aria-label="${esc(m.name)} entfernen">${ic('x')}</button></div>`).join('')}
+  ${o.mem.map((m, i) => `<div class="ob-row"><span class="av" style="background:${COLORS.filter(c => c !== o.me.color)[i % 7]}">${esc(m.name[0].toUpperCase())}</span><span class="tmain" style="min-height:0"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}${m.age !== '' && m.age != null ? ' · ' + esc(m.age) + ' Jahre' : ''}</span></span><button class="ib" data-act="ob-rm" data-i="${i}" aria-label="${esc(m.name)} entfernen">${ic('x')}</button></div>`).join('')}
   <div class="ob-form"><label class="fld">Name<input id="ob-mem-name" placeholder="z. B. Markus" autocomplete="off"></label>
-  <label class="fld half">Rolle${sel(o.mem.some(m => m.role !== 'Kind') ? 'Kind' : 'Partner/in', ROLES, 'id="ob-mem-role"')}</label><div class="fld half"><span>&nbsp;</span><button class="btn sec2" data-act="ob-add" style="min-height:50px">${ic('plus')}Hinzufügen</button></div></div>${err}
+  <label class="fld half">Rolle${sel(o.mem.some(m => m.role !== 'Kind') ? 'Kind' : 'Partner/in', ROLES, 'id="ob-mem-role"')}</label><label class="fld half">Alter (bei Kindern)<input id="ob-mem-age" type="number" min="0" max="25" inputmode="numeric" placeholder="z. B. 8"></label>
+  <button class="btn sec2" data-act="ob-add" style="min-height:50px">${ic('plus')}Hinzufügen</button></div>
+  <p class="note" style="margin:8px 0 0">Mit dem Alter bekommen Kinder nur Aufgaben, die sie auch schaffen – Bügeln oder Kochen erst, wenn sie alt genug sind.</p>${err}
   ${o.mem.length ? '' : '<p class="note" style="margin-top:14px">Du wohnst allein? Dann einfach auf „Weiter“.</p>'}`;
     foot = back + next();
   } else if (o.step === 5) {
@@ -331,7 +343,7 @@ function obRender() {
     foot = back + next();
   } else if (o.step === 6) {
     const mods = INTERESTS.filter(([k, , , m]) => m && o.int.has(k)).map(x => x[1]);
-    body = `<h1>Unsere Vorschläge für euch</h1><p class="sub" style="margin:0">Haken weg bei allem, was ihr nicht braucht. WirHaus verteilt den Rest fair auf alle.</p>
+    body = `<h1>Was wollt ihr euch aufteilen?</h1><p class="sub" style="margin:0">Nichts ist vorgegeben. Tippt nur an, was bei euch wirklich anfällt – WirHaus verteilt es fair. Alles andere könnt ihr später gemeinsam im Familienrat vorschlagen.</p>
   <h2 style="margin:18px 0 2px">Routinen</h2>${o.sug.map((s, i) => `<label class="ob-sug"><input type="checkbox" data-sug="${i}" ${s.on ? 'checked' : ''}><span class="tmain" style="min-height:0"><span class="t">${esc(s.title)}</span><span class="m">${REPL[s.repeat]}${s.kid ? ' · für die Kinder' : ' · wird fair verteilt'}</span></span></label>`).join('')}
   <h2 style="margin:20px 0 2px">Müllabfuhr</h2><div class="card" style="margin-top:8px"><label class="fld chkf"><input type="checkbox" data-ob="muell.on" ${o.muell.on ? 'checked' : ''}>In den Kalender eintragen</label>
   <div class="ob-form" style="margin-top:12px"><label class="fld">Tonne${sel(o.muell.kind, ['Restmüll', 'Biotonne', 'Gelber Sack', 'Papiertonne'], 'data-ob="muell.kind"')}</label>
@@ -393,7 +405,7 @@ $('#ob').addEventListener('input', e => {
   if (t.dataset.rerender) obRender();
 });
 $('#ob').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.id === 'ob-mem-name') {
+  if (e.key === 'Enter' && (e.target.id === 'ob-mem-name' || e.target.id === 'ob-mem-age')) {
     e.preventDefault();
     obAddMem();
   } else if (e.key === 'Enter' && e.target.id === 'ob-name') {

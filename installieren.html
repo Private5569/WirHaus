@@ -31,7 +31,7 @@ h1{margin:0;font-size:clamp(26px,5vw,36px);letter-spacing:-.5px;line-height:1.15
 .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:16px;min-height:50px;padding:12px 20px;border-radius:14px;background:var(--terra);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .btn:hover{background:var(--terraD)}
 .btn.alt{background:var(--terraL);color:var(--terraD)}
-.btn[hidden]{display:none}
+.btn[hidden]{display:none}.dev #install{margin-top:16px;width:100%;justify-content:center;min-height:58px;font-size:18px}
 .ok{background:#E9EFDF;color:#4A6340;border-radius:14px;padding:12px 16px;margin-top:14px;font-weight:700}
 .warn{background:#FFF4DF;color:#7a4f0c;border-radius:14px;padding:12px 16px;margin-top:14px}
 .devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
@@ -46,6 +46,11 @@ h1{margin:0;font-size:clamp(26px,5vw,36px);letter-spacing:-.5px;line-height:1.15
 details{border-bottom:1px solid var(--border);padding:12px 0}details:last-child{border:0}
 summary{font-weight:800;cursor:pointer}
 details p{margin:8px 0 0;color:var(--muted)}
+.beta{margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:15px}.beta b{display:inline-block;margin-right:8px;padding:1px 9px;border-radius:99px;background:#FF9F0A;color:#fff;font-size:12px}
+h2.mine{margin:0 0 12px;font-size:22px}
+.devices{grid-template-columns:1fr!important;margin-top:0}.dev.me{font-size:19px;padding:24px}.dev.me ol{gap:14px}.dev.me::before{display:none}
+#others{margin-top:4px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 20px}#others .dev{border:0;padding:12px 0}
+.hero{margin-top:22px}
 footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.qr{justify-self:center}.devices{grid-template-columns:1fr}.dev.me{order:-1}}
 @media(prefers-color-scheme:dark){:root{--bg:#000000;--card:#1C1C1E;--ink:#FFFFFF;--muted:#98989F;--border:#38383A;--terra:#0A84FF;--terraL:#0F2A47;--terraD:#64B5FF}.btn.alt{color:#f3b892}.ok{background:#26301F;color:#cfe3bf}.warn{background:#3A2C14;color:#f6d8a2}}
@@ -57,22 +62,10 @@ footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
   <svg viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" fill="#BC5E3C"/><g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M78 136H44V90L85 51" stroke="#FBEFE3"/><path d="M95 51L136 90V136H102" stroke="#F3B892"/></g><circle cx="90" cy="136" r="8.5" fill="#FBEFE3"/></svg>
   <div><h1>WirHaus installieren</h1><p class="lead">Kostenlos auf Handy, Tablet und PC, ohne App Store.</p></div>
  </header>
+ <p class="beta"><b>Test-Version</b>WirHaus ist noch in der Testphase. Der Name, das Aussehen und vieles mehr werden sich noch ändern.</p>
+ <h2 class="mine">So geht’s auf deinem Gerät – 30 Sekunden</h2>
+ <div id="status" style="margin-bottom:12px"></div>
 
- <section class="hero">
-  <div>
-   <h2 id="hero-title">So kommt WirHaus auf dein Gerät</h2>
-   <p id="hero-text">Scanne den QR-Code mit der Kamera deines Handys oder Tablets. Oder öffne diese Adresse:</p>
-   <p class="url" id="url"></p>
-   <div class="btns">
-    <button class="btn" id="install" hidden>Jetzt installieren</button>
-    <a class="btn alt" href="index.html" id="open">WirHaus im Browser öffnen</a>
-    <button class="btn alt" id="copy">Link kopieren</button>
-    <button class="btn alt" id="share" hidden>Link teilen</button>
-   </div>
-   <div id="status"></div>
-  </div>
-  <div class="qr"><div id="qr"></div><small>Mit der Kamera scannen</small></div>
- </section>
 
  <div class="devices">
   <article class="dev" id="d-ios">
@@ -87,7 +80,7 @@ footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
   <article class="dev" id="d-android">
    <h3>Android-Handy &amp; Tablet</h3><p class="for">mit Chrome, Samsung Internet oder Edge</p>
    <ol>
-    <li>Auf <b>„Jetzt installieren“</b> oben tippen</li>
+    <li>Unten auf <b>„Jetzt installieren“</b> tippen</li>
     <li>Falls der Knopf fehlt: Menü <span class="k">⋮</span> → <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b></li>
     <li>Mit <b>„Installieren“</b> bestätigen</li>
    </ol>
@@ -95,7 +88,7 @@ footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
   <article class="dev" id="d-pc">
    <h3>Windows-PC &amp; Mac</h3><p class="for">mit Chrome oder Edge</p>
    <ol>
-    <li>Auf <b>„Jetzt installieren“</b> oben klicken</li>
+    <li>Unten auf <b>„Jetzt installieren“</b> klicken</li>
     <li>Oder rechts in der Adressleiste auf das Symbol <span class="k">⊕</span> / <span class="k">Installieren</span></li>
     <li>Edge: Menü <span class="k">…</span> → <b>Apps</b> → <b>„Diese Website als App installieren“</b></li>
     <li>Mac mit Safari: Menü <b>Ablage → „Zum Dock hinzufügen“</b></li>
@@ -103,11 +96,26 @@ footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
   </article>
  </div>
 
+ <section class="hero">
+  <div>
+   <h2 id="hero-title">Auf ein anderes Handy holen</h2>
+   <p id="hero-text">QR-Code mit der Handy-Kamera scannen oder diesen Link schicken:</p>
+   <p class="url" id="url"></p>
+   <div class="btns">
+    <button class="btn" id="install" hidden>Jetzt installieren</button>
+    <a class="btn alt" href="index.html" id="open">WirHaus im Browser öffnen</a>
+    <button class="btn alt" id="copy">Link kopieren</button>
+    <button class="btn alt" id="share" hidden>Link teilen</button>
+   </div>
+  </div>
+  <div class="qr"><div id="qr"></div><small>Mit der Kamera scannen</small></div>
+ </section>
+
  <section class="faq">
-  <details><summary>Muss ich mich irgendwo anmelden?</summary><p>Nein. WirHaus öffnet sich direkt, ohne Konto und ohne Claude-Anmeldung.</p></details>
+  <details><summary>Muss ich mich irgendwo anmelden?</summary><p>Nein. WirHaus öffnet sich direkt, ohne Konto und ohne E-Mail.</p></details>
   <details><summary>Kostet das etwas oder brauche ich den App Store?</summary><p>Nein. WirHaus wird direkt aus dem Browser installiert, bekommt ein eigenes Symbol und öffnet sich im eigenen Fenster wie eine normale App.</p></details>
   <details><summary>Funktioniert es auch ohne Internet?</summary><p>Ja. Nach dem ersten Öffnen läuft WirHaus auch offline.</p></details>
-  <details><summary>Sehen alle in der Familie dieselben Daten?</summary><p>Noch nicht. Im Moment speichert jedes Gerät seine eigenen Daten. Das gemeinsame Teilen zwischen Geräten kommt mit den Familienkonten.</p></details>
+  <details><summary>Sehen alle in der Familie dieselben Daten?</summary><p>Ja. In WirHaus unter Einstellungen → „Gemeinsamer Haushalt“ teilen und den Code per WhatsApp an die Familie schicken. Ohne Konto, ohne E-Mail.</p></details>
   <details><summary>Ich habe den Link in WhatsApp oder Instagram geöffnet und finde „Installieren“ nicht.</summary><p>Diese Apps öffnen Links in einem eigenen Mini-Browser. Tippe dort auf „Im Browser öffnen“ (Safari bzw. Chrome) und folge dann der Anleitung.</p></details>
  </section>
 
@@ -130,7 +138,11 @@ footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
   try { $("qr").innerHTML = qrSvg(online ? link : "https://example.com/", "#3B2B22", "#fff"); }
   catch (e) { $("qr").textContent = "QR-Code konnte nicht erstellt werden."; }
 
-  $((isIOS ? "d-ios" : isAndroid ? "d-android" : "d-pc")).classList.add("me");
+  var mine = $(isIOS ? "d-ios" : isAndroid ? "d-android" : "d-pc"); mine.classList.add("me");
+  var others = document.createElement("details"); others.id = "others"; others.innerHTML = "<summary>Anderes Gerät?</summary>";
+  ["d-ios","d-android","d-pc"].forEach(function (id) { if ($(id) !== mine) others.appendChild($(id)); });
+  mine.parentNode.appendChild(others);
+  mine.appendChild($("install"));
 
   function status(cls, html) { $("status").innerHTML = '<div class="' + cls + '">' + html + "</div>"; }
   if (!online) status("warn", "Diese Seite ist gerade als Datei geöffnet. Installieren und QR-Code funktionieren erst, wenn der Ordner im Internet liegt (siehe LIESMICH.txt).");
