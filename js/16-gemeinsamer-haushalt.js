@@ -92,14 +92,28 @@ const setBase = (d, id) => {
     localStorage.setItem(baseKey(id || S.cloud.id), J(d));
   } catch (e) {}
 };
+// Bei schwachem Netz (Zug, Aufzug) nicht ewig hängen: nach 20 Sekunden abbrechen, später neu versuchen
+const RPC_TIMEOUT = 20000;
 async function rpc(fn, args) {
-  const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
-    method: 'POST',
-    headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-    body: J(args),
-    cache: 'no-store'
-  });
-  const t = await r.text();
+  const ac = window.AbortController ? new AbortController() : null,
+    to = ac ? setTimeout(() => ac.abort(), RPC_TIMEOUT) : 0;
+  let r, t;
+  try {
+    r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: J(args),
+      cache: 'no-store',
+      keepalive: fn === 'wh_save' && J(args).length < 60000,
+      signal: ac ? ac.signal : undefined
+    });
+    t = await r.text();
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('Zeitüberschreitung – schwaches Netz');
+    throw e;
+  } finally {
+    clearTimeout(to);
+  }
   let j = null;
   try {
     j = t ? JSON.parse(t) : null;
@@ -141,7 +155,10 @@ function setSync(st) {
 function scheduleSync(ms) {
   if (!cloudOn()) return;
   clearTimeout(SY.timer);
-  SY.timer = setTimeout(syncNow, ms == null ? 800 : ms);
+  SY.timer = setTimeout(() => {
+    SY.timer = null;
+    syncNow();
+  }, ms == null ? 800 : ms);
 }
 function applyRemote(m) {
   if (TEST) return;
@@ -345,8 +362,14 @@ setInterval(() => {
   if (!SY.wsOk || SY.tick % 6 === 0) syncNow();
 }, 10000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && cloudOn()) {
+  if (!cloudOn()) return;
+  if (document.visibilityState === 'visible') {
     if (!SY.ws) wsOpen();
+    syncNow();
+  } else if (SY.timer) {
+    // App wird geschlossen oder gewechselt: wartende Änderung sofort hochladen
+    clearTimeout(SY.timer);
+    SY.timer = null;
     syncNow();
   }
 });

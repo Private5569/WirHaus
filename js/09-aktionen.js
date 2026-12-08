@@ -87,7 +87,7 @@ const A = {
   'ob-redo': () => {
     openSheet(
       'Haushalt neu einrichten?',
-      `<p>Du gehst die Einrichtung noch einmal durch. Erst am Ende wird „${esc(S.name)}“ durch den neuen Haushalt ersetzt – vorher kannst du jederzeit abbrechen.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn" data-act="ob-redo-yes">Los geht's</button></div>`
+      `<p>Du gehst die Einrichtung noch einmal durch. Erst am Ende wird „${esc(S.name)}“ durch den neuen Haushalt ersetzt – vorher kannst du jederzeit abbrechen.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn" data-act="ob-redo-yes">Los geht’s</button></div>`
     );
   },
   'ob-redo-yes': () => {
@@ -576,6 +576,7 @@ document.addEventListener('submit', e => {
     return;
   }
   if (k === 'hh') {
+    if (isKid()) return kidNo();
     const v = $('#hh-input').value.trim();
     if (v) {
       S.name = v;

@@ -441,6 +441,22 @@ function runSelfTest() {
       const before = h.modules.haustiere;
       view.querySelector('[data-mod="haustiere"]').click();
       const same = h.modules.haustiere === before;
+      // auch Schalter, Zuständigkeit, Haushaltsname und Essensprofil bleiben unverändert
+      const st0 = JSON.stringify(h.settings),
+        name0 = h.name;
+      view.querySelector('[data-set="kidsHalf"]').click();
+      const rs = view.querySelector('#resp-card select');
+      if (rs && adults[0]) {
+        rs.value = adults[0].id;
+        rs.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      $('#hh-input').value = 'Kind war hier';
+      view.querySelector('form[data-form="hh"]').requestSubmit();
+      A.diet();
+      click('#sheet [data-act="diet-set"][data-g="art"][data-v="vegan"]');
+      closeSheet();
+      const locked = JSON.stringify(h.settings) === st0 && h.name === name0;
+      if (!locked) throw new Error('Kind konnte Einstellungen ändern');
       const n = h.members.length;
       go('zuhause');
       const inv = view.querySelector('[data-act="invite"]');
@@ -1317,6 +1333,47 @@ function runSelfTest() {
       h.settings.diet = old;
       return a && b && c && d && RECIPES.length >= 40;
     });
+    step('Essen: Küchen aus aller Welt, Merkmale stimmen mit Zutaten', () => {
+      if (i) return true; // reine Daten-Prüfung: einmal reicht
+      const bad = [],
+        has = (r, re) => r.z.some(z => re.test(z));
+      const DAIRY = /(?<!Kokos)Milch(?!reis)|Sahne|Käse|Joghurt|Feta|Quark|Skyr|(?<!Erdnuss)Butter|Mozzarella|Parmesan|Paneer|Schmand|Sirene|Kefalotyri|Hüttenkäse/i,
+        GLUTEN = /Mehl|(?<!Reisband)Nudel|Spaghetti|Penne|Lasagne|Bulgur|Couscous|Brot|Baguette|Wrap|Tortilla|Teig|Spätzle|Pita|Naan|Kritharaki|Pierogi|Haferflocken|Fischstäbchen|Yufka|Filo|Pizza|Weißbrot/i,
+        ANIMAL = /\bEi(?![a-zäöüß])|Eier|Hack|Hähnchen|Pute|Rind|Schwein|Lachs|Thunfisch|Würstchen|[Hh]uhn|Fisch/;
+      for (const r of RECIPES) {
+        const ku = [...r.tags].filter(x => KUECHEN.some(k => k[0] === x));
+        if (ku.length !== 1) bad.push(r.t + ': Küche');
+        if (r.tags.has('vg') && (!r.tags.has('v') || has(r, DAIRY) || has(r, ANIMAL))) bad.push(r.t + ': vegan');
+        if (r.tags.has('v') && has(r, /Hack|Hähnchen|Pute|Rind|Schwein|Lachs|Thunfisch|Würstchen|[Hh]uhn/)) bad.push(r.t + ': veg');
+        if (r.tags.has('lf') && has(r, DAIRY)) bad.push(r.t + ': laktosefrei');
+        if (r.tags.has('gf') && has(r, GLUTEN)) bad.push(r.t + ': glutenfrei');
+        if (!r.tags.has('n') && has(r, /Walnüss|Erdnuss|Mandel|Haselnuss|Cashew/i)) bad.push(r.t + ': Nüsse');
+        if (!r.tags.has('m') && !r.tags.has('f') && !r.tags.has('v')) bad.push(r.t + ': Art fehlt');
+      }
+      if (bad.length) throw new Error(bad.slice(0, 3).join(', '));
+      const perKu = KUECHEN.every(([k]) => RECIPES.filter(r => r.ku === k).length >= 3),
+        uniq = new Set(RECIPES.map(r => r.t)).size === RECIPES.length;
+      const old = h.settings.diet;
+      h.settings.diet = { art: 'alles', ziele: [], ohne: [], kueche: ['ge'], tm: false };
+      const ge = dietIdeas(4).every(r => r.ku === 'ge');
+      h.settings.diet = { art: 'veg', ziele: [], ohne: [], kueche: ['tr'], tm: true };
+      const tr = dietIdeas(2).every(r => r.ku === 'tr' && r.tags.has('tm') && r.tags.has('v'));
+      const sum = /Türkisch/.test(dietSummary(h.settings.diet));
+      // Rezept suchen: Thermomix → Cookidoo, sonst Chefkoch
+      mealSheet(TODAY());
+      $('#meal-title').value = 'Mercimek Çorbası – rote Linsensuppe';
+      const u1 = A['meal-recipe']();
+      h.settings.diet = old;
+      if (!old) delete h.settings.diet;
+      $('#meal-title').value = 'Moussaka';
+      const u2 = A['meal-recipe']();
+      closeSheet();
+      return (
+        RECIPES.length >= 90 && perKu && uniq && ge && tr && sum &&
+        /^https:\/\/cookidoo\.de\/search\/de-DE\?query=Mercimek%20/.test(u1) &&
+        /^https:\/\/www\.chefkoch\.de\/rs\/s0\/Moussaka\/Rezepte\.html$/.test(u2)
+      );
+    });
     step('Essen: Profil wählen und Woche füllen', () => {
       const old = h.settings.diet,
         oldMeals = h.meals.slice();
@@ -1368,6 +1425,22 @@ function runSelfTest() {
         keep = ['#hh-input', '#me-select', '#rem-card', '#kids-card', '#look-card', '#install-card', '#feedback-card', '#hh-select', '[data-set="kidsHalf"]', '[data-set="remHome"]'].every(s => view.querySelector(s));
       click('[data-act="set-jump"][data-to="set-help"]');
       return ids && jumps && fbOk && keep && /forms\.gle/.test(FEEDBACK_URL);
+    });
+    step('Gemeinsamer Haushalt: Abgleich hängt nicht bei schwachem Netz', () => {
+      if (i) return true;
+      // fetch kurz ersetzen: prüfen, dass jede Anfrage ein Abbruch-Signal und ein Zeitlimit hat
+      const f0 = window.fetch;
+      let opts = null;
+      window.fetch = (u, o) => {
+        opts = o;
+        return Promise.resolve(new Response('5', { status: 200 }));
+      };
+      try {
+        rpc('wh_rev', { p_id: 'x', p_secret: 'y' });
+      } finally {
+        window.fetch = f0;
+      }
+      return !!(opts && opts.signal && typeof opts.signal.aborted === 'boolean') && RPC_TIMEOUT <= 30000;
     });
     step('Benachrichtigungen pro Person (Zuständigkeit, Aufgaben, Glocke)', () => {
       const ad = adults[0],

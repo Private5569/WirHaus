@@ -146,7 +146,8 @@ function mealSheet(d) {
     dayLabel(d) + (dayLabel(d).length < 10 ? ' · ' + fmtDate(d) : ''),
     `<form data-form="meal" data-d="${d}" style="display:grid;gap:12px">
   <label class="fld" for="meal-title">Was gibt’s?<div class="qline"><input id="meal-title" value="${esc(m ? m.title : '')}" placeholder="z. B. Spaghetti Bolognese" autocomplete="off">${micBtn('meal-title')}</div></label>
-  <div><p class="grp" style="margin:0 0 6px">Ideen für euch${dietOf() ? '' : ' · <button type="button" class="link" data-act="diet" style="padding:0">Wie esst ihr?</button>'}</p><div class="chips" id="meal-ideas" style="margin:0">${ideaChips()}</div></div>
+  <div><p class="grp" style="margin:0 0 6px">Ideen für euch${dietOf() ? '' : ' · <button type="button" class="link" data-act="diet" style="padding:0">Wie esst ihr?</button>'}</p><div class="chips" id="meal-ideas" style="margin:0">${ideaChips()}</div>
+  <button type="button" class="link" data-act="meal-recipe" style="padding:6px 0 0">${ic('globe')}${recipeTm() ? 'Thermomix-Rezept dazu suchen (Cookidoo)' : 'Rezept dazu suchen'}</button></div>
   ${ideas.length ? `<div><p class="grp" style="margin:0 0 6px">Schon mal gekocht</p><div class="chips" style="margin:0">${ideas.map(x => `<button type="button" class="chip" data-act="meal-pick" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div></div>` : ''}
   <label class="fld" for="meal-ingr">Zutaten (eine pro Zeile, freiwillig)<textarea id="meal-ingr" rows="5" placeholder="500 g Nudeln&#10;1 Glas Tomatensoße">${esc(m && m.ingr ? m.ingr.join('\n') : '')}</textarea></label>
   <p class="err" id="meal-err"></p>

@@ -474,6 +474,203 @@ const I18W = {
     Hoch: 'Yüksek'
   }
 };
+// --- Ergänzungen 0.9.2: Einstellungen, Benachrichtigungen, Essen, Mein Zuhause ---
+// [Deutsch, Englisch, Türkisch]
+[
+  ['Das ist eine Beispielfamilie.', 'This is a sample family.', 'Bu bir örnek aile.'],
+  ['Euren eigenen Haushalt einrichten', 'Set up your own household', 'Kendi hanenizi kurun'],
+  ['– dauert 2 Minuten.', '– takes 2 minutes.', '– 2 dakika sürer.'],
+  ['Zu viele Aufgaben? Im', 'Too many tasks? In the', 'Çok fazla görev mi var?'],
+  ['Familienrat', 'family council', 'Aile meclisi'],
+  ['entscheidet ihr gemeinsam, was ihr wirklich braucht', 'you decide together what you really need', 'neye gerçekten ihtiyacınız olduğuna birlikte karar verin'],
+  ['Wie esst ihr?', 'How do you eat?', 'Nasıl besleniyorsunuz?'],
+  ['Vegetarisch, vegan, eiweißreich, türkisch, indisch, mit Thermomix … – dann passen die Ideen zu euch', 'Vegetarian, vegan, high-protein, Turkish, Indian, with Thermomix … – so the ideas suit you', 'Vejetaryen, vegan, proteinli, Türk, Hint, Thermomix ile … – fikirler size uysun'],
+  ['Eure Küche:', 'Your kitchen:', 'Mutfağınız:'],
+  ['Freien Tag mit Ideen füllen', 'Fill the free day with ideas', 'Boş günü fikirlerle doldur'],
+  ['Tipp: Beim Gericht die Zutaten eintragen – dann landen sie mit einem Tipp auf der Einkaufsliste.', 'Tip: add the ingredients to a dish – then one tap puts them on the shopping list.', 'İpucu: yemeğe malzemeleri ekleyin – tek dokunuşla alışveriş listesine eklenir.'],
+  ['Ideen für euch', 'Ideas for you', 'Size özel fikirler'],
+  ['Schon mal gekocht', 'Cooked before', 'Daha önce pişirildi'],
+  ['Rezept dazu suchen', 'Find a recipe', 'Tarif ara'],
+  ['Thermomix-Rezept dazu suchen (Cookidoo)', 'Find a Thermomix recipe (Cookidoo)', 'Thermomix tarifi ara (Cookidoo)'],
+  ['Andere', 'Others', 'Başka'],
+  ['So esst ihr', 'How you eat', 'Nasıl besleniyorsunuz'],
+  ['Das ist euch wichtig', 'What matters to you', 'Sizin için önemli olan'],
+  ['Unverträglichkeiten', 'Intolerances', 'Hassasiyetler'],
+  ['Lieblingsküchen', 'Favourite cuisines', 'Sevdiğiniz mutfaklar'],
+  ['(davon kommen mehr Ideen)', '(more ideas from these)', '(bunlardan daha çok fikir gelir)'],
+  ['In der Küche', 'In the kitchen', 'Mutfakta'],
+  ['Wir essen alles', 'We eat everything', 'Her şeyi yeriz'],
+  ['Wenig Fleisch', 'Little meat', 'Az et'],
+  ['Fisch, aber kein Fleisch', 'Fish but no meat', 'Balık var, et yok'],
+  ['Vegetarisch', 'Vegetarian', 'Vejetaryen'],
+  ['Vegan', 'Vegan', 'Vegan'],
+  ['Gesund & leicht', 'Healthy & light', 'Sağlıklı ve hafif'],
+  ['Eiweißreich (Sport)', 'High-protein (sport)', 'Proteinli (spor)'],
+  ['Schnell, bis 30 Min.', 'Quick, up to 30 min.', 'Hızlı, 30 dk.ya kadar'],
+  ['Kinder essen mit', 'Kids eat too', 'Çocuklar da yiyor'],
+  ['Günstig', 'Budget', 'Ekonomik'],
+  ['Ohne Laktose', 'Lactose-free', 'Laktozsuz'],
+  ['Ohne Gluten', 'Gluten-free', 'Glutensiz'],
+  ['Ohne Nüsse', 'Nut-free', 'Kuruyemişsiz'],
+  ['Deutsch', 'German', 'Alman'],
+  ['Italienisch', 'Italian', 'İtalyan'],
+  ['Türkisch', 'Turkish', 'Türk'],
+  ['Griechisch', 'Greek', 'Yunan'],
+  ['Bulgarisch', 'Bulgarian', 'Bulgar'],
+  ['Georgisch', 'Georgian', 'Gürcü'],
+  ['Indisch', 'Indian', 'Hint'],
+  ['Orientalisch', 'Middle Eastern', 'Ortadoğu'],
+  ['Asiatisch', 'Asian', 'Asya'],
+  ['Mexikanisch', 'Mexican', 'Meksika'],
+  ['Spanisch', 'Spanish', 'İspanyol'],
+  ['Osteuropäisch', 'Eastern European', 'Doğu Avrupa'],
+  ['Euer Haushalt, eure Leute und was WirHaus für euch macht.', 'Your household, your people and what WirHaus does for you.', 'Haneniz, insanlarınız ve WirHaus’un sizin için yaptıkları.'],
+  ['Test-Version', 'Test version', 'Test sürümü'],
+  ['WirHaus ist noch in der Testphase und noch nicht offiziell veröffentlicht – auch nicht im App Store oder bei Google Play. Das kommt noch, dafür brauchen wir aber etwas Zeit. Der Name, das Aussehen und vieles mehr werden sich bis dahin noch ändern.', 'WirHaus is still being tested and is not officially released yet – not in the App Store or on Google Play either. That is coming, but we need some time. The name, the look and much more will still change until then.', 'WirHaus hâlâ test aşamasında ve henüz resmi olarak yayınlanmadı – App Store veya Google Play’de de yok. Bu da gelecek, ama biraz zamana ihtiyacımız var. İsim, görünüm ve daha birçok şey o zamana kadar değişecek.'],
+  ['Feedback geben', 'Give feedback', 'Geri bildirim ver'],
+  ['Was gefällt euch? Was nervt? Was fehlt? Jede Rückmeldung hilft, WirHaus besser zu machen – dauert nur 2 Minuten.', 'What do you like? What annoys you? What is missing? Every reply helps make WirHaus better – it only takes 2 minutes.', 'Neyi seviyorsunuz? Ne rahatsız ediyor? Ne eksik? Her geri bildirim WirHaus’u daha iyi yapar – sadece 2 dakika sürer.'],
+  ['Haushalt', 'Household', 'Hane'],
+  ['Gemeinsam', 'Together', 'Birlikte'],
+  ['Gemeinsam nutzen', 'Use together', 'Birlikte kullan'],
+  ['Benachrichtigungen', 'Notifications', 'Bildirimler'],
+  ['Familie', 'Family', 'Aile'],
+  ['Familie & Kinder', 'Family & kids', 'Aile ve çocuklar'],
+  ['Aussehen', 'Look', 'Görünüm'],
+  ['Aussehen & Sprache', 'Look & language', 'Görünüm ve dil'],
+  ['App & Daten', 'App & data', 'Uygulama ve veriler'],
+  ['Hilfe & Feedback', 'Help & feedback', 'Yardım ve geri bildirim'],
+  ['Wer benutzt gerade WirHaus?', 'Who is using WirHaus right now?', 'WirHaus’u şu anda kim kullanıyor?'],
+  ['Alle Handys sehen dasselbe', 'All phones see the same', 'Tüm telefonlar aynı şeyi görür'],
+  ['Damit alle dasselbe sehen: Haushalt teilen und den Code an Partner und Kinder schicken. Ohne Konto, ohne E-Mail. Gespeichert wird in Frankfurt (EU).', 'So everyone sees the same: share the household and send the code to your partner and kids. No account, no email. Stored in Frankfurt (EU).', 'Herkes aynı şeyi görsün: haneyi paylaşın ve kodu partnerinize ve çocuklarınıza gönderin. Hesap yok, e-posta yok. Veriler Frankfurt’ta (AB) saklanır.'],
+  ['Jede Person bekommt nur, was sie betrifft', 'Everyone only gets what concerns them', 'Herkes yalnızca kendisini ilgilendireni alır'],
+  ['Erinnerungen', 'Reminders', 'Hatırlatmalar'],
+  ['Mitteilungen aufs Handy gibt es in der Online-App: private5569.github.io/WirHaus', 'Phone notifications are available in the online app: private5569.github.io/WirHaus', 'Telefon bildirimleri çevrimiçi uygulamada: private5569.github.io/WirHaus'],
+  ['Überfällige und heute fällige – nur an die Person, die dran ist', 'Overdue and due today – only to the person whose turn it is', 'Gecikmiş ve bugünkü görevler – yalnızca sırası gelen kişiye'],
+  ['Termine', 'Events', 'Etkinlikler'],
+  ['Die nächsten 2 Tage – an alle, die dabei sind', 'The next 2 days – to everyone taking part', 'Önümüzdeki 2 gün – katılan herkese'],
+  ['Geburtstage', 'Birthdays', 'Doğum günleri'],
+  ['2 Wochen vorher', '2 weeks ahead', '2 hafta önce'],
+  ['Rund ums Haus', 'Around the house', 'Ev ile ilgili'],
+  ['Garantie, Fristen, Wartung – an die zuständige Person', 'Warranty, deadlines, maintenance – to the person in charge', 'Garanti, süreler, bakım – sorumlu kişiye'],
+  ['Wer kümmert sich um was?', 'Who takes care of what?', 'Kim neyle ilgileniyor?'],
+  ['Erinnerungen rund ums Haus bekommt nur, wer zuständig ist – z. B. Versicherungen Mama, Auto und Geräte Papa.', 'Home reminders only go to the person in charge – e.g. insurance to Mum, car and appliances to Dad.', 'Ev hatırlatmalarını yalnızca sorumlu kişi alır – örn. sigortalar anneye, araba ve cihazlar babaya.'],
+  ['Zuständigkeiten festlegen', 'Set who is in charge', 'Sorumlulukları belirle'],
+  ['Wer bekommt Garantie, Verträge, Wartung …?', 'Who gets warranty, contracts, maintenance …?', 'Garanti, sözleşme, bakım … kime gitsin?'],
+  ['Was im Haushalt passiert ist', 'What happened in the household', 'Hanede neler oldu'],
+  ['Für mich', 'For me', 'Benim için'],
+  ['Zu tun', 'To do', 'Yapılacaklar'],
+  ['Für dich gibt es gerade nichts. Schön!', 'Nothing for you right now. Nice!', 'Şu an senin için bir şey yok. Güzel!'],
+  ['Keine Erinnerungen.', 'No reminders.', 'Hatırlatma yok.'],
+  ['Kinder & Eltern', 'Kids & parents', 'Çocuklar ve ebeveynler'],
+  ['Kinder dürfen abhaken und eintragen. Löschen und Einstellungen ändern dürfen nur Erwachsene.', 'Kids can tick off and add things. Only adults can delete and change settings.', 'Çocuklar işaretleyip ekleyebilir. Silmek ve ayarları değiştirmek yalnızca yetişkinlere açık.'],
+  ['Sterne für Kinder', 'Stars for kids', 'Çocuklar için yıldızlar'],
+  ['Jede erledigte Aufgabe bringt einen Stern', 'Every finished task earns a star', 'Biten her görev bir yıldız kazandırır'],
+  ['Kinder zählen halb', 'Kids count half', 'Çocuklar yarım sayılır'],
+  ['Bei der fairen Verteilung bekommen Kinder weniger Aufgaben', 'Kids get fewer tasks when sharing fairly', 'Adil dağıtımda çocuklar daha az görev alır'],
+  ['Aufgaben nach Alter', 'Tasks by age', 'Yaşa göre görevler'],
+  ['Bügeln, Kochen, Rasenmähen … bekommen nur Kinder, die alt genug sind. Dafür beim Kind den Geburtstag eintragen.', 'Ironing, cooking, mowing … only go to kids who are old enough. Add the child’s birthday for this.', 'Ütü, yemek, çim biçme … yalnızca yeterince büyük çocuklara verilir. Bunun için çocuğun doğum gününü girin.'],
+  ['Eltern-PIN', 'Parent PIN', 'Ebeveyn PIN’i'],
+  ['Ist eingerichtet', 'Is set up', 'Ayarlandı'],
+  ['Optional: Kinder können dann nicht ins Elternprofil wechseln', 'Optional: kids then can’t switch to a parent profile', 'İsteğe bağlı: çocuklar ebeveyn profiline geçemez'],
+  ['Festlegen', 'Set', 'Belirle'],
+  ['Ändern', 'Change', 'Değiştir'],
+  ['Extras', 'Extras', 'Ekstralar'],
+  ['Nur was ihr braucht', 'Only what you need', 'Yalnızca ihtiyacınız olan'],
+  ['Extras einschalten', 'Turn on extras', 'Ekstraları aç'],
+  ['Eingeschaltetes erscheint unter „Mein Zuhause“.', 'Extras you turn on appear under “My home”.', 'Açtıklarınız “Evim” altında görünür.'],
+  ['Verträge & Abos', 'Contracts & subscriptions', 'Sözleşmeler ve abonelikler'],
+  ['Kündigungsfristen nicht vergessen.', 'Never miss a cancellation deadline.', 'Fesih sürelerini unutmayın.'],
+  ['Fotos und Scans wichtiger Unterlagen an einem Ort.', 'Photos and scans of important papers in one place.', 'Önemli belgelerin fotoğraf ve taramaları tek yerde.'],
+  ['Ideen sammeln und rechtzeitig besorgen.', 'Collect ideas and buy them in time.', 'Fikir toplayın ve zamanında alın.'],
+  ['Schule, Kita und Hobbys der Kinder.', 'School, daycare and the kids’ hobbies.', 'Okul, kreş ve çocukların hobileri.'],
+  ['Fütterung, Tierarzt und Medikamente.', 'Feeding, vet and medicine.', 'Beslenme, veteriner ve ilaçlar.'],
+  ['Räume und Reinigungsintervalle.', 'Rooms and cleaning intervals.', 'Odalar ve temizlik aralıkları.'],
+  ['Wichtige Nummern und Infos für den Ernstfall.', 'Important numbers and info for emergencies.', 'Acil durumlar için önemli numaralar ve bilgiler.'],
+  ['Packlisten und Reisevorbereitung.', 'Packing lists and trip planning.', 'Bavul listeleri ve seyahat hazırlığı.'],
+  ['Geräte mit Kaufdatum, Garantie und Bedienungsanleitung.', 'Appliances with purchase date, warranty and manual.', 'Satın alma tarihi, garanti ve kılavuzuyla cihazlar.'],
+  ['Policen, Beiträge und Fälligkeiten.', 'Policies, premiums and due dates.', 'Poliçeler, primler ve vadeler.'],
+  ['Eintrag hinzufügen', 'Add entry', 'Kayıt ekle'],
+  ['Gilt für dieses Gerät', 'Applies to this device', 'Bu cihaz için geçerli'],
+  ['Darstellung', 'Appearance', 'Görünüm'],
+  ['Feiertage im Kalender', 'Holidays in the calendar', 'Takvimde tatiller'],
+  ['App & Updates', 'App & updates', 'Uygulama ve güncellemeler'],
+  ['In dieser Vorschau geht das noch nicht. Sobald WirHaus eine eigene Internetadresse hat, steht hier der Knopf zum Installieren mit QR-Code.', 'This does not work in the preview yet. Once WirHaus has its own web address, the install button with QR code will be here.', 'Önizlemede bu henüz çalışmıyor. WirHaus’un kendi adresi olunca kurulum düğmesi ve QR kodu burada olacak.'],
+  ['In der Vorschau kannst du dir den Hinweis ansehen.', 'In the preview you can look at the notice.', 'Önizlemede bildirimi görebilirsin.'],
+  ['Neue Versionen werden automatisch gemeldet.', 'New versions are announced automatically.', 'Yeni sürümler otomatik bildirilir.'],
+  ['Nach Updates suchen', 'Check for updates', 'Güncellemeleri ara'],
+  ['Update-Hinweis zeigen', 'Show update notice', 'Güncelleme bildirimini göster'],
+  ['WirHaus kennenlernen', 'Get to know WirHaus', 'WirHaus’u tanı'],
+  ['Tour, Tipps und Erklärungen – jederzeit wieder.', 'Tour, tips and explanations – any time.', 'Tur, ipuçları ve açıklamalar – istediğin zaman.'],
+  ['Tipps & Erklärungen', 'Tips & explanations', 'İpuçları ve açıklamalar'],
+  ['Haushalt neu einrichten', 'Set up the household again', 'Haneyi yeniden kur'],
+  ['Jemanden einladen', 'Invite someone', 'Birini davet et'],
+  ['Für Tester: Testhaushalte und Selbsttest', 'For testers: test households and self-test', 'Test edenler için: test haneleri ve öz test'],
+  ['30 erfundene Testhaushalte: 24 Familien mit Kindern, 6 Paare ohne Kinder. Euer eigener Haushalt bleibt erhalten.', '30 made-up test households: 24 families with kids, 6 couples without. Your own household is kept.', '30 hayali test hanesi: çocuklu 24 aile, çocuksuz 6 çift. Kendi haneniz korunur.'],
+  ['Haushalt anzeigen', 'Show household', 'Haneyi göster'],
+  ['Selbsttest starten', 'Start self-test', 'Öz testi başlat'],
+  ['Eigenen Haushalt zurücksetzen', 'Reset own household', 'Kendi haneni sıfırla'],
+  // Termin-Arten
+  ['Arzttermin', 'Doctor', 'Doktor randevusu'],
+  ['Geburtstag', 'Birthday', 'Doğum günü'],
+  ['Schule & Kita', 'School & daycare', 'Okul ve kreş'],
+  ['Freizeit', 'Leisure', 'Boş zaman'],
+  ['Müllabfuhr', 'Bin collection', 'Çöp toplama'],
+  ['Feiertag', 'Public holiday', 'Resmî tatil']
+].forEach(([de, en, trk]) => {
+  I18N.en[de] = en;
+  I18N.tr[de] = trk;
+});
+// Wiederholungen, auch mit ↻ davor (z. B. „Freizeit · Tom · ↻ Wöchentlich“)
+[
+  ['Einmalig', 'Once', 'Bir kez'],
+  ['Täglich', 'Daily', 'Günlük'],
+  ['Wöchentlich', 'Weekly', 'Haftalık'],
+  ['Alle 2 Wochen', 'Every 2 weeks', '2 haftada bir'],
+  ['Monatlich', 'Monthly', 'Aylık'],
+  ['Jährlich', 'Yearly', 'Yıllık']
+].forEach(([de, en, trk]) => {
+  I18N.en[de] = I18N.en['↻ ' + de] = en;
+  I18N.tr[de] = trk;
+  I18N.tr['↻ ' + de] = '↻ ' + trk;
+  I18N.en['↻ ' + de] = '↻ ' + en;
+});
+I18P.en.push(
+  [/^(.+) und (\d+) weitere$/, '$1 and $2 more'],
+  [/^(\d+) freie Tage mit Ideen füllen$/, 'Fill $1 free days with ideas'],
+  [/^gekauft (.+)$/, 'bought $1'],
+  [/^Garantie bis (.+)$/, 'warranty until $1'],
+  [/^Anleitung: (.+)$/, 'manual: $1'],
+  [/^fällig (.+)$/, 'due $1'],
+  [/^alle (\d+) Tage$/, 'every $1 days'],
+  [/^alle (\d+) Monate$/, 'every $1 months'],
+  [/^nächstes Mal: (.+)$/, 'next: $1'],
+  [/^Zusammen (.+) pro Monat$/, '$1 per month in total'],
+  [/^(.+)\/Monat$/, '$1/month'],
+  [/^(.+): fällig in (\d+) Tagen$/, '$1: due in $2 days'],
+  [/^Putzplan: (.+) ist dran$/, 'Cleaning: $1 is due'],
+  [/^Version ([\d.]+)$/, 'Version $1'],
+  [/^Alles von „(.+)“ als Datei aufs Handy oder in die Cloud legen – falls mal etwas schiefgeht\.$/, 'Save everything from “$1” as a file on your phone or in the cloud – in case something goes wrong.'],
+  [/^(\d+) von (\d+) Gerichten aus (\d+) Küchen passen zu euch\. (.+)$/, '$1 of $2 dishes from $3 cuisines suit you.']
+);
+I18P.tr.push(
+  [/^(.+) und (\d+) weitere$/, '$1 ve $2 tane daha'],
+  [/^(\d+) freie Tage mit Ideen füllen$/, '$1 boş günü fikirlerle doldur'],
+  [/^gekauft (.+)$/, 'alındı: $1'],
+  [/^Garantie bis (.+)$/, 'garanti bitişi: $1'],
+  [/^Anleitung: (.+)$/, 'kılavuz: $1'],
+  [/^fällig (.+)$/, 'vade: $1'],
+  [/^alle (\d+) Tage$/, 'her $1 günde bir'],
+  [/^alle (\d+) Monate$/, 'her $1 ayda bir'],
+  [/^nächstes Mal: (.+)$/, 'sonraki: $1'],
+  [/^Zusammen (.+) pro Monat$/, 'toplam aylık $1'],
+  [/^(.+)\/Monat$/, '$1/ay'],
+  [/^(.+): fällig in (\d+) Tagen$/, '$1: $2 gün içinde vadesi doluyor'],
+  [/^Putzplan: (.+) ist dran$/, 'Temizlik: $1 sırası geldi'],
+  [/^Version ([\d.]+)$/, 'Sürüm $1'],
+  [/^Alles von „(.+)“ als Datei aufs Handy oder in die Cloud legen – falls mal etwas schiefgeht\.$/, '“$1” içindeki her şeyi dosya olarak telefona veya buluta kaydet – bir şey ters giderse diye.'],
+  [/^(\d+) von (\d+) Gerichten aus (\d+) Küchen passen zu euch\. (.+)$/, '$3 mutfaktan $2 yemeğin $1 tanesi size uyuyor.']
+);
+
 function trText(s) {
   const D = I18N[LANG],
     k = s.trim();
@@ -481,7 +678,8 @@ function trText(s) {
   if (D[k] != null) return s.replace(k, D[k]);
   for (const [re, to] of I18P[LANG]) if (re.test(k)) return s.replace(k, k.replace(re, to));
   const g = k.match(/^([^,]+), (.+)$/);
-  if (g && D[g[1]] != null) return s.replace(k, D[g[1]] + ', ' + g[2]);
+  // „Heute, 8. Dez.“ – nur mit Zahl dahinter, sonst würden Sätze halb übersetzt
+  if (g && D[g[1]] != null && /\d/.test(g[2])) return s.replace(k, D[g[1]] + ', ' + g[2]);
   const W = I18W[LANG];
   let ch = false;
   const out = k
@@ -498,7 +696,12 @@ function trText(s) {
       for (const [re, to] of I18P[LANG])
         if (re.test(p)) {
           ch = true;
-          return p.replace(re, to);
+          // Datum im Rest mit übersetzen („nächstes Mal: Heute“, „bis 8. Dez. 2026“)
+          return p
+            .replace(re, to)
+            .replace(/\b(Heute|Morgen|Gestern|Übermorgen)\b|[A-Za-zÄÖÜäöüß]+\.(?= \d)/g, w =>
+              W[w] != null ? W[w] : D[w] != null ? D[w] : w
+            );
         }
       if (/\d/.test(p) && p.length < 40) {
         const q = p.replace(/[A-Za-zÄÖÜäöüß]+\.?/g, w => (W[w] != null ? ((ch = true), W[w]) : w));

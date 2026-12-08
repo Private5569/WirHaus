@@ -21,7 +21,9 @@ const KIDBLOCK = new Set([
   'edit-member',
   'invite',
   'ob-invite',
-  'set-pin'
+  'set-pin',
+  'diet-set',
+  'resp-open'
 ]);
 const kidNo = () => toast('Das dürfen nur Erwachsene – frag Mama oder Papa 🙂');
 const starsOn = () => S.settings.stars !== false;
@@ -364,7 +366,8 @@ function xChange(el) {
     fr.readAsText(file);
     return true;
   }
-  if (isKid() && (el.dataset.mod || el.dataset.set || el.dataset.change === 'land')) {
+  // Kinder dürfen Haushalts-Einstellungen nicht ändern (Sprache und Darstellung fürs eigene Gerät schon)
+  if (isKid() && (el.dataset.mod || el.dataset.set || ['land', 'resp', 'household'].includes(el.dataset.change))) {
     kidNo();
     render();
     return true;

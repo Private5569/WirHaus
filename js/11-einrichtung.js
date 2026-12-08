@@ -304,12 +304,12 @@ function obRender() {
   let body = '',
     foot = '';
   if (o.step === 1) {
-    body = `<div class="ob-hero"><svg class="ob-logo"><use href="#logo"/></svg><h1 style="margin-top:22px">Willkommen bei WirHaus</h1><p class="sub" style="margin:6px auto 0;max-width:400px">Die App, die euren Haushalt mitdenkt – damit nicht alles an einer Person hängen bleibt.</p></div>
+    body = `<div class="ob-hero"><svg class="ob-logo"><use href="#logo"/></svg><h1 style="margin-top:22px">Willkommen bei WirHaus</h1><p class="sub" style="margin:6px auto 0;max-width:400px">Die App, die euren Haushalt mitdenkt – damit nicht alles an einer Person hängen bleibt.</p><button class="btn small sec2" data-act="ob-code" style="margin-top:14px">${ic('users')}Ich habe einen Einladungscode</button></div>
   <div class="ob-list"><div class="ob-li"><span class="ti">${ic('users')}</span>Wer macht was – fair verteilt, auch wenn jemand unterwegs ist</div><div class="ob-li"><span class="ti t2">${ic('cal')}</span>Termine, Müllabfuhr und Feiertage an einem Ort</div><div class="ob-li"><span class="ti">${ic('bell')}</span>Erinnert die Richtigen – nicht immer dieselbe Person</div></div>
   <p class="note" style="text-align:center;margin-top:16px">In 2 Minuten eingerichtet. Ohne Konto, ohne E-Mail.</p>
   ${betaNote()}
-  <p style="text-align:center;margin:6px 0 0"><button class="link" data-act="ob-code">Ich habe einen Einladungscode</button></p>`;
-    foot = `<button class="btn sec2" data-act="ob-demo">Umschauen</button>${next("Los geht's")}`;
+`;
+    foot = `<button class="btn sec2" data-act="ob-demo">Umschauen</button>${next('Los geht’s')}`;
   } else if (o.step === 2) {
     body = `<h1>Was soll WirHaus euch abnehmen?</h1><p class="sub" style="margin:0">Wähle alles, was passt. Du kannst es später jederzeit ändern.</p>
   <div class="ob-grid">${INTERESTS.map(([k, l, icn]) => `<button class="ob-tile" data-act="ob-int" data-k="${k}" aria-pressed="${o.int.has(k)}"><span class="ti">${ic(icn)}</span>${l}</button>`).join('')}</div>`;
