@@ -858,7 +858,8 @@ function runSelfTest() {
       const ok1 =
         newer('0.10.0', '0.9.9') && !newer(APP_VERSION, APP_VERSION) && !newer('0.2.9', APP_VERSION);
       click('header [data-nav="einstellungen"]');
-      click('[data-act="demo-update"]');
+      // In der Vorschau gibt es den Knopf „Update-Hinweis zeigen“, online „Nach Updates suchen“ – darum direkt aufrufen.
+      A['demo-update']();
       const el = $('#upd'),
         shown = !el.hidden && el.textContent.includes('0.4.0');
       click('[data-act="do-update"]');
