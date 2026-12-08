@@ -1,11 +1,11 @@
 {
-  "version": "0.6.1",
-  "datum": "2026-12-07",
+  "version": "0.7.0",
+  "datum": "2026-12-08",
   "neu": [
-    "Obere Leiste läuft jetzt sauber mit: über die ganze Breite, mit feiner Linie beim Scrollen",
-    "Kein Nachfedern und kein weißes Aufblitzen mehr beim Hoch- und Runterziehen",
-    "Fenster wie „Aufgabe bearbeiten“ halten die Seite dahinter still",
-    "Datenschutz-Seite und „Online-Daten löschen“",
-    "Schrift kommt jetzt vom eigenen Server – keine Verbindung mehr zu Google"
+    "Viel einfacher: oben eintippen, Enter – fertig. Auf jeder Seite",
+    "„Zahnarzt 15 Uhr“ oder „2 l Milch“ – Uhrzeit und Menge erkennt WirHaus selbst",
+    "Nach links wischen zum Löschen – mit „Rückgängig“",
+    "Startseite aufgeräumt: Heute, wer was macht, Einkaufsliste – und drei Schnell-Knöpfe",
+    "Seltenes steckt jetzt hinter den drei Punkten ⋯ oben rechts"
   ]
 }
