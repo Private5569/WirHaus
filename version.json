@@ -1,13 +1,11 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.1",
   "datum": "2026-12-08",
   "neu": [
-    "Test-Version: Name, Aussehen und vieles mehr werden sich noch ändern",
-    "Einfacher aufs Handy: auf der Startseite zeigt „So geht es“ nur die Schritte für dein Gerät",
-    "Familienrat: alle stimmen ab, was gemacht wird – und schlagen Neues vor",
-    "Bei der Einrichtung ist nichts mehr vorausgewählt – ihr entscheidet",
-    "Altersgrenzen: Bügeln, Kochen und Co. bekommen nur Kinder, die alt genug sind – sonst gibt es eine Warnung",
-    "Essen nach eurer Art: vegetarisch, vegan, eiweißreich, Thermomix … mit über 40 passenden Ideen",
-    "Spracheingabe hängt nicht mehr beim ersten Mal"
+    "Feedback-Knopf in den Einstellungen",
+    "Benachrichtigungen pro Person: jeder sieht nur, was ihn betrifft",
+    "Zuständigkeiten: z. B. Versicherungen Mama, Auto Papa",
+    "Einstellungen neu sortiert, mit Sprung-Knöpfen",
+    "Hinweis: WirHaus ist noch nicht offiziell veröffentlicht"
   ]
 }

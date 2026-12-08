@@ -3,8 +3,14 @@
 // Dazu: Hilfe für Neue und der Hinweis, dass WirHaus noch eine Test-Version ist.
 
 const BETA_TEXT =
-  'WirHaus ist noch in der Testphase. Der Name, das Aussehen und vieles mehr werden sich noch ändern – eure Rückmeldungen helfen uns dabei.';
+  'WirHaus ist noch in der Testphase und noch nicht offiziell veröffentlicht – auch nicht im App Store oder bei Google Play. Das kommt noch, dafür brauchen wir aber etwas Zeit. Der Name, das Aussehen und vieles mehr werden sich bis dahin noch ändern.';
+const FEEDBACK_URL = 'https://forms.gle/HeTnQhSaZzicXeai7';
 const betaNote = () => `<p class="beta"><b>Test-Version</b>${BETA_TEXT}</p>`;
+// Feedback-Knopf: öffnet das Formular (Google Forms) in einem neuen Fenster
+const feedbackBtn = (cls = 'btn') =>
+  `<a class="${cls}" href="${FEEDBACK_URL}" target="_blank" rel="noopener">${ic('mail')}Feedback geben</a>`;
+const feedbackCard = () =>
+  `<section class="card" id="feedback-card"><h2>Feedback geben</h2><p class="note" style="margin:4px 0 12px">Was gefällt euch? Was nervt? Was fehlt? Jede Rückmeldung hilft, WirHaus besser zu machen – dauert nur 2 Minuten.</p>${feedbackBtn('btn fbk')}</section>`;
 const lsGet = k => {
   try {
     return localStorage.getItem(k);

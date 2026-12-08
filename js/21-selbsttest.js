@@ -1356,7 +1356,67 @@ function runSelfTest() {
       const b =
         view.textContent.includes('Test-Version') &&
         (!IS_ONLINE_SITE || !!view.querySelector('[data-act="install-help"]'));
-      return a && b && /ändern/.test(BETA_TEXT);
+      return a && b && /ändern/.test(BETA_TEXT) && /noch nicht offiziell/.test(BETA_TEXT) && /Zeit/.test(BETA_TEXT);
+    });
+    // --- Einstellungen: Gruppen, Feedback, Zuständigkeiten ---
+    step('Einstellungen: Gruppen, Sprung-Knöpfe und Feedback-Knopf', () => {
+      go('einstellungen');
+      const ids = SET_GROUPS.every(([id]) => view.querySelector('#' + id)),
+        jumps = view.querySelectorAll('[data-act="set-jump"]').length === SET_GROUPS.length,
+        fb = [...view.querySelectorAll('a[href="' + FEEDBACK_URL + '"]')],
+        fbOk = fb.length >= 2 && fb.every(a => a.target === '_blank' && !a.dataset.act),
+        keep = ['#hh-input', '#me-select', '#rem-card', '#kids-card', '#look-card', '#install-card', '#feedback-card', '#hh-select', '[data-set="kidsHalf"]', '[data-set="remHome"]'].every(s => view.querySelector(s));
+      click('[data-act="set-jump"][data-to="set-help"]');
+      return ids && jumps && fbOk && keep && /forms\.gle/.test(FEEDBACK_URL);
+    });
+    step('Benachrichtigungen pro Person (Zuständigkeit, Aufgaben, Glocke)', () => {
+      const ad = adults[0],
+        other = h.members.find(m => m.id !== ad.id && !m.invited),
+        oldResp = h.settings.resp,
+        oldItems = h.coll.geraete.slice(),
+        oldRem = h.settings.remHome,
+        oldMe = h.me;
+      h.settings.remHome = true;
+      h.coll.geraete.push({ id: 'st-g', name: 'Testgerät', garantie: addDays(T, 10) });
+      const isHome = x => x.cat === 'home' && x.go === 'c-geraete' && /Testgerät/.test(x.text);
+      // ohne Zuständigkeit: alle Erwachsenen, keine Kinder
+      const a1 = reminders().find(isHome),
+        r1 = !!a1 && remFor(a1, ad.id) && (!kids.length || !remFor(a1, kids[0].id));
+      // Zuständigkeit über die Auswahl in den Einstellungen setzen
+      go('einstellungen');
+      const sel = view.querySelector('#resp-card select[data-k="geraete"]');
+      sel.value = ad.id;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const a2 = reminders().find(isHome),
+        r2 = respOf('geraete') === ad.id && remFor(a2, ad.id) && !remFor(a2, other.id);
+      h.me = other.id;
+      const r3 = !myReminders().some(isHome);
+      h.me = ad.id;
+      const r4 = myReminders().some(isHome);
+      // Aufgaben gehen nur an die Person, die dran ist
+      const tk = h.tasks.find(t => !t.done && t.who && t.due <= T && h.settings.remTasks);
+      const r5 = !tk || reminders().filter(x => x.cat === 'tasks').every(x => Array.isArray(x.who));
+      // Glocke: Chips „Für mich“, „Alle“ und je Person
+      A.bell();
+      const chips = sheet.querySelectorAll('[data-act="bell"]').length === 1 + active().length;
+      click('[data-act="bell"][data-f="all"]');
+      const allOk = BELLF === 'all' && /Testgerät/.test(sheet.textContent);
+      click('[data-act="bell"][data-f="' + other.id + '"]');
+      const otherOk = !/Testgerät/.test(sheet.textContent);
+      BELLF = 'me';
+      closeSheet();
+      // zurück auf „Alle Erwachsenen“
+      go('einstellungen');
+      const sel2 = view.querySelector('#resp-card select[data-k="geraete"]');
+      sel2.value = '';
+      sel2.dispatchEvent(new Event('change', { bubbles: true }));
+      const r6 = !respOf('geraete');
+      h.coll.geraete = oldItems;
+      h.settings.remHome = oldRem;
+      h.settings.resp = oldResp;
+      if (!oldResp) delete h.settings.resp;
+      h.me = oldMe;
+      return r1 && r2 && r3 && r4 && r5 && chips && allOk && otherOk && r6;
     });
     step('Speichern und Laden', () => {
       const j = JSON.stringify(h);

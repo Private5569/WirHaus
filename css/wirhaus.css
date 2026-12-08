@@ -2367,6 +2367,22 @@ label.btn {
   display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
 }
 .shareic { display: inline-flex; vertical-align: middle; color: #0071e3; margin-left: 4px; }
-.btn.big { width: 100%; min-height: 60px; font-size: 19px; }.ratsheet form.qline { flex-wrap: wrap; gap: 8px; }
+.btn.big { width: 100%; min-height: 60px; font-size: 19px; }
+.ratsheet form.qline { flex-wrap: wrap; gap: 8px; }
 .ratsheet form.qline input { flex: 1 1 100%; }
 .ratsheet form.qline select { flex: 1 1 auto !important; max-width: none !important; }
+/* Einstellungen: Gruppen, Sprung-Knöpfe, Feedback, Zuständigkeiten */
+.setlist > .setg {
+  margin: 18px 0 0; padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .6px;
+  text-transform: uppercase; color: var(--muted); scroll-margin-top: 90px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+}
+.setlist > .setg small { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.setlist > details.more { margin-top: 18px; }
+.setnav { margin: 0; }
+.betacard .beta { margin: 0 0 12px; }
+.btn.fbk { width: 100%; text-decoration: none; justify-content: center; }
+.resp { display: grid; gap: 10px; }
+.resp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 46%); align-items: center; gap: 10px; }
+.resp-row > span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+@media (max-width: 420px) { .resp-row { grid-template-columns: 1fr; gap: 4px; } }

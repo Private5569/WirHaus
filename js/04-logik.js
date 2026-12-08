@@ -213,6 +213,17 @@ function occurrences(from, to) {
   }
   return out.sort((a, b) => (a.date + (a.ev.time || '')).localeCompare(b.date + (b.ev.time || '')));
 }
+// Erinnerungen für den ganzen Haushalt. Jede hat eine Gruppe (cat) und gilt für bestimmte Personen (who):
+// null = alle, 'adults' = alle Erwachsenen, sonst eine Liste von Personen-IDs.
+// Rund ums Haus (Garantie, Verträge, Wartung …) geht an die Person, die dafür zuständig ist (S.settings.resp).
+const REM_CATS = [
+  ['tasks', 'Zu tun'],
+  ['events', 'Termine'],
+  ['home', 'Rund ums Haus'],
+  ['birthdays', 'Geburtstage'],
+  ['away', 'Unterwegs']
+];
+const respOf = k => (S.settings.resp || {})[k] || '';
 function reminders() {
   const r = [],
     t = TODAY();
@@ -220,12 +231,16 @@ function reminders() {
     for (const x of S.tasks.filter(x => !x.done && x.due && x.due < t))
       r.push({
         k: 'warn',
+        cat: 'tasks',
+        who: x.who ? [x.who] : null,
         text: `Überfällig: ${x.title}${x.who ? ' (' + mName(x.who) + ')' : ''}`,
         go: 'aufgaben'
       });
     for (const x of S.tasks.filter(x => !x.done && x.due === t && x.remind))
       r.push({
         k: '',
+        cat: 'tasks',
+        who: x.who ? [x.who] : null,
         text: `Heute fällig: ${x.title}${x.who ? ' (' + mName(x.who) + ')' : ''}`,
         go: 'aufgaben'
       });
@@ -234,16 +249,20 @@ function reminders() {
     for (const o of occurrences(t, addDays(t, 2)).filter(o => o.ev.remind && !o.ev.auto))
       r.push({
         k: '',
+        cat: 'events',
+        who: o.ev.members && o.ev.members.length ? o.ev.members.slice() : null,
         text: `${dayLabel(o.date)}${o.ev.time ? ' ' + o.ev.time : ''}: ${o.ev.title}`,
         go: 'kalender'
       });
   if (S.settings.remBirthdays)
     for (const o of occurrences(t, addDays(t, 14)).filter(o => o.ev.auto && o.ev.type === 'geburtstag'))
-      r.push({ k: 'ok', text: `${o.ev.title} ${rel(o.date)}`, go: 'kalender' });
+      r.push({ k: 'ok', cat: 'birthdays', who: null, text: `${o.ev.title} ${rel(o.date)}`, go: 'kalender' });
   for (const m of active())
     if (isAway(m, t))
       r.push({
         k: '',
+        cat: 'away',
+        who: null,
         text: `${m.name} ist abwesend bis ${fmtShort(m.awayTo || m.awayFrom)}`,
         go: 'aufgaben'
       });
@@ -252,13 +271,21 @@ function reminders() {
       if (!COLL[k].core && !S.modules[k]) continue;
       const a = COLL[k].alert;
       if (!a) continue;
+      const resp = respOf(k);
       for (const e of S.coll[k]) {
         const s = a(e);
-        if (s) r.push({ k: 'warn', text: s, go: 'c-' + k });
+        if (s) r.push({ k: 'warn', cat: 'home', who: resp && member(resp) ? [resp] : 'adults', text: s, go: 'c-' + k });
       }
     }
   return r;
 }
+// Gilt diese Erinnerung für die Person id? (ohne id: alles)
+function remFor(x, id) {
+  if (!id || x.who == null) return true;
+  if (x.who === 'adults') return (member(id) || {}).role !== 'Kind';
+  return x.who.includes(id);
+}
+const myReminders = () => reminders().filter(x => remFor(x, S.me));
 function autoRepeatShop() {
   for (const r of S.shopRepeat) {
     if (!r.last || diff(TODAY(), r.last) >= (+r.every || 7)) {

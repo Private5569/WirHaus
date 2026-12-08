@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '0.9.0';
+const APP_VERSION = '0.9.1';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -132,15 +132,43 @@ function installHtml() {
   <p class="note">QR-Code mit einem anderen Handy oder Tablet scannen, um WirHaus dort auch zu installieren.</p>`;
 }
 
+// Einstellungen: eine Spalte, klare Gruppen, oben Sprung-Knöpfe. Ganz oben: Test-Version + Feedback.
+const SET_GROUPS = [
+  ['set-hh', 'Haushalt'],
+  ['set-zus', 'Gemeinsam'],
+  ['set-ben', 'Benachrichtigungen'],
+  ['set-fam', 'Familie'],
+  ['set-ext', 'Extras'],
+  ['set-look', 'Aussehen'],
+  ['set-app', 'App & Daten'],
+  ['set-help', 'Hilfe & Feedback']
+];
+// Wer kümmert sich um welchen Bereich von „Mein Zuhause“? Dorthin gehen die Erinnerungen (Garantie, Fristen, Wartung …).
+function respCard() {
+  const ks = Object.keys(COLL).filter(k => COLL[k].alert && (COLL[k].core || S.modules[k])),
+    ad = active().filter(m => m.role !== 'Kind');
+  if (!ks.length) return '';
+  return `<section class="card" id="resp-card"><h2>Wer kümmert sich um was?</h2><p class="note" style="margin:4px 0 10px">Erinnerungen rund ums Haus bekommt nur, wer zuständig ist – z. B. Versicherungen Mama, Auto und Geräte Papa.</p>
+  <div class="resp">${ks
+    .map(
+      k =>
+        `<label class="fld resp-row"><span>${ic(COLL[k].icon)}${esc(COLL[k].title)}</span><select data-change="resp" data-k="${k}" aria-label="Zuständig für ${esc(COLL[k].title)}"><option value="">Alle Erwachsenen</option>${ad.map(m => `<option value="${esc(m.id)}" ${respOf(k) === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`
+    )
+    .join('')}</div></section>`;
+}
 P.einstellungen = () => {
   const st = S.settings,
     sw = (icon, label, desc, checked, attr) =>
       `<label class="sw">${icon ? `<span class="ti" style="width:40px;height:40px">${ic(icon)}</span>` : ''}<span class="tmain" style="min-height:0"><span class="t">${label}</span>${desc ? `<span class="m">${desc}</span>` : ''}</span><input type="checkbox" ${attr} ${checked ? 'checked' : ''} aria-label="${esc(label)}"></label>`;
   const tests = [...Array(30)].map((_, i) => genHousehold(i, true));
+  const g = (id, title, sub) => `<h2 class="setg" id="${id}">${title}${sub ? `<small>${sub}</small>` : ''}</h2>`;
   return `<h1>Einstellungen</h1><p class="sub">Euer Haushalt, eure Leute und was WirHaus für euch macht.</p>
  ${isKid() ? `<p class="kidnote">Du bist als ${esc(mName(S.me))} angemeldet. Einstellungen ändern und löschen dürfen nur Erwachsene.</p>` : ''}
- <div class="grid2">
-  ${syncCard()}
+ <div class="one setlist">
+ <section class="card betacard">${betaNote()}${feedbackBtn('btn fbk')}</section>
+ <div class="chips sx setnav" role="navigation" aria-label="Bereiche">${SET_GROUPS.map(([id, l]) => `<button class="chip" data-act="set-jump" data-to="${id}">${l}</button>`).join('')}</div>
+
+ ${g('set-hh', 'Haushalt')}
   <section class="card"><h2>Euer Haushalt</h2><form data-form="hh" style="display:grid;gap:10px;margin-top:12px"><label class="fld">Name<input id="hh-input" value="${esc(S.name)}" required></label><button class="btn small" type="submit" style="justify-self:start">Speichern</button></form>
    <label class="fld" style="margin-top:16px">Wer benutzt gerade WirHaus?<select id="me-select" data-change="me">${active()
      .map(
@@ -150,38 +178,52 @@ P.einstellungen = () => {
      .join('')}</select></label></section>
   <section class="card"><div class="sec"><h2>Unsere Leute</h2><button class="link" data-act="new-member">+ Person</button></div><div class="rows">${S.members.map(m => `<div class="row">${av(m)}<button class="tmain" data-act="edit-member" data-id="${esc(m.id)}"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}${m.birthday ? ' · Geburtstag ' + fmtDate(m.birthday) : ''}${m.invited ? ' · Einladung offen' : ''}${m.awayFrom ? ' · unterwegs ' + fmtShort(m.awayFrom) + ' – ' + fmtShort(m.awayTo || m.awayFrom) : ''}</span></button></div>`).join('')}</div>
    <button class="btn small sec2" data-act="invite" style="margin-top:10px">${ic('mail')}Jemanden einladen</button></section>
-  <section class="card"><h2>Extras einschalten</h2><p class="note" style="margin:4px 0 6px">Nur was ihr braucht. Eingeschaltetes erscheint unter „Mein Zuhause“.</p>
+
+ ${STORE.current === 'own' ? g('set-zus', 'Gemeinsam nutzen', 'Alle Handys sehen dasselbe') + syncCard() : `<span id="set-zus"></span>`}
+
+ ${g('set-ben', 'Benachrichtigungen', 'Jede Person bekommt nur, was sie betrifft')}
+  <section class="card" id="rem-card"><h2>Erinnerungen</h2>
+   ${pushBlock()}
+   ${sw('', 'Aufgaben', 'Überfällige und heute fällige – nur an die Person, die dran ist', st.remTasks, 'data-set="remTasks"')}
+   ${sw('', 'Termine', 'Die nächsten 2 Tage – an alle, die dabei sind', st.remEvents, 'data-set="remEvents"')}
+   ${sw('', 'Geburtstage', '2 Wochen vorher', st.remBirthdays, 'data-set="remBirthdays"')}
+   ${sw('', 'Rund ums Haus', 'Garantie, Fristen, Wartung – an die zuständige Person', st.remHome, 'data-set="remHome"')}</section>
+  ${respCard()}
+
+ ${g('set-fam', 'Familie & Kinder')}
+  ${familyCard(sw)}
+
+ ${g('set-ext', 'Extras', 'Nur was ihr braucht')}
+  <section class="card"><h2>Extras einschalten</h2><p class="note" style="margin:4px 0 6px">Eingeschaltetes erscheint unter „Mein Zuhause“.</p>
    ${MODS.map(k => sw(COLL[k].icon, COLL[k].title, COLL[k].desc, S.modules[k], `data-mod="${k}"`)).join('')}</section>
-  <div style="display:grid;gap:16px;align-content:start">
-   ${learnCard()}
-   ${STORE.current === 'own' ? backupCard() : ''}
-   <section class="card" id="look-card"><h2>Darstellung</h2><p class="note" style="margin:4px 0 10px">Gilt für dieses Gerät.</p>
-    <div class="seg" role="group" aria-label="Darstellung">${[
-      ['auto', 'Automatisch'],
-      ['light', 'Hell'],
-      ['dark', 'Dunkel']
-    ]
-      .map(([v, l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${THEME === v}">${l}</button>`)
-      .join('')}</div>
-    <label class="fld" style="margin-top:16px" data-notr>Sprache · Language · Dil<select data-change="lang">${LANGS.map(([k, l]) => `<option value="${k}" ${LANG === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    <label class="fld" style="margin-top:16px">Feiertage im Kalender<select data-change="land">${LANDS.map(([k, l]) => `<option value="${k}" ${(st.land || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></section>
-   <section class="card" id="rem-card"><h2>Erinnerungen</h2>
-    ${pushBlock()}
-    ${sw('', 'Aufgaben', 'Überfällige und heute fällige', st.remTasks, 'data-set="remTasks"')}
-    ${sw('', 'Termine', 'Die nächsten 2 Tage', st.remEvents, 'data-set="remEvents"')}
-    ${sw('', 'Geburtstage', '2 Wochen vorher', st.remBirthdays, 'data-set="remBirthdays"')}
-    ${sw('', 'Rund ums Haus', 'Garantie, Fristen, Wartung', st.remHome, 'data-set="remHome"')}
-    ${sw('', 'Kinder zählen halb', 'Beim Aufteilen bekommen Kinder weniger', st.kidsHalf, 'data-set="kidsHalf"')}</section>
-   ${familyCard(sw)}
-   <section class="card" id="install-card"><h2>App & Updates</h2>${betaNote()}${installHtml()}
-    <div class="sec" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)"><span><span class="t">Version ${APP_VERSION}</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
-  </div>
- </div>
+
+ ${g('set-look', 'Aussehen & Sprache', 'Gilt für dieses Gerät')}
+  <section class="card" id="look-card"><h2>Darstellung</h2>
+   <div class="seg" role="group" aria-label="Darstellung" style="margin-top:10px">${[
+     ['auto', 'Automatisch'],
+     ['light', 'Hell'],
+     ['dark', 'Dunkel']
+   ]
+     .map(([v, l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${THEME === v}">${l}</button>`)
+     .join('')}</div>
+   <label class="fld" style="margin-top:16px" data-notr>Sprache · Language · Dil<select data-change="lang">${LANGS.map(([k, l]) => `<option value="${k}" ${LANG === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+   <label class="fld" style="margin-top:16px">Feiertage im Kalender<select data-change="land">${LANDS.map(([k, l]) => `<option value="${k}" ${(st.land || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></section>
+
+ ${g('set-app', 'App & Daten')}
+  <section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
+   <div class="sec" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)"><span><span class="t">Version ${APP_VERSION} · Test-Version</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
+  ${STORE.current === 'own' ? backupCard() : ''}
+
+ ${g('set-help', 'Hilfe & Feedback')}
+  ${feedbackCard()}
+  ${learnCard()}
+
  <details class="more"><summary>Für Tester: Testhaushalte und Selbsttest</summary>
   <section class="card"><p class="note" style="margin-top:0">30 erfundene Testhaushalte: 24 Familien mit Kindern, 6 Paare ohne Kinder. Euer eigener Haushalt bleibt erhalten.</p>
    <div class="qa"><label class="fld" style="flex:1 1 260px">Haushalt anzeigen<select id="hh-select" data-change="household"><option value="own" ${STORE.current === 'own' ? 'selected' : ''}>Eigener Haushalt: ${esc(STORE.households.own.name)}</option>${tests.map((h, i) => `<option value="test-${i}" ${STORE.current === 'test-' + i ? 'selected' : ''}>Test ${i + 1}: ${esc(h.name)} · ${h.type === 'familie' ? h.members.filter(m => m.role === 'Kind').length + ' Kind' + (h.members.filter(m => m.role === 'Kind').length > 1 ? 'er' : '') : 'Paar'} · Tester: ${esc(h.testerLabel)}</option>`).join('')}</select></label></div>
    <div class="qa" style="margin-top:10px"><button class="btn" data-act="run-test">${ic('flask')}Selbsttest starten</button><button class="btn sec2" data-act="reset">Eigenen Haushalt zurücksetzen</button></div></section>
- </details>`;
+ </details>
+ </div>`;
 };
 
 P.test = () => {

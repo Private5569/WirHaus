@@ -394,15 +394,48 @@ const A = {
     $('#toast').hidden = true;
     commit();
   },
-  bell: () => {
-    const r = reminders();
+  // Benachrichtigungen: zuerst nur, was für mich gilt – nach Gruppen sortiert. Alle anderen per Knopf.
+  bell: el => {
+    if (el && el.dataset && el.dataset.f) BELLF = el.dataset.f;
+    if (BELLF !== 'all' && BELLF !== 'me' && !member(BELLF)) BELLF = 'me';
+    const all = reminders(),
+      pid = BELLF === 'me' ? S.me : BELLF === 'all' ? null : BELLF,
+      r = all.filter(x => remFor(x, pid));
+    const chip = (f, l, n) =>
+      `<button class="chip" data-act="bell" data-f="${esc(f)}" aria-pressed="${BELLF === f}">${l}${n != null ? ` <b>${n}</b>` : ''}</button>`;
+    const chips = `<div class="chips sx" style="margin:0 0 6px">${S.me ? chip('me', 'Für mich', all.filter(x => remFor(x, S.me)).length) : ''}${chip('all', 'Alle', all.length)}${active()
+      .filter(m => m.id !== S.me)
+      .map(m => chip(m.id, esc(m.name), all.filter(x => remFor(x, m.id)).length))
+      .join('')}</div>`;
+    const groups = REM_CATS.map(([c, l]) => {
+      const L = r.filter(x => x.cat === c);
+      return L.length
+        ? `<p class="grp">${l} <span style="font-weight:600">(${L.length})</span></p><div class="rows">${L.map(x => `<button class="row" style="width:100%;text-align:left" data-act="bell-go" data-go="${esc(x.go)}"><span class="pill ${x.k}">${x.k === 'warn' ? '!' : '•'}</span><span class="tmain" style="min-height:0"><span class="t" style="font-weight:600">${esc(x.text)}</span></span></button>`).join('')}</div>`
+        : '';
+    }).join('');
+    const unread = S.notes.filter(n => !n.read).length;
     openSheet(
       'Benachrichtigungen',
-      `<h2 style="font-size:16px">Erinnerungen</h2><div class="rows">${r.map(x => `<button class="row" style="width:100%;text-align:left" data-act="bell-go" data-go="${esc(x.go)}"><span class="pill ${x.k}">${x.k === 'warn' ? '!' : '•'}</span><span class="tmain" style="min-height:0"><span class="t" style="font-weight:600">${esc(x.text)}</span></span></button>`).join('') || empty('Keine Erinnerungen.')}</div><h2 style="font-size:16px;margin-top:16px">Aktivitäten im Haushalt</h2><div class="rows">${S.notes.map(n => `<div class="row"><span class="tmain" style="min-height:0"><span class="t" style="font-weight:${n.read ? 600 : 800}">${esc(n.text)}</span><span class="m">${esc(n.at)}</span></span></div>`).join('') || empty('Noch keine Aktivitäten.')}</div>`
+      `${chips}${groups || empty(BELLF === 'me' ? 'Für dich gibt es gerade nichts. Schön!' : 'Keine Erinnerungen.')}
+      ${!isKid() ? `<p class="note" style="margin:12px 0 0">Wer bekommt Garantie, Verträge, Wartung …? <button class="link" data-act="resp-open" style="padding:0">Zuständigkeiten festlegen</button></p>` : ''}
+      <details class="more" style="margin-top:14px"><summary>Was im Haushalt passiert ist${unread ? ` (${unread} neu)` : ''}</summary><div class="rows">${S.notes.map(n => `<div class="row"><span class="tmain" style="min-height:0"><span class="t" style="font-weight:${n.read ? 600 : 800}">${esc(n.text)}</span><span class="m">${esc(n.at)}</span></span></div>`).join('') || empty('Noch keine Aktivitäten.')}</div></details>`
     );
     S.notes.forEach(n => (n.read = true));
     save();
     render();
+  },
+  'resp-open': () => {
+    closeSheet();
+    go('einstellungen');
+    setTimeout(() => {
+      const e = document.getElementById('resp-card');
+      if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start' });
+    }, 60);
+  },
+  // Einstellungen: zu einem Bereich springen
+  'set-jump': el => {
+    const e = document.getElementById(el.dataset.to);
+    if (e && e.scrollIntoView) e.scrollIntoView({ behavior: TEST ? 'auto' : 'smooth', block: 'start' });
   },
   'bell-go': el => {
     closeSheet();
@@ -481,6 +514,14 @@ document.addEventListener('change', e => {
     commit();
   } else if (el.dataset.set) {
     S.settings[el.dataset.set] = el.checked;
+    commit();
+  } else if (el.dataset.change === 'resp') {
+    // Zuständig für einen Bereich von „Mein Zuhause“ (leer = alle Erwachsenen)
+    const r = Object.assign({}, S.settings.resp || {});
+    if (el.value) r[el.dataset.k] = el.value;
+    else delete r[el.dataset.k];
+    S.settings.resp = r;
+    toast(el.value ? `Erinnerungen dazu bekommt jetzt ${mName(el.value)}` : 'Erinnerungen dazu bekommen alle Erwachsenen');
     commit();
   } else if (el.dataset.change === 'me') {
     if (switchMe(el.value)) commit();

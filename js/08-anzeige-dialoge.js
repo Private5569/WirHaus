@@ -28,7 +28,8 @@ function render() {
   $('#hh-name').textContent = S.name;
   const me = member(S.me);
   $('#me-btn').innerHTML = me ? `${av(me, 's')}<span>${esc(me.name)}</span>` : 'Profil';
-  const n = reminders().length + S.notes.filter(x => !x.read).length,
+  // Die Zahl an der Glocke zählt nur, was für die Person gilt, die gerade WirHaus benutzt.
+  const n = myReminders().length,
     b = $('#bell-n');
   b.hidden = !n;
   b.textContent = n > 99 ? '99+' : n;

@@ -12,7 +12,7 @@ P.start = () => {
   const shop = S.shop.filter(x => !x.done);
   const occ = occurrences(t, addDays(t, 60)),
     evToday = occ.filter(o => o.date === t && o.ev.type !== 'feiertag'),
-    rem = reminders();
+    rem = myReminders();
   const urgent = rem.filter(r => r.k === 'warn').length;
   const face = m => {
     const ts = S.tasks.filter(x => !x.done && x.who === m.id && x.due && x.due <= t),

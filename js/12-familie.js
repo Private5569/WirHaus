@@ -57,6 +57,7 @@ const familyCard = sw => {
   const st = S.settings;
   return `<section class="card" id="kids-card"><h2>Kinder & Eltern</h2><p class="note" style="margin:4px 0 6px">Kinder dürfen abhaken und eintragen. Löschen und Einstellungen ändern dürfen nur Erwachsene.</p>
  ${sw('', 'Sterne für Kinder', 'Jede erledigte Aufgabe bringt einen Stern', starsOn(), 'data-set="stars"')}
+ ${sw('', 'Kinder zählen halb', 'Bei der fairen Verteilung bekommen Kinder weniger Aufgaben', st.kidsHalf, 'data-set="kidsHalf"')}
  ${sw('', 'Aufgaben nach Alter', 'Bügeln, Kochen, Rasenmähen … bekommen nur Kinder, die alt genug sind. Dafür beim Kind den Geburtstag eintragen.', ageCheckOn(), 'data-set="ageCheck"')}
  <div class="sec" style="margin:10px 0 0;padding-top:12px;border-top:1px solid var(--border)"><span><span class="t">Eltern-PIN</span><span class="m">${st.pin ? 'Ist eingerichtet' : 'Optional: Kinder können dann nicht ins Elternprofil wechseln'}</span></span><button class="btn small sec2" data-act="set-pin">${st.pin ? 'Ändern' : 'Festlegen'}</button></div></section>`;
 };

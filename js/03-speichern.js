@@ -14,6 +14,7 @@ let STORE,
   TEST = false,
   ROUTE = 'start',
   FILTER = 'alle',
+  BELLF = 'me', // Benachrichtigungen: 'me' = für mich, 'all' = alle, sonst Personen-ID
   CALF = new Set(),
   CAL = null,
   UNDO = null,
