@@ -1,0 +1,69 @@
+// WirHaus · Grundlagen
+// Kleine Helfer für Text, Datum und Zahlen, die überall gebraucht werden.
+
+const $ = s => document.querySelector(s);
+const esc = v =>
+  String(v ?? '').replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );
+let UIDN = 0;
+const uid = () => Date.now().toString(36) + (UIDN++).toString(36) + Math.random().toString(36).slice(2, 5);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => {
+  const [y, m, d] = String(s).split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+};
+const TODAY = () => ymd(new Date());
+const addDays = (s, n) => {
+  const d = parse(s);
+  d.setDate(d.getDate() + n);
+  return ymd(d);
+};
+// Monate addieren. Der Tag wird am Monatsende gekappt (31. Jan → 28./29. Feb) statt in den Folgemonat zu rutschen.
+// day = gewünschter Tag bei Wiederholungen, damit es danach wieder der 31. wird.
+const addMonths = (s, n, day) => {
+  const [y, m, d] = String(s).split('-').map(Number);
+  const x = new Date(y, (m || 1) - 1 + n, 1),
+    last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+  x.setDate(Math.min(day || d || 1, last));
+  return ymd(x);
+};
+const diff = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
+const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const fmtDate = s =>
+  s ? parse(s).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const fmtShort = s =>
+  parse(s).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+const rel = s => {
+  const n = diff(s, TODAY());
+  return n === 0
+    ? 'heute'
+    : n === 1
+      ? 'morgen'
+      : n === -1
+        ? 'gestern'
+        : n > 1
+          ? `in ${n} Tagen`
+          : `vor ${-n} Tagen`;
+};
+const dayLabel = s => {
+  const n = diff(s, TODAY());
+  return n === 0 ? 'Heute' : n === 1 ? 'Morgen' : n === -1 ? 'Gestern' : fmtShort(s);
+};
+const eur = n => (+n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const ic = (n, c = 'i') => `<svg class="${c}"><use href="#i-${n}"/></svg>`;
+const nextDate = (s, r, day) =>
+  r === 'daily'
+    ? addDays(s, 1)
+    : r === 'weekly'
+      ? addDays(s, 7)
+      : r === 'biweekly'
+        ? addDays(s, 14)
+        : r === 'monthly'
+          ? addMonths(s, 1, day)
+          : r === 'yearly'
+            ? addMonths(s, 12, day)
+            : s;
+const soon = (s, n) => !!s && diff(s, TODAY()) <= n;

@@ -1,14 +1,11 @@
 {
-  "version": "0.8.0",
+  "version": "0.8.1",
   "datum": "2026-12-08",
   "neu": [
-    "Sprechen statt tippen: aufs Mikrofon tippen und „Milch, Brot und Eier“ sagen",
-    "Tage gleich mitschreiben: „Bad putzen Samstag“, „Arzt morgen 9 Uhr“, „24.12.“",
-    "Im Laden: große Liste, sortiert wie euer Laden – der Bildschirm bleibt an",
-    "Essensplan: Was gibt’s wann? Zutaten mit einem Tipp auf die Einkaufsliste",
-    "Pinnwand für WLAN-Passwort, Schulzeiten und Notfallnummern",
-    "Belohnungen: Kinder tauschen Sterne gegen Wünsche",
-    "Monatsrückblick, Daten sichern, neuer Einladungscode",
-    "English und Türkçe (Einstellungen → Darstellung)"
+    "Monatliche Aufgaben und Termine am 31. landen jetzt richtig am Monatsende (z. B. 28. Februar)",
+    "Geburtstag am 29. Februar erscheint auch in Nicht-Schaltjahren",
+    "Aus Versehen abgehakt? Zurücknehmen entfernt jetzt auch die schon geplante nächste Runde",
+    "Bleibt WirHaus über Nacht offen, springt „Heute“ jetzt automatisch auf den neuen Tag",
+    "Aufgeräumt: der ganze Code ist neu sortiert und leichter zu pflegen"
   ]
 }

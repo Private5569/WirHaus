@@ -1,9 +1,41 @@
 // WirHaus Offline-Speicher. Bei jeder neuen Version die Nummer erhöhen
 // (gleiche Nummer wie APP_VERSION in index.html und "version" in version.json).
-const CACHE = "wirhaus-0.8.0";
-const FILES = ["./", "./index.html", "./installieren.html", "./qr.js", "./manifest.webmanifest",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
-  "./fonts/inter.css", "./fonts/inter-latin.woff2", "./fonts/inter-latin-ext.woff2", "./datenschutz.html"];
+const CACHE = "wirhaus-0.8.1";
+const FILES = [
+  "./",
+  "./index.html",
+  "./css/wirhaus.css",
+  "./js/01-grundlagen.js",
+  "./js/02-stammdaten.js",
+  "./js/03-speichern.js",
+  "./js/04-logik.js",
+  "./js/05-bausteine.js",
+  "./js/06-seiten.js",
+  "./js/07-einstellungen.js",
+  "./js/08-anzeige-dialoge.js",
+  "./js/09-aktionen.js",
+  "./js/10-testhaushalte.js",
+  "./js/11-einrichtung.js",
+  "./js/12-familie.js",
+  "./js/13-schnell-eingabe.js",
+  "./js/14-extras.js",
+  "./js/15-sprachen.js",
+  "./js/16-gemeinsamer-haushalt.js",
+  "./js/17-erinnerungen.js",
+  "./js/18-selbsttest.js",
+  "./js/19-start.js",
+  "./installieren.html",
+  "./qr.js",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/maskable-512.png",
+  "./icons/apple-touch-icon.png",
+  "./fonts/inter.css",
+  "./fonts/inter-latin.woff2",
+  "./fonts/inter-latin-ext.woff2",
+  "./datenschutz.html"
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
