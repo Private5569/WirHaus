@@ -1,6 +1,6 @@
 // WirHaus Offline-Speicher. Bei jeder neuen Version die Nummer erhöhen
 // (gleiche Nummer wie APP_VERSION in index.html und "version" in version.json).
-const CACHE = "wirhaus-0.9.3";
+const CACHE = "wirhaus-0.9.4";
 const FILES = [
   "./",
   "./index.html",
@@ -67,19 +67,40 @@ self.addEventListener("notificationclick", (e) => {
   }));
 });
 
-// Immer zuerst aus dem Internet (aktuell), ohne Netz aus dem Speicher.
+const fromCache = (req) => caches.match(req, { ignoreSearch: true })
+  .then((hit) => hit || (req.mode === "navigate" ? caches.match("./index.html") : undefined));
+const keep = (req, res) => {
+  if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+  return res;
+};
+const NET_WAIT = 3500; // so lange höchstens aufs Internet warten (schwaches Netz), dann aus dem Speicher
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/version.json")) return; // immer direkt aus dem Internet
-  e.respondWith(
+  // Dateien mit Versionsnummer (…?v=0.9.3) ändern sich nie: sofort aus dem Speicher, sonst laden und merken
+  if (url.searchParams.has("v")) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => keep(req, res)).catch(() => fromCache(req))));
+    return;
+  }
+  // Schriften, Symbole usw.: sofort aus dem Speicher, im Hintergrund auffrischen
+  if (req.mode !== "navigate") {
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => {
+      const net = fetch(req).then((res) => keep(req, res));
+      if (hit) { net.catch(() => {}); return hit; }
+      return net.catch(() => fromCache(req));
+    }));
+    return;
+  }
+  // Die Seite selbst zuerst aus dem Internet (aktuell) – bei schwachem Netz nach 3,5 Sekunden aus dem Speicher
+  e.respondWith(new Promise((resolve) => {
+    let done = false;
+    const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
+    const t = setTimeout(() => fromCache(req).then(finish), NET_WAIT);
     fetch(req)
-      .then((res) => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true })
-        .then((hit) => hit || (req.mode === "navigate" ? caches.match("./index.html") : undefined)))
-  );
+      .then((res) => { clearTimeout(t); finish(keep(req, res)); })
+      .catch(() => { clearTimeout(t); fromCache(req).then((hit) => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
+  }));
 });

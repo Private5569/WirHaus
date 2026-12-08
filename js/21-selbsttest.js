@@ -1426,6 +1426,23 @@ function runSelfTest() {
       click('[data-act="set-jump"][data-to="set-help"]');
       return ids && jumps && fbOk && keep && /forms\.gle/.test(FEEDBACK_URL);
     });
+    step('Formulare: unsinnige Zahlen werden abgelehnt', () => {
+      if (i) return true;
+      const n0 = h.coll.versicherungen.length,
+        res = [];
+      for (const val of ['-5', '1e12', '12.345']) {
+        entrySheet('versicherungen', null);
+        const f = sheet.querySelector('form');
+        f.elements.name.value = 'Testversicherung';
+        f.elements.beitrag.value = val;
+        f.requestSubmit();
+        res.push(($('#sh-err') || {}).textContent || 'gespeichert');
+        closeSheet();
+      }
+      const saved = h.coll.versicherungen.length === n0 + 1 && h.coll.versicherungen.some(e => e.beitrag === 12.35);
+      h.coll.versicherungen = h.coll.versicherungen.filter(e => e.name !== 'Testversicherung');
+      return /Bitte prüfen/.test(res[0]) && /Bitte prüfen/.test(res[1]) && res[2] === 'gespeichert' && saved;
+    });
     step('Sicherheitsnetz: beschädigte Daten werden repariert', () => {
       if (i) return true;
       const bad = {

@@ -641,6 +641,20 @@ document.addEventListener('submit', e => {
       err.textContent = 'Bitte ausfüllen: ' + miss.map(x => x.l).join(', ');
       return;
     }
+    // Zahlen auf Sinn prüfen: Beträge 0 bis 1 Mio. €, Anzahl/Intervalle ganze Zahlen 0 bis 10 000
+    const odd = ONSAVE.fields.filter(x => {
+      const n = v[x.k];
+      if (n === '' || n == null) return false;
+      if (x.t === 'money') return !isFinite(n) || n < 0 || n > 1e6;
+      if (x.t === 'number') return !isFinite(n) || n < 0 || n > 10000;
+      return false;
+    });
+    if (odd.length) {
+      err.textContent = 'Bitte prüfen: ' + odd.map(x => x.l.replace(/\s*\(.*\)$/, '')).join(', ') + ' – die Zahl passt nicht.';
+      return;
+    }
+    for (const x of ONSAVE.fields) if (x.t === 'number' && typeof v[x.k] === 'number') v[x.k] = Math.round(v[x.k]);
+    for (const x of ONSAVE.fields) if (x.t === 'money' && typeof v[x.k] === 'number') v[x.k] = Math.round(v[x.k] * 100) / 100;
     try {
       const r = ONSAVE.onSave(v);
       if (r && r.then) {

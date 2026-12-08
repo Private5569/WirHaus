@@ -2390,3 +2390,15 @@ label.btn {
 .resp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 46%); align-items: center; gap: 10px; }
 .resp-row > span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
 @media (max-width: 420px) { .resp-row { grid-template-columns: 1fr; gap: 4px; } }
+/* Warnhinweise mit langen Namen dürfen umbrechen */
+.pill.warn { white-space: normal; max-width: 100%; display: inline-block; line-height: 1.35; }
+/* Sehr lange Wörter in Texten umbrechen statt über den Rand zu laufen (nicht bei Knöpfen und der Leiste) */
+.t, .m, .sub, h1, h2, h3, p, li, label, .pill, .hint span, .note, .grp { overflow-wrap: anywhere; }
+.nb, .qb, .chip, .btn, .seg button { overflow-wrap: normal; white-space: nowrap; }
+#hh-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Ganz kleine Handys (z. B. iPhone SE, 320 px) */
+@media (max-width: 360px) {
+  .qb { font-size: 14px; gap: 3px; padding: 0 4px; }
+  .qb svg { width: 16px; height: 16px; }
+  .nb { font-size: 11.5px; letter-spacing: -0.2px; padding-left: 0; padding-right: 0; }
+}

@@ -1,11 +1,11 @@
 {
-  "version": "0.9.3",
+  "version": "0.9.4",
   "datum": "2026-12-08",
   "neu": [
-    "Besser lesbar: stärkere Farben bei Terminen, Zählern und Hinweisen",
-    "Größere Schrift in der unteren Leiste",
-    "Sicherheitsnetz: beschädigte Daten repariert die App selbst",
-    "Falls die App doch nicht startet: Rettungs-Bildschirm zum Sichern der Daten",
-    "Freundliche Meldung statt stillem Hängen, wenn etwas schiefgeht"
+    "Startet bei schlechtem Netz viel schneller (Zug, Keller, Funkloch)",
+    "Auch sehr kleine Handys wie das iPhone SE werden sauber angezeigt",
+    "Sehr lange Namen und Wörter laufen nicht mehr über den Rand",
+    "Unsinnige Zahlen (z. B. negative Beträge) werden freundlich abgelehnt",
+    "Sicherheits-Check: eingeschleuster Code in Namen oder Aufgaben wird nicht ausgeführt"
   ]
 }
