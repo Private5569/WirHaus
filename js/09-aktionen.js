@@ -435,7 +435,8 @@ const A = {
   // Einstellungen: zu einem Bereich springen
   'set-jump': el => {
     const e = document.getElementById(el.dataset.to);
-    if (e && e.scrollIntoView) e.scrollIntoView({ behavior: TEST ? 'auto' : 'smooth', block: 'start' });
+    const calm = TEST || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (e && e.scrollIntoView) e.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
   },
   'bell-go': el => {
     closeSheet();

@@ -244,6 +244,18 @@ function load() {
   return fresh;
 }
 function migrate(h) {
+  // Selbstheilung: Listen, die beschädigt sind (kein Array), werden leer neu angelegt; kaputte Einträge fallen weg
+  for (const k of ['members', 'tasks', 'events', 'shop'])
+    h[k] = (Array.isArray(h[k]) ? h[k] : [])
+      .filter(x => x && typeof x === 'object')
+      .map(x => (x.id ? x : Object.assign(x, { id: uid() })));
+  if (typeof h.name !== 'string' || !h.name.trim()) h.name = 'Unser Haushalt';
+  for (const m of h.members) {
+    m.name = String(m.name || '?');
+    m.role = m.role || 'Partner/in';
+  }
+  for (const t of h.tasks) t.title = String(t.title || 'Aufgabe');
+  for (const e of h.events) e.title = String(e.title || 'Termin');
   for (const m of h.members || []) {
     let i = OLDCOLORS.indexOf(m.color);
     if (i < 0) i = EARTHCOLORS.indexOf(m.color);
@@ -253,14 +265,16 @@ function migrate(h) {
   for (const k in COLL) h.coll[k] = h.coll[k] || [];
   h.modules = h.modules || {};
   for (const k of MODS) h.modules[k] = !!h.modules[k];
-  h.notes = h.notes || [];
-  h.favs = h.favs || [];
-  h.shopRepeat = h.shopRepeat || [];
-  h.invites = h.invites || [];
-  h.meals = h.meals || [];
-  h.rewards = h.rewards || [];
-  h.redeemed = h.redeemed || [];
-  h.proposals = h.proposals || []; // Familienrat: Vorschläge für neue Aufgaben
+  const arr = x => (Array.isArray(x) ? x : []);
+  h.notes = arr(h.notes);
+  h.favs = arr(h.favs);
+  h.shopRepeat = arr(h.shopRepeat);
+  h.invites = arr(h.invites);
+  h.meals = arr(h.meals);
+  h.rewards = arr(h.rewards);
+  h.redeemed = arr(h.redeemed);
+  h.proposals = arr(h.proposals); // Familienrat: Vorschläge für neue Aufgaben
+  for (const k in COLL) if (!Array.isArray(h.coll[k])) h.coll[k] = [];
   h.settings = Object.assign(
     { kidsHalf: true, remTasks: true, remEvents: true, remBirthdays: true, remHome: true, land: '' },
     h.settings || {}

@@ -30,13 +30,14 @@
   --terra: #0071e3;
   --terraD: #0058b0;
   --terraL: #e3f0ff;
-  --teal: #248a3d;
+  --teal: #1e7b34;
   --tealL: #e3f6e8;
   --red: #d70015;
   --redL: #ffe5e5;
   --amber: #a05a00;
   --amberL: #fff1db;
   --btn: #0071e3;
+  --today: #0071e3; /* Heute-Markierung mit weißer Schrift */
   --band: #1c1c1e;
   --bandInk: #ffffff;
   --bandSoft: rgba(255, 255, 255, 0.12);
@@ -66,6 +67,7 @@
     --amber: #ffb340;
     --amberL: #3a2a0a;
     --btn: #0a84ff;
+    --today: #0066d6;
     --band: #2c2c2e;
     --bandInk: #ffffff;
     --bandSoft: rgba(255, 255, 255, 0.12);
@@ -94,6 +96,7 @@
   --amber: #ffb340;
   --amberL: #3a2a0a;
   --btn: #0a84ff;
+  --today: #0066d6;
   --band: #2c2c2e;
   --bandInk: #ffffff;
   --bandSoft: rgba(255, 255, 255, 0.12);
@@ -213,7 +216,7 @@ nav .side {
   padding: 6px 2px;
   min-height: 56px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 28px;
   transition:
@@ -225,7 +228,7 @@ nav .side {
   transform: scale(0.92);
 }
 .nb[aria-current='page'] {
-  color: var(--terra);
+  color: var(--terraD);
   background: var(--terraL);
   font-weight: 700;
 }
@@ -299,9 +302,10 @@ main {
   position: absolute;
   top: -3px;
   right: -3px;
-  background: #ff3b30;
+  background: #d70015;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 700;
   min-width: 20px;
   height: 20px;
   border-radius: 10px;
@@ -1099,8 +1103,8 @@ textarea {
   justify-items: center;
 }
 .wd.today {
-  background: var(--terra);
-  border-color: var(--terra);
+  background: var(--today);
+  border-color: var(--today);
   color: #fff;
 }
 .wd small {
@@ -1873,7 +1877,7 @@ td.n {
   line-height: 1.1;
 }
 .md.today {
-  background: var(--terra);
+  background: var(--today);
   color: #fff;
 }
 .md.today small {
@@ -2354,7 +2358,7 @@ label.btn {
 }
 .beta b {
   display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 99px;
-  background: #ff9f0a; color: #fff; font-size: 12px; letter-spacing: .3px;
+  background: #b35900; color: #fff; font-size: 12px; letter-spacing: .3px;
 }
 .ob .beta { text-align: center; max-width: 440px; margin: 14px auto 0; }
 .instb { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; margin-bottom: 14px; }

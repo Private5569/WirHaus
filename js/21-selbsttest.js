@@ -1426,6 +1426,45 @@ function runSelfTest() {
       click('[data-act="set-jump"][data-to="set-help"]');
       return ids && jumps && fbOk && keep && /forms\.gle/.test(FEEDBACK_URL);
     });
+    step('Sicherheitsnetz: beschädigte Daten werden repariert', () => {
+      if (i) return true;
+      const bad = {
+        name: '',
+        members: [{ id: 'a', name: 'Anna', role: 'Mama' }, null, 'x', { name: 'Ohne ID' }],
+        tasks: 5,
+        events: null,
+        shop: [{ title: 'Milch' }],
+        coll: { geraete: 'kaputt' },
+        notes: 'x',
+        meals: {}
+      };
+      migrate(bad);
+      const ok1 =
+        bad.name === 'Unser Haushalt' &&
+        bad.members.length === 2 &&
+        bad.members.every(m => m.id && m.role) &&
+        Array.isArray(bad.tasks) &&
+        Array.isArray(bad.events) &&
+        bad.shop[0].id &&
+        Array.isArray(bad.coll.geraete) &&
+        Array.isArray(bad.notes) &&
+        Array.isArray(bad.meals);
+      // mit dem reparierten Haushalt lässt sich jede Seite anzeigen
+      const S0 = S;
+      S = bad;
+      let ok2 = true;
+      try {
+        for (const r of ['start', 'aufgaben', 'kalender', 'einkauf', 'zuhause', 'einstellungen']) go(r);
+      } catch (e) {
+        ok2 = false;
+      } finally {
+        S = S0;
+        go('start');
+      }
+      const n0 = ERRS.length;
+      softError('Testfehler');
+      return ok1 && ok2 && ERRS.length === Math.min(20, n0 + 1) && typeof rescueData() === 'string';
+    });
     step('Gemeinsamer Haushalt: Abgleich hängt nicht bei schwachem Netz', () => {
       if (i) return true;
       // fetch kurz ersetzen: prüfen, dass jede Anfrage ein Abbruch-Signal und ein Zeitlimit hat

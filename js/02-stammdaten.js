@@ -25,14 +25,15 @@ const REP_E = [
   ['yearly', 'Jährlich']
 ];
 const REPL = Object.fromEntries([...REP_T, ...REP_E]);
+// Termin-Farben: dunkel genug für weiße Schrift (Kontrast mindestens 4,5 : 1)
 const ET = {
-  familie: ['Familie', '#0A7AFF'],
-  arzt: ['Arzttermin', '#F0365E'],
-  geburtstag: ['Geburtstag', '#E8900C'],
-  schule: ['Schule & Kita', '#A04FD9'],
-  freizeit: ['Freizeit', '#28A745'],
-  muell: ['Müllabfuhr', '#7C7C85'],
-  feiertag: ['Feiertag', '#E5352B']
+  familie: ['Familie', '#0066D6'],
+  arzt: ['Arzttermin', '#D4204A'],
+  geburtstag: ['Geburtstag', '#B25E00'],
+  schule: ['Schule & Kita', '#8A3CC2'],
+  freizeit: ['Freizeit', '#1E7E34'],
+  muell: ['Müllabfuhr', '#636368'],
+  feiertag: ['Feiertag', '#C4261D']
 };
 /* Darstellung: auto (wie das Handy), hell oder dunkel. Gilt pro Gerät. */
 let THEME = 'auto';

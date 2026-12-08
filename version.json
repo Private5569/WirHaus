@@ -1,12 +1,11 @@
 {
-  "version": "0.9.2",
+  "version": "0.9.3",
   "datum": "2026-12-08",
   "neu": [
-    "Essensplan: 97 Gerichte aus 12 Küchen der Welt – türkisch, indisch, griechisch, georgisch, bulgarisch und mehr",
-    "Lieblingsküchen wählen und Rezept dazu suchen (mit Thermomix auf Cookidoo)",
-    "Kinder können keine Haushalts-Einstellungen mehr ändern",
-    "Englisch und Türkisch: viele fehlende Texte ergänzt",
-    "Gemeinsamer Haushalt: hängt nicht mehr bei schwachem Netz",
-    "Einladungscode beim Start besser sichtbar"
+    "Besser lesbar: stärkere Farben bei Terminen, Zählern und Hinweisen",
+    "Größere Schrift in der unteren Leiste",
+    "Sicherheitsnetz: beschädigte Daten repariert die App selbst",
+    "Falls die App doch nicht startet: Rettungs-Bildschirm zum Sichern der Daten",
+    "Freundliche Meldung statt stillem Hängen, wenn etwas schiefgeht"
   ]
 }
