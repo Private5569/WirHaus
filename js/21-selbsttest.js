@@ -2225,6 +2225,16 @@ function runSelfTest() {
       render();
       return before === all && before > 0 && after === 0 && gone && k1 && k2 && k3 && fresh;
     });
+    step('Testserver: nur mit ?ns=beta…, Einladung bleibt im selben Modus', () => {
+      const c = h.cloud;
+      h.cloud = { code: 'ABCD2345' };
+      const l = joinLink();
+      h.cloud = c;
+      const same = SB_STAGING === /^beta/.test(NS);
+      return same && (SB_STAGING
+        ? SB_URL.includes('uhcsahcnfpdwesisgrfa') && l.includes('ns=' + NS + '&code=') && document.documentElement.classList.contains('staging')
+        : SB_URL.includes('olkuoeowlojhlctvjfdk') && !l.includes('ns=') && !document.documentElement.classList.contains('staging'));
+    });
     step('Ehrliche Leerzustände: leere Einkaufsliste und Tag ohne Aufgaben', () => {
       const shop = h.shop,
         tasks = h.tasks,

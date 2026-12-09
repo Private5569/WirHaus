@@ -165,7 +165,8 @@ function pushBlock() {
   const p = pushInfo(),
     note = t => `<p class="note" style="margin:0">${t}</p>`;
   let inner;
-  if (!IS_ONLINE_SITE)
+  if (SB_STAGING) inner = note('Im Testmodus gibt es keine Mitteilungen aufs Handy (der Testserver verschickt keine).');
+  else if (!IS_ONLINE_SITE)
     inner = note('Mitteilungen aufs Handy gibt es in der Online-App: private5569.github.io/WirHaus');
   else if (!pushCan())
     inner = note(

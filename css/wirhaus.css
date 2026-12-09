@@ -2860,6 +2860,23 @@ label.btn {
   margin: 6px 0;
 }
 
+/* Testmodus (?ns=beta…, 16-gemeinsamer-haushalt.js): schmales Band oben, damit niemand Test- und echte Daten verwechselt */
+.staging body::before {
+  content: 'Testmodus · Testserver';
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: 2px 10px;
+  border-radius: 0 0 8px 8px;
+  background: #a05a00; /* festes dunkles Amber: weiße Schrift hat so in hell und dunkel genug Kontrast (5,3:1) */
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 /* Erste Schritte (36-erste-schritte.js) */
 .first-steps {
   margin-bottom: 16px;

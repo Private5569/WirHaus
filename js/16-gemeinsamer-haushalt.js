@@ -3,8 +3,12 @@
 
 // Jeder Haushalt = 1 JSON-Dokument + geheimer Schlüssel. Zugriff nur über geprüfte Datenbank-Funktionen.
 // Offline zuerst: lokal speichern, dann abgleichen. Konflikte: Drei-Wege-Zusammenführung pro Eintrag (id).
-const SB_URL = 'https://olkuoeowlojhlctvjfdk.supabase.co',
-  SB_KEY = 'sb_publishable_C3TyBh8Cqqt0mqQD8DKMng_LElQBq6n';
+// Testserver für Benutzertests (Phase 8, docs/forschung/TESTPLAN.md §2): Wer die App mit ?ns=beta… öffnet, hat einen
+// eigenen Speicherbereich UND spricht mit dem getrennten Supabase-Projekt „wirhaus-test“. So können sich Test- und
+// echte Daten nie vermischen. Beide Schlüssel sind öffentliche „publishable“ Schlüssel (kein Geheimnis).
+const SB_STAGING = /^beta/.test(NS);
+const SB_URL = SB_STAGING ? 'https://uhcsahcnfpdwesisgrfa.supabase.co' : 'https://olkuoeowlojhlctvjfdk.supabase.co',
+  SB_KEY = SB_STAGING ? 'sb_publishable_VMUJQPjCLpJgfN_YkgN6Ig_2m6ythC1' : 'sb_publishable_C3TyBh8Cqqt0mqQD8DKMng_LElQBq6n';
 const LOCALK = ['me', 'welcome', 'cloud', 'demo'];
 const J = JSON.stringify,
   jeq = (a, b) => J(a) === J(b),
@@ -414,7 +418,10 @@ async function joinHousehold(code) {
   return h;
 }
 const fmtCode = c => (c ? c.slice(0, 4) + '-' + c.slice(4) : '');
-const joinLink = () => `https://private5569.github.io/WirHaus/?code=${S.cloud.code}`;
+// Testmodus gut sichtbar kennzeichnen (Band oben, siehe css „Testmodus“)
+if (SB_STAGING) document.documentElement.classList.add('staging');
+// Im Testmodus führt auch die Einladung in den Testmodus (sonst landete die eingeladene Person auf dem echten Server)
+const joinLink = () => `https://private5569.github.io/WirHaus/?${SB_STAGING ? 'ns=' + NS + '&' : ''}code=${S.cloud.code}`;
 const joinText = () =>
   `Komm in unser WirHaus „${S.name}“! 🏠 Dort teilen wir Aufgaben, Termine und die Einkaufsliste. Einfach antippen: ${joinLink()} – oder in WirHaus den Code ${fmtCode(S.cloud.code)} eingeben.`;
 function withCloud(fn) {

@@ -1,9 +1,7 @@
 {
-  "version": "1.4.1",
+  "version": "1.4.2",
   "datum": "2026-12-09",
   "neu": [
-    "Die rote Zahl an der Glocke zeigt jetzt nur noch Neues. Einmal hineinschauen, dann ist sie weg.",
-    "Eine leere Einkaufsliste heißt jetzt ehrlich leer und nicht mehr alles eingekauft.",
-    "Die Karte Erste Schritte ist kürzer, damit euer Tag sofort sichtbar bleibt."
+    "Testmodus: Mit dem Test-Link läuft WirHaus auf einem eigenen Testserver, getrennt von echten Daten."
   ]
 }

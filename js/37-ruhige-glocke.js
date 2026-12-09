@@ -81,5 +81,10 @@ A.bell = el => {
 // ============================================================
 I18N.en['Benachrichtigungen'] = I18N.en['Benachrichtigungen'] || 'Notifications';
 I18N.tr['Benachrichtigungen'] = I18N.tr['Benachrichtigungen'] || 'Bildirimler';
+// (Text aus 17-erinnerungen.js, Testmodus)
+I18N.en['Im Testmodus gibt es keine Mitteilungen aufs Handy (der Testserver verschickt keine).'] =
+  'Test mode has no phone notifications (the test server does not send any).';
+I18N.tr['Im Testmodus gibt es keine Mitteilungen aufs Handy (der Testserver verschickt keine).'] =
+  'Test modunda telefona bildirim yok (test sunucusu göndermez).';
 I18P.en.push([/^Benachrichtigungen, (\d+) neu$/, (m, n) => `Notifications, ${n} new`]);
 I18P.tr.push([/^Benachrichtigungen, (\d+) neu$/, (m, n) => `Bildirimler, ${n} yeni`]);
