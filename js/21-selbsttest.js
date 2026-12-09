@@ -4,8 +4,9 @@
 let LASTTEST = null;
 function runSelfTest() {
   const t0 = performance.now(),
-    bk = { store: STORE, s: S, route: ROUTE, filter: FILTER, cal: CAL, calf: new Set(CALF) };
+    bk = { store: STORE, s: S, route: ROUTE, filter: FILTER, cal: CAL, calf: new Set(CALF), start: START };
   TEST = true;
+  START = startDefault(); // eigene Startseiten-Anordnung des Geräts nicht stören
   const rows = [];
   const click = sel => {
     const el = view.querySelector(sel) || document.querySelector(sel);
@@ -1622,6 +1623,65 @@ function runSelfTest() {
       navGo('start');
       return a && ROUTE === 'start' && goPlain === go;
     });
+    // --- Startseite selbst gestalten (23-startseite.js) ---
+    const startIds = () => [...view.querySelectorAll('#start-dash .wg')].map(x => x.dataset.wg);
+    step('Startseite: Kacheln in Standard-Reihenfolge', () => {
+      START = startDefault();
+      go('start');
+      const ids = startIds(),
+        order = ids.every((id, i) => i === 0 || START.order.indexOf(ids[i - 1]) < START.order.indexOf(id));
+      return order && ids.includes('heute') && ids.includes('wir') && !ids.includes('woche') && !!view.querySelector('#start-today');
+    });
+    step('Startseite: Bearbeiten sperrt Antippen, „–“ blendet aus', () => {
+      START = startDefault();
+      go('start');
+      click('[data-act="start-edit"]');
+      const editing = START_EDIT && view.querySelector('#start-dash').classList.contains('editing');
+      click('#start-dash [data-act="qadd"]'); // darf im Bearbeiten-Modus nichts öffnen
+      const blocked = ovl.hidden;
+      click('#start-dash [data-act="start-hide"][data-id="wir"]');
+      const hidden = !startIds().includes('wir') && START.off.includes('wir') && START_EDIT;
+      click('[data-act="start-done"]');
+      const done = !START_EDIT && !view.querySelector('#start-dash').classList.contains('editing');
+      return editing && blocked && hidden && done;
+    });
+    step('Startseite: Fenster mit Schaltern und Pfeilen', () => {
+      START = startDefault();
+      go('start');
+      A['start-sheet']();
+      const rows = sheet.querySelectorAll('.start-row').length === WIDGETS.length;
+      const sw = sheet.querySelector('[data-start-toggle="woche"]');
+      sw.checked = true;
+      sw.dispatchEvent(new Event('change', { bubbles: true }));
+      const shown = startIds().includes('woche');
+      // Einkauf ganz nach oben schieben
+      while (START.order[0] !== 'einkauf') click('#sheet [data-act="start-up"][data-id="einkauf"]');
+      const first = startIds()[0] === 'einkauf';
+      const upOff = sheet.querySelector('[data-act="start-up"][data-id="einkauf"]').disabled;
+      click('#sheet [data-act="start-reset"]');
+      const reset = JSON.stringify(START) === JSON.stringify(startDefault()) && !startIds().includes('woche');
+      closeSheet();
+      return rows && shown && first && upOff && reset;
+    });
+    step('Startseite: Zusatz-Kacheln zeigen etwas', () => {
+      START = { order: startDefault().order, off: [] };
+      go('start');
+      const ok = ['woche', 'essen', 'pinnwand'].every(id => view.querySelector(`[data-wg="${id}"] .card`)) && !view.textContent.includes('Hoppla');
+      START = startDefault();
+      go('start');
+      return ok;
+    });
+    step('Startseite: beschädigte Anordnung wird repariert', () => {
+      const a = startNormalize({ order: ['heute', 'gibtsnicht', 'heute', 5], off: 'kaputt' }),
+        b = startNormalize(null);
+      return (
+        a.order.length === WIDGETS.length &&
+        a.order[0] === 'heute' &&
+        !a.order.includes('gibtsnicht') &&
+        a.off.includes('woche') &&
+        JSON.stringify(b) === JSON.stringify(startDefault())
+      );
+    });
     step('Speichern und Laden', () => {
       const j = JSON.stringify(h);
       return JSON.stringify(JSON.parse(j)) === j;
@@ -1641,6 +1701,8 @@ function runSelfTest() {
   FILTER = bk.filter;
   CAL = bk.cal;
   CALF = bk.calf;
+  START = bk.start;
+  START_EDIT = false;
   TEST = false;
   closeSheet();
   $('#toast').hidden = true;

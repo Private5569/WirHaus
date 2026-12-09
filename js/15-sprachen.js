@@ -636,7 +636,36 @@ const I18W = {
   ['Anders teilen (SMS, Mail …)', 'Share another way (text, email …)', 'Başka yolla paylaş (SMS, e-posta …)'],
   ['Anders teilen …', 'Share another way …', 'Başka yolla paylaş …'],
   ['Auf die Pinnwand gelegt', 'Pinned to the board', 'Panoya asıldı'],
-  ['Die Liste ist leer', 'The list is empty', 'Liste boş']
+  ['Die Liste ist leer', 'The list is empty', 'Liste boş'],
+  // Startseite gestalten
+  ['Startseite', 'Home screen', 'Ana ekran'],
+  ['Startseite gestalten', 'Customise home screen', 'Ana ekranı düzenle'],
+  ['Startseite anpassen', 'Customise home screen', 'Ana ekranı düzenle'],
+  ['Ziehen zum Verschieben', 'Drag to move', 'Taşımak için sürükle'],
+  ['Kachel', 'Tile', 'Kutucuk'],
+  ['Fertig', 'Done', 'Bitti'],
+  ['Wie am Anfang', 'Reset', 'Başlangıçtaki gibi'],
+  ['Schnell eintragen', 'Quick add', 'Hızlı ekle'],
+  ['Knöpfe für Aufgabe, Termin und Einkauf', 'Buttons for task, appointment and shopping', 'Görev, randevu ve alışveriş düğmeleri'],
+  ['Nächster Termin', 'Next appointment', 'Sonraki randevu'],
+  ['Mit Countdown bis zum Beginn', 'With a countdown to the start', 'Başlangıca geri sayımla'],
+  ['Wichtige Hinweise', 'Important notices', 'Önemli uyarılar'],
+  ['Was gerade eure Aufmerksamkeit braucht', 'What needs your attention right now', 'Şu an dikkatinizi gerektirenler'],
+  ['Aufgaben, Termine und Essen von heute', 'Today’s tasks, appointments and meals', 'Bugünün görevleri, randevuları ve yemeği'],
+  ['Wer hat was offen, wer ist unterwegs', 'Who has what open, who is away', 'Kimin neyi açık, kim dışarıda'],
+  ['Was gerade fehlt', 'What is missing right now', 'Şu an eksik olanlar'],
+  ['Demnächst', 'Coming up', 'Yakında'],
+  ['Die nächsten Termine der kommenden 14 Tage', 'Appointments in the next 14 days', 'Önümüzdeki 14 günün randevuları'],
+  ['Keine Termine in den nächsten 14 Tagen.', 'No appointments in the next 14 days.', 'Önümüzdeki 14 günde randevu yok.'],
+  ['Essen der nächsten Tage', 'Meals for the next days', 'Önümüzdeki günlerin yemekleri'],
+  ['Was es heute, morgen und übermorgen gibt', 'What’s on today, tomorrow and the day after', 'Bugün, yarın ve öbür gün ne var'],
+  ['Noch offen – antippen', 'Not planned yet – tap', 'Henüz yok – dokun'],
+  ['Die neuesten Zettel für alle', 'The latest notes for everyone', 'Herkes için en yeni notlar'],
+  ['Noch nichts angepinnt.', 'Nothing pinned yet.', 'Henüz bir şey asılmadı.'],
+  ['gerade nichts zu zeigen', 'nothing to show right now', 'şu an gösterilecek bir şey yok'],
+  ['Startseite wie am Anfang', 'Home screen reset', 'Ana ekran sıfırlandı'],
+  ['Tipp: Auf der Startseite eine Kachel gedrückt halten, dann könnt ihr sie mit dem Finger verschieben – wie beim iPhone.', 'Tip: press and hold a tile on the home screen, then drag it with your finger – just like on an iPhone.', 'İpucu: Ana ekranda bir kutucuğa basılı tutun, sonra parmağınızla taşıyın – iPhone’daki gibi.'],
+  ['Ziehen zum Verschieben · „–“ blendet aus', 'Drag to move · “–” hides a tile', 'Taşımak için sürükle · „–“ gizler']
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;

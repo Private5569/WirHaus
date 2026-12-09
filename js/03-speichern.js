@@ -255,7 +255,10 @@ function migrate(h) {
     m.role = m.role || 'Partner/in';
   }
   for (const t of h.tasks) t.title = String(t.title || 'Aufgabe');
-  for (const e of h.events) e.title = String(e.title || 'Termin');
+  for (const e of h.events) {
+    e.title = String(e.title || 'Termin');
+    if (e.time && !/^\d\d:\d\d$/.test(e.time)) e.time = ''; // kaputte Uhrzeit → ganztags
+  }
   for (const m of h.members || []) {
     let i = OLDCOLORS.indexOf(m.color);
     if (i < 0) i = EARTHCOLORS.indexOf(m.color);

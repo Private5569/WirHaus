@@ -2437,3 +2437,126 @@ label.btn {
   .zbig .resp-row { grid-template-columns: 1fr; gap: 4px; }
   .zbig #sh-title { overflow-wrap: break-word; hyphens: auto; }
 }
+
+/* ===== Startseite selbst gestalten (js/23-startseite.js) ===== */
+/* Kacheln im Raster: voll = ganze Breite, breit = am PC zwei Spalten, klein = eine Spalte */
+#start-dash .wg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#start-dash .wg > .card { flex: 1; margin: 0; }
+#start-dash .wg > .qrow,
+#start-dash .wg > .live,
+#start-dash .wg > .hint { margin: 0; }
+.wg-voll { grid-column: 1/-1; }
+@media (min-width: 760px) { .wg-breit { grid-column: 1/-1; } }
+@media (min-width: 1180px) { .wg-breit { grid-column: span 2; } }
+
+/* „Startseite anpassen“ unten */
+.start-edit-link { display: block; margin: 20px auto 0; color: var(--muted); }
+.editing .start-edit-link { display: none; }
+
+/* Leiste oben im Bearbeiten-Modus */
+.start-bar { display: none; }
+.editing .start-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 8px);
+  z-index: 20;
+  margin: 0 0 14px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid var(--glassB);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+}
+.start-bar span { flex: 1; min-width: 0; font-size: 14.5px; color: var(--muted); }
+
+/* „–“ zum Ausblenden (nur im Bearbeiten-Modus) */
+.wg-minus { display: none; }
+.editing .wg-minus {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #8e8e93;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Wackeln wie beim iPhone. „rotate“ statt „transform“, damit Ziehen und Gleiten (transform) frei bleiben */
+@keyframes wg-wiggle {
+  0%, 100% { rotate: -0.6deg; }
+  50% { rotate: 0.6deg; }
+}
+.editing .wg {
+  animation: wg-wiggle 0.32s ease-in-out infinite;
+  touch-action: none;
+  cursor: grab;
+}
+.editing .wg:nth-child(even) { animation-delay: -0.16s; }
+.editing .wg > :not(.wg-minus) { pointer-events: none; } /* Inhalte sind beim Gestalten nicht antippbar */
+
+/* Die Kachel, die gerade gezogen wird */
+.editing .wg.wg-drag {
+  animation: none;
+  z-index: 30;
+  scale: 1.04;
+  opacity: 0.95;
+  pointer-events: none;
+  cursor: grabbing;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.22));
+}
+
+/* Platzhalter für Kacheln, die gerade nichts zeigen (nur beim Gestalten sichtbar) */
+.wg-leer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  border: 2px dashed var(--border);
+  box-shadow: none;
+}
+.wg-leer small { display: block; font-weight: 500; font-size: 13px; }
+
+/* Ohne Bewegung (Bedienungshilfen): kein Wackeln, dafür ein gestrichelter Rahmen */
+@media (prefers-reduced-motion: reduce) {
+  .editing .wg { animation: none; outline: 2px dashed var(--border); outline-offset: 4px; border-radius: 26px; }
+}
+
+/* Fenster „Startseite gestalten“ */
+.start-rows { display: grid; gap: 2px; }
+.start-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.start-row .sw { min-width: 0; }
+.start-move { display: flex; gap: 4px; }
+.start-move .ib { width: 36px; height: 36px; font-size: 17px; font-weight: 800; }
+.start-move .ib:disabled { opacity: 0.3; }
+
+/* Kachel „Pinnwand“ */
+.pin-note { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.pin-note:last-child { border-bottom: 0; }
+.pin-note b { display: block; }
+.pin-note span { display: block; color: var(--muted); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Uhrzeit-Feld in Terminzeilen: zu langer Text (z. B. beschädigte Daten) wird abgeschnitten statt überzustehen */
+.eb { max-width: 96px; overflow: hidden; }
+.eb b, .eb small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

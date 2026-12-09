@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '0.9.6';
+const APP_VERSION = '0.9.7';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -207,6 +207,7 @@ P.einstellungen = () => {
      .map(([v, l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${THEME === v}">${l}</button>`)
      .join('')}</div>
    <p class="grp" style="margin:16px 0 0">Schriftgröße</p>${zoomSeg()}
+   <p class="grp" style="margin:16px 0 6px">Startseite</p><button class="btn sec2" data-act="start-sheet">${ic('house')}Startseite gestalten</button>
    <label class="fld" style="margin-top:16px" data-notr>Sprache · Language · Dil<select data-change="lang">${LANGS.map(([k, l]) => `<option value="${k}" ${LANG === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
    <label class="fld" style="margin-top:16px">Feiertage im Kalender<select data-change="land">${LANDS.map(([k, l]) => `<option value="${k}" ${(st.land || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></section>
 

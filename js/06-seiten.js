@@ -2,76 +2,26 @@
 // Start, Aufgaben, Kalender, Einkauf und Mein Zuhause.
 
 const P = {};
+// Startseite: oben Begrüßung und Hinweise, darunter die Kacheln (selbst gestaltbar, siehe 23-startseite.js)
 P.start = () => {
-  const t = TODAY(),
-    me = member(S.me),
-    h = new Date().getHours();
-  const today = S.tasks
-    .filter(x => !x.done && x.due && x.due <= t)
-    .sort((a, b) => a.due.localeCompare(b.due));
-  const shop = S.shop.filter(x => !x.done);
-  const occ = occurrences(t, addDays(t, 60)),
-    evToday = occ.filter(o => o.date === t && o.ev.type !== 'feiertag'),
-    rem = myReminders();
-  const urgent = rem.filter(r => r.k === 'warn').length;
-  const face = m => {
-    const ts = S.tasks.filter(x => !x.done && x.who === m.id && x.due && x.due <= t),
-      away = isAway(m, t);
-    return `<button class="face ${away ? 'away' : ''}" style="--c:${esc(m.color)}" data-act="person-tasks" data-id="${esc(m.id)}"><span class="big">${esc(m.name.slice(0, 1).toUpperCase())}</span><span class="fb"><span class="fn">${esc(m.name)}${m.id === S.me ? ' (ich)' : ''}</span><span class="fs">${away ? 'Unterwegs' : ts.length ? ts.length + ' offen' : 'Heute frei'}${kidStar(m)}</span></span></button>`;
-  };
+  const c = startData(),
+    h = new Date().getHours(),
+    n = c.today.length;
   const welcome = () => {
     if (!S.welcome) return '';
     const others = active().filter(m => m.id !== S.me && m.role !== 'Kind'),
       mu = S.events.some(e => e.type === 'muell'),
       wb = 'background:#fff;color:#0A5BD6';
-    return `<section class="card welcome"><div class="sec"><h2>Willkommen zuhause${me ? ', ' + esc(me.name) : ''}!</h2><button class="ib" data-act="welcome-close" aria-label="Schließen">${ic('x')}</button></div>
+    return `<section class="card welcome"><div class="sec"><h2>Willkommen zuhause${c.me ? ', ' + esc(c.me.name) : ''}!</h2><button class="ib" data-act="welcome-close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="m" style="margin:2px 0 14px">Das ist eure Startseite. ${(n => (n ? `${n} ${n > 1 ? 'Aufgaben sind' : 'Aufgabe ist'} schon fair verteilt` : 'Noch keine Aufgaben – entscheidet gemeinsam im Familienrat (Aufgaben → ⋯), was ihr braucht'))(S.tasks.filter(x => !x.done).length)}${mu ? ', die Müllabfuhr steht im Kalender' : ''}.</p>
   <p style="margin:0 0 10px;font-weight:800">Jetzt gemeinsam starten</p><div class="acts stack">${others.length ? others.map(m => `<button class="btn" style="${wb}" data-act="ob-invite" data-id="${esc(m.id)}">${ic('mail')}${esc(m.name)} einladen</button>`).join('') : `<button class="btn" style="${wb}" data-act="invite">${ic('mail')}Jemanden einladen</button>`}<button class="btn" style="background:rgba(255,255,255,.18);color:#fff" data-act="welcome-close">Später</button></div></section>`;
   };
-  const nowHM =
-    String(new Date().getHours()).padStart(2, '0') + ':' + String(new Date().getMinutes()).padStart(2, '0');
-  const nx = occ.find(o => o.ev.time && (o.date > t || (o.date === t && o.ev.time >= nowHM)));
-  const live = () => {
-    if (!nx) return '';
-    const e = nx.ev,
-      [hh, mm] = e.time.split(':').map(Number),
-      now = new Date(),
-      mins = nx.date === t ? hh * 60 + mm - (now.getHours() * 60 + now.getMinutes()) : null;
-    const cd =
-      mins == null
-        ? dayLabel(nx.date)
-        : mins < 60
-          ? 'in ' + mins + ' Min'
-          : 'in ' + Math.floor(mins / 60) + ':' + String(mins % 60).padStart(2, '0');
-    const who =
-      e.members && e.members.length
-        ? e.members.map(mName).filter(Boolean).map(esc).join(', ')
-        : esc((ET[e.type] || ET.familie)[0]);
-    return `<button class="live" ${e.auto ? 'data-act="noop"' : `data-act="edit-event" data-id="${esc(e.id)}"`} aria-label="Nächster Termin: ${esc(e.title)} ${esc(cd)}"><span class="li" style="background:${evColor(e)}">${ic('cal')}</span><span class="lt"><b>${esc(e.title)}</b><span>${who} · ${esc(e.time)}</span></span><span class="lc">${esc(cd)}</span>${mins != null ? `<span class="lb"><i style="width:${Math.max(6, Math.min(96, 100 - mins / 7.2))}%"></i></span>` : ''}</button>`;
-  };
-  const evT = evToday.filter(o => o !== nx);
-  const shopTxt = shop.length
-    ? shop
-        .slice(0, 3)
-        .map(x => esc(x.title))
-        .join(', ') + (shop.length > 3 ? ` und ${shop.length - 3} weitere` : '')
-    : 'Alles da – nichts fehlt.';
-  return `<h1>${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'}${me ? ', ' + esc(me.name) : ''}</h1>
- <p class="sub">${WD[new Date().getDay()]}, ${fmtDate(t)} · ${today.length ? `heute ${today.length} ${today.length > 1 ? 'Aufgaben' : 'Aufgabe'}` : 'heute alles erledigt'}</p>
+  return `<h1>${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'}${c.me ? ', ' + esc(c.me.name) : ''}</h1>
+ <p class="sub">${WD[new Date().getDay()]}, ${fmtDate(c.t)} · ${n ? `heute ${n} ${n > 1 ? 'Aufgaben' : 'Aufgabe'}` : 'heute alles erledigt'}</p>
  ${S.demo ? `<button class="hint demo" data-act="ob-open">${ic('house')}<span>Das ist eine Beispielfamilie. <u>Euren eigenen Haushalt einrichten</u> – dauert 2 Minuten.</span>${ic('right')}</button>` : ''}
  ${welcome()}
  ${S.demo ? '' : installBanner() || helpHint()}
- <div class="qrow" role="group" aria-label="Schnell eintragen"><button class="qb" data-act="qadd" data-k="task">${ic('plus')}Aufgabe</button><button class="qb" data-act="new-event" data-d="${t}">${ic('plus')}Termin</button><button class="qb" data-act="qadd" data-k="shop">${ic('plus')}Einkauf</button></div>
- ${live()}
- ${urgent ? `<button class="hint" data-act="bell">${ic('alert')}<span>${urgent} ${urgent > 1 ? 'Dinge brauchen' : 'Sache braucht'} eure Aufmerksamkeit</span>${ic('right')}</button>` : ''}
- <div class="dash">
-  <section class="card span2" id="start-today"><div class="sec"><h2>Heute</h2><button class="link" data-nav="aufgaben">Alle Aufgaben</button></div>
-   ${(m => `<button class="mealrow" data-act="meal" data-d="${t}"><span class="ti t2">${ic('food')}</span><span class="tmain"><span class="m">Heute gibt’s</span><span class="t">${m ? esc(m.title) : 'Noch nichts geplant – antippen'}</span></span>${ic('right')}</button>`)(mealOn(t))}
-   ${evT.map(evRow).join('')}<div class="rows">${today.slice(0, 6).map(taskRow).join('') || (evT.length ? '' : empty('Alles erledigt. Schön!'))}</div>${today.length > 6 ? `<button class="link" data-nav="aufgaben">+ ${today.length - 6} weitere</button>` : ''}</section>
-  <section class="fam card" aria-label="Wir heute"><div class="sec"><h2>Wir heute</h2>${kidsList().length && starsOn() ? `<button class="link" data-act="rewards">⭐ Belohnungen</button>` : `<button class="link" data-act="invite">+ Einladen</button>`}</div>
-   <div class="faces" id="who-today">${active().map(face).join('')}</div></section>
-  <button class="card shopsum" data-nav="einkauf"><span class="ti t2">${ic('cart')}</span><span class="tmain"><span class="t">Einkaufsliste${shop.length ? ` · ${shop.length}` : ''}</span><span class="m">${shopTxt}</span></span>${ic('right')}</button>
- </div>`;
+ ${startDash(c)}`;
 };
 
 P.aufgaben = () => {

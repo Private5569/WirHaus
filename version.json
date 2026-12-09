@@ -1,11 +1,9 @@
 {
-  "version": "0.9.6",
+  "version": "0.9.7",
   "datum": "2026-12-09",
   "neu": [
-    "Teilen mit WirHaus: Rezepte oder Listen aus anderen Apps direkt übernehmen (Android)",
-    "Einkaufsliste per WhatsApp, SMS oder Mail teilen",
-    "Schriftgröße einstellbar: Normal, Groß, Sehr groß",
-    "Sanfte Seitenwechsel und kurzes Vibrieren beim Abhaken",
-    "Installieren mit Vorschaubildern wie im App Store"
+    "Startseite selbst gestalten wie beim iPhone: Kachel gedrückt halten, verschieben, ausblenden",
+    "Neue Kacheln zum Hinzufügen: Demnächst, Essen der nächsten Tage, Pinnwand",
+    "Auch ohne Ziehen: Einstellungen → Startseite gestalten"
   ]
 }
