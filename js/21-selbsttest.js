@@ -2157,6 +2157,46 @@ function runSelfTest() {
       STORE.current = cur;
       return notShared && missing && sheetOpen && refused && given && closed && noAskInTest;
     });
+    step('Erste Schritte: Karte nur für neue Haushalte, Fortschritt aus eigenen Daten, ausblendbar', () => {
+      const cur = STORE.current,
+        had = h.settings.firstSteps,
+        demo = h.demo,
+        tasks = h.tasks,
+        shop = h.shop,
+        events = h.events;
+      STORE.current = 'own';
+      h.demo = false;
+      delete h.settings.firstSteps;
+      go('start');
+      const oldHidden = !document.getElementById('first-steps'); // bestehende Haushalte: keine Karte
+      h.settings.firstSteps = { since: T };
+      h.tasks = tasks.map(x => ({ ...x, done: false, doneAt: '' }));
+      h.shop = [];
+      h.events = events.filter(e => !OWN_EVENT(e));
+      go('start');
+      const card = document.getElementById('first-steps');
+      const fresh = !!card && firstList(h).every(s => !s.ok) && card.querySelectorAll('.row').length === firstList(h).length;
+      h.shop = [{ id: uid(), title: 'Milch', qty: '', cat: 'Sonstiges', done: false }];
+      const learned = firstList(h).find(s => s.id === 'einkauf').ok;
+      go('start');
+      const shown = /1 von/.test(document.getElementById('first-steps').textContent);
+      h.settings.firstSteps.since = addDays(T, -FIRST_DAYS - 1);
+      const expires = !firstOn(h);
+      h.settings.firstSteps.since = T;
+      click('[data-act="first-off"]');
+      const off = h.settings.firstSteps.off === true && !document.getElementById('first-steps');
+      go('einstellungen');
+      const trust = !!document.getElementById('trust-card') && /kein Tracking/.test(document.getElementById('trust-card').textContent);
+      h.tasks = tasks;
+      h.shop = shop;
+      h.events = events;
+      h.demo = demo;
+      if (had) h.settings.firstSteps = had;
+      else delete h.settings.firstSteps;
+      STORE.current = cur;
+      go('start');
+      return oldHidden && fresh && learned && shown && expires && off && trust;
+    });
     // --- Prüfungs-Runde: Mengen, ältere Erledigte, Rückblick nach Pause, Kalender wischen ---
     step('Einkauf: Menge mit − / + ändern', () => {
       const ok1 =

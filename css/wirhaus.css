@@ -2855,3 +2855,8 @@ label.btn {
 .consent-list li {
   margin: 6px 0;
 }
+
+/* Erste Schritte (36-erste-schritte.js) */
+.first-steps {
+  margin-bottom: 16px;
+}

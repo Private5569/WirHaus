@@ -1,9 +1,8 @@
 {
-  "version": "1.3.2",
+  "version": "1.4.0",
   "datum": "2026-12-09",
   "neu": [
-    "Mehr Datenschutz: Bevor ein Haushalt geteilt wird, fragt WirHaus jetzt ausdrücklich nach eurer Zustimmung.",
-    "Die Datenschutzerklärung ist aktualisiert und erklärt genauer, welche Daten wo liegen.",
-    "Erinnerungen werden fest in Frankfurt (EU) verschickt."
+    "Neu eingerichtete Haushalte bekommen auf der Startseite die Karte „Erste Schritte“: fünf kleine Schritte, mit denen ihr WirHaus in ein paar Minuten kennenlernt. Sie lässt sich jederzeit ausblenden.",
+    "In den Einstellungen steht jetzt kurz und klar, wo eure Daten liegen: keine Werbung, kein Tracking, kein Konto nötig."
   ]
 }
