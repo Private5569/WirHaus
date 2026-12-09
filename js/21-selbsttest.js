@@ -1998,6 +1998,59 @@ function runSelfTest() {
       h.coll.geraete = h.coll.geraete.filter(x => x !== g);
       return ok1;
     });
+    // --- Flüssig (32-fluessig.js): abgeglichene Seite muss genau der frisch gebauten entsprechen ---
+    step('Flüssig: Abgleich ergibt dieselbe Seite wie neu bauen', () => {
+      const norm = el => {
+        const c = el.cloneNode(true);
+        c.querySelectorAll('details').forEach(d => d.removeAttribute('open'));
+        return c.outerHTML;
+      };
+      const fresh = () => {
+        const tpl = document.createElement('template');
+        const r = ROUTE;
+        tpl.innerHTML = `<div class="view">${r.startsWith('c-') ? collPage(r.slice(2)) : P[r]()}</div>`;
+        return norm(tpl.content.firstElementChild);
+      };
+      let same = true;
+      for (const r of ['start', 'aufgaben', 'kalender', 'einkauf', 'zuhause']) {
+        FILTER = 'alle';
+        go(r);
+        const x = h.tasks.find(y => !y.done);
+        toggleTask(x.id); // Zustand ändern, dann neu zeichnen (Abgleich)
+        render();
+        const a = norm(view.firstElementChild) === fresh();
+        toggleTask(x.id);
+        h.shop.unshift({ id: 'fl-' + r, title: 'Flüssig-Test ' + r, qty: '', cat: 'Sonstiges', done: false });
+        render();
+        const b = norm(view.firstElementChild) === fresh();
+        h.shop = h.shop.filter(y => y.id !== 'fl-' + r);
+        render();
+        const c = norm(view.firstElementChild) === fresh();
+        if (!(a && b && c)) same = false;
+      }
+      return same;
+    });
+    step('Flüssig: unveränderte Zeilen bleiben dieselben (kein Neuaufbau)', () => {
+      FILTER = 'alle';
+      go('aufgaben');
+      const rows = [...view.querySelectorAll('[data-swipe]')];
+      const keep = rows[rows.length - 1],
+        first = rows[0];
+      h.tasks.push({ id: uid(), title: 'Flüssig neu', who: h.me, due: '', prio: 'normal', repeat: 'none', done: false });
+      render();
+      const kept = view.contains(keep) && view.contains(first);
+      h.tasks = h.tasks.filter(t => t.title !== 'Flüssig neu');
+      render();
+      return kept && !view.textContent.includes('Flüssig neu');
+    });
+    step('Flüssig: Kachel „Euer Tag“ und Fenster schließt sofort', () => {
+      go('start');
+      const k = view.querySelector('[data-wg="tag"] .day-brief li');
+      A['task-sort-menu']();
+      const open = !ovl.hidden;
+      closeSheet();
+      return k && open && ovl.hidden && !document.querySelector('.sheet-ghost') && START.order.indexOf('tag') === START.order.indexOf('schnell') + 1;
+    });
     // --- Zeitmaschine (25-zeitmaschine.js) – zuletzt, weil Zurückspringen den Haushalt austauscht ---
     step('Zeitmaschine: sichern, zurückspringen, wieder vorspringen', () => {
       const daily = tmDaily() === false; // im Selbsttest keine automatische Sicherung

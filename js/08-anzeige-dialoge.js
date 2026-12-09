@@ -12,7 +12,9 @@ function render() {
     console.error(err);
     html = `<div class="card"><h1>Hoppla</h1><p>Diese Seite konnte nicht angezeigt werden: ${esc(err.message)}</p><button class="btn" data-nav="start">Zur Startseite</button></div>`;
   }
-  view.innerHTML = `<div class="view">${html}</div>`;
+  // Nur Geändertes austauschen, damit nichts flackert (32-fluessig.js); beim Start noch der einfache Weg
+  if (typeof paintView === 'function') paintView(html, r);
+  else view.innerHTML = `<div class="view">${html}</div>`;
   const navR = r.startsWith('c-')
     ? 'zuhause'
     : r === 'test'

@@ -1,12 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "datum": "2026-12-09",
   "neu": [
-    "Aufgaben nach Bereichen (Küche, Bad, Wäsche …) – wird automatisch erkannt",
-    "Aufgaben sortieren und „Heute geschafft“-Fortschritt",
-    "Kalender mit Wochen- und Tagesansicht",
-    "Mehrere Einkaufslisten, z. B. Drogerie oder Baumarkt",
-    "Neu in Mein Zuhause: Räume mit ihren Geräten",
-    "Startseite: Kachel „Haushalt heute“"
+    "Alles läuft flüssiger: nichts flackert mehr beim Antippen",
+    "Einträge gleiten sanft an ihren neuen Platz",
+    "Abhaken mit kleinem Haken-Effekt",
+    "Fenster gleiten weich auf und zu – nach unten wischen schließt",
+    "Neue Kachel „Euer Tag“: der Tag in ganzen Sätzen"
   ]
 }
