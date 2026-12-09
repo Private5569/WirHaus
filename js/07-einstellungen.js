@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '1.4.3';
+const APP_VERSION = '1.4.4';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -219,6 +219,7 @@ P.einstellungen = () => {
 
  ${g('set-help', 'Hilfe & Feedback')}
   ${feedbackCard()}
+  ${empfehlenKarte()}
   ${learnCard()}
 
  <details class="more"><summary>Für Tester: Testhaushalte und Selbsttest</summary>

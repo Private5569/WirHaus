@@ -2241,6 +2241,14 @@ function runSelfTest() {
       joinFehlerText('Failed to fetch').startsWith('Verbindung hat nicht geklappt') &&
       joinFehlerText(undefined).startsWith('Verbindung') &&
       !!I18N.en[JOIN_GEBREMST] && !!I18N.tr[JOIN_GEBREMST]);
+    step('Weiterempfehlen: fester Text mit Infoseite, keine Haushaltsdaten, nicht für Kinder', () => {
+      const t = empfehlenText(),
+        card = empfehlenKarte(),
+        noData = !t.includes(h.name) && !(h.cloud && h.cloud.code && t.includes(h.cloud.code)) && !/\?(ns|code|ref)=/.test(t);
+      return t.endsWith(EMPFEHLEN_URL) && /ueber\.html$/.test(EMPFEHLEN_URL) && noData &&
+        card.includes('data-act="empfehlen"') && KIDBLOCK.has('empfehlen') && typeof A.empfehlen === 'function' &&
+        !!I18N.en['WirHaus weiterempfehlen'] && !!I18N.tr['Link teilen'];
+    });
     step('Ehrliche Leerzustände: leere Einkaufsliste und Tag ohne Aufgaben', () => {
       const shop = h.shop,
         tasks = h.tasks,

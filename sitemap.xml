@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Seitenliste für Suchmaschinen. Wirkt erst, wenn sie in der Google Search Console / Bing Webmaster Tools eingereicht wird
+     (robots.txt kann unter /WirHaus/ nicht greifen, weil sie nur im Wurzelverzeichnis einer Domain gilt). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://private5569.github.io/WirHaus/ueber.html</loc></url>
+  <url><loc>https://private5569.github.io/WirHaus/installieren.html</loc></url>
+  <url><loc>https://private5569.github.io/WirHaus/datenschutz.html</loc></url>
+</urlset>

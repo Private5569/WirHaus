@@ -1,8 +1,8 @@
 {
-  "version": "1.4.3",
+  "version": "1.4.4",
   "datum": "2026-12-09",
   "neu": [
-    "Mehr Sicherheit: Die App lädt nur noch eigene Dateien und spricht nur mit den WirHaus-Servern.",
-    "Besserer Schutz der Beitrittscodes gegen Durchprobieren."
+    "Neue Infoseite: Was ist WirHaus? Zum Weitergeben an andere Familien.",
+    "Einstellungen: WirHaus weiterempfehlen – ohne Daten aus eurem Haushalt."
   ]
 }
