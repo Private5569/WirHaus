@@ -107,7 +107,17 @@ if (SHARE_IN && h0 !== 'selbsttest') {
   try {
     history.replaceState(null, '', location.pathname + (NS ? '?ns=' + NS : '') + '#start');
   } catch (e) {}
-  if ($('#ob').hidden) setTimeout(() => sharedSheet(SHARE_IN), 200);
+  const ob = $('#ob');
+  if (ob.hidden) setTimeout(() => sharedSheet(SHARE_IN), 200);
+  else {
+    // Erst einrichten, danach den geteilten Text anbieten
+    const mo = new MutationObserver(() => {
+      if (!ob.hidden) return;
+      mo.disconnect();
+      setTimeout(() => sharedSheet(SHARE_IN), 300);
+    });
+    mo.observe(ob, { attributes: true, attributeFilter: ['hidden'] });
+  }
 }
 if (ROUTE === 'laden') wakeFor('laden');
 if (h0 !== 'selbsttest') {
