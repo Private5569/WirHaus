@@ -1918,10 +1918,15 @@ function runSelfTest() {
       h.tasks = h.tasks.filter(y => y !== n);
       return made && shown && auto;
     });
-    step('Startseite: Kachel „Haushalt heute“', () => {
+    step('Startseite: Kachel „Haushalt heute“ (standardmäßig aus, einschaltbar)', () => {
+      go('start');
+      const hidden = START.off.includes('fortschritt') && !view.querySelector('[data-wg="fortschritt"]');
+      START.off = START.off.filter(id => id !== 'fortschritt');
       go('start');
       const k = view.querySelector('[data-wg="fortschritt"] .hh-prog');
-      return k && k.querySelector('.ring') && START.order.indexOf('fortschritt') === START.order.indexOf('hinweise') + 1;
+      const shown = k && k.querySelector('.ring') && START.order.indexOf('fortschritt') === START.order.indexOf('hinweise') + 1;
+      START = startDefault();
+      return hidden && shown;
     });
     // --- Kalender: Woche und Tag (30-kalender-ansichten.js) ---
     step('Kalender: Woche, Tag und zurück zum Monat', () => {
@@ -2050,6 +2055,72 @@ function runSelfTest() {
       const open = !ovl.hidden;
       closeSheet();
       return k && open && ovl.hidden && !document.querySelector('.sheet-ghost') && START.order.indexOf('tag') === START.order.indexOf('schnell') + 1;
+    });
+    step('„Euer Tag“: Fortschritt und ehrlicher Satz, wenn nichts ansteht', () => {
+      const saved = h.tasks;
+      const T = TODAY(),
+        mk = o => Object.assign({ id: uid(), title: 'Tag-Test', who: null, repeat: 'none', done: false }, o);
+      const txt = () => daySentences(startData()).map(s => s[1]);
+      h.tasks = [];
+      const empty = txt().includes('Heute steht keine Aufgabe an.');
+      h.tasks = [mk({ done: true, due: T, doneAt: T })];
+      const allDone = txt().includes('Heute sind alle Aufgaben erledigt.');
+      h.tasks.push(mk({ due: T }), mk({ due: T }));
+      const s = txt();
+      const progress = s.includes('2 Aufgaben stehen heute an.') && s.includes('Schon geschafft: 1 Aufgabe.');
+      h.tasks = saved;
+      return empty && allDone && progress;
+    });
+    step('Startseite: verspätete Scroll-Meldung bricht langes Drücken nicht ab', () => {
+      go('start');
+      const w = view.querySelector('#start-dash .wg');
+      if (!w) return true;
+      const r = w.getBoundingClientRect(),
+        x = r.left + r.width / 2,
+        y = r.top + Math.min(20, r.height / 2);
+      const pe = type => w.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, clientX: x, clientY: y, button: 0 }));
+      pe('pointerdown');
+      const armed = !!HOLD;
+      window.dispatchEvent(new Event('scroll')); // Seite hat sich NICHT bewegt
+      const kept = !!HOLD;
+      holdCancel();
+      return armed && kept && !HOLD && !START_EDIT;
+    });
+    step('Sicherung: Erinnerung nur wenn nötig, Antippen führt zu „Daten sichern“', () => {
+      const T = TODAY(),
+        old = addDays(T, -20),
+        set = h.settings.lastBackup,
+        cloud = h.cloud,
+        demo = h.demo,
+        cur = STORE.current;
+      STORE.current = 'own'; // nur der eigene Haushalt wird erinnert (und hat die Karte „Daten sichern“)
+      h.demo = false;
+      h.cloud = null;
+      h.settings.lastBackup = '';
+      const enough = h.tasks.length + h.events.length + h.shop.length >= BACKUP_MIN_ITEMS;
+      const fresh = backupDue(h, T, T) === null; // gerade erst angefangen
+      const never = backupDue(h, old, T);
+      h.settings.lastBackup = addDays(T, -5);
+      const recent = backupDue(h, old, T) === null;
+      h.settings.lastBackup = addDays(T, -40);
+      const stale = backupDue(h, old, T);
+      h.cloud = { id: 'x' };
+      const shared = backupDue(h, old, T) === null;
+      h.cloud = null;
+      h.settings.lastBackup = '';
+      // In der Glocke (nur Erwachsene) und Antippen springt zur Karte
+      const r = reminders().some(x => x.cat === 'daten'); // FIRST_USE ist im Test leer → keine Erinnerung
+      const kids = active().filter(m => m.role === 'Kind'),
+        item = { k: 'warn', cat: 'daten', who: 'adults', text: 't', go: 'backup' };
+      const kidFree = !kids.length || !remFor(item, kids[0].id);
+      go('start');
+      A['bell-go']({ dataset: { go: 'backup' } });
+      const jumped = ROUTE === 'einstellungen' && !!document.getElementById('backup-card');
+      h.settings.lastBackup = set;
+      h.cloud = cloud;
+      h.demo = demo;
+      STORE.current = cur;
+      return (!enough || (never && never.never && fresh && recent && stale && stale.days === 40 && shared)) && !r && kidFree && jumped;
     });
     // --- Prüfungs-Runde: Mengen, ältere Erledigte, Rückblick nach Pause, Kalender wischen ---
     step('Einkauf: Menge mit − / + ändern', () => {

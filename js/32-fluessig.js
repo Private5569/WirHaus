@@ -230,8 +230,10 @@ closeSheet = function () {
   }
   closeSheetNow();
   // Gleich wieder ein Fenster geöffnet (z. B. Menü → Formular)? Dann kein Hinausgleiten.
+  // Microtask statt Bild-Takt: läuft direkt nach dem Klick-Ablauf und noch vor dem nächsten Bild –
+  // zuverlässig (auch wenn der Browser keine Bilder zeichnet) und ohne kurzes Aufblitzen des Abbilds.
   if (show)
-    requestAnimationFrame(() => {
+    queueMicrotask(() => {
       if (!ovl.hidden) {
         ghost.remove();
         shade.remove();
@@ -320,9 +322,13 @@ function daySentences(c) {
   if (back) out.push(back);
   const evs = c.occ.filter(o => o.date === t && o.ev.type !== 'feiertag');
   const overdue = c.today.filter(x => x.due < t).length;
+  // Tagesfortschritt gehört hierher (früher doppelt in der eigenen Kachel „Haushalt heute“)
+  const doneToday = dayProgress().done;
   if (c.today.length)
     out.push(['check', `${c.today.length} ${c.today.length > 1 ? 'Aufgaben stehen' : 'Aufgabe steht'} heute an${overdue ? `, ${overdue} davon ${overdue > 1 ? 'sind' : 'ist'} schon überfällig` : ''}.`]);
-  else out.push(['check', 'Heute sind alle Aufgaben erledigt.']);
+  else if (doneToday) out.push(['check', 'Heute sind alle Aufgaben erledigt.']);
+  else out.push(['check', 'Heute steht keine Aufgabe an.']);
+  if (doneToday && c.today.length) out.push(['star', `Schon geschafft: ${doneToday} ${doneToday > 1 ? 'Aufgaben' : 'Aufgabe'}.`]);
   if (evs.length)
     out.push(['cal', `${evs.length > 1 ? evs.length + ' Termine' : 'Ein Termin'}: ${listWords(evs.slice(0, 3).map(o => (o.ev.time ? o.ev.time + ' ' : '') + o.ev.title))}.`]);
   const meal = mealOn(t);
@@ -357,7 +363,9 @@ addWidget({
 [
   ['Euer Tag', 'Your day', 'Gününüz'],
   ['Der Tag in ganzen Sätzen – abends mit Blick auf morgen', 'Your day in plain sentences – in the evening with a look at tomorrow', 'Gün tam cümlelerle – akşam yarına bakışla'],
-  ['Heute sind alle Aufgaben erledigt.', 'All tasks are done today.', 'Bugün tüm görevler bitti.']
+  ['Heute sind alle Aufgaben erledigt.', 'All tasks are done today.', 'Bugün tüm görevler bitti.'],
+  ['Heute steht keine Aufgabe an.', 'No tasks due today.', 'Bugün görev yok.'],
+  ['Schon geschafft: 1 Aufgabe.', 'Already done: 1 task.', 'Tamamlanan: 1 görev.']
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;
@@ -368,5 +376,6 @@ I18P.en.push(
   [/^, (\d+) davon (sind|ist) schon überfällig$/, ', $1 already overdue'],
   [/^Zum Essen gibt’s (.+)\.$/, 'On the menu: $1.'],
   [/^(\d+) Sachen stehen auf der Einkaufsliste\.$/, '$1 items on the shopping list.'],
-  [/^Morgen: (.+)$/, 'Tomorrow: $1']
+  [/^Morgen: (.+)$/, 'Tomorrow: $1'],
+  [/^Schon geschafft: (\d+) Aufgaben\.$/, 'Already done: $1 tasks.']
 );

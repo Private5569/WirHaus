@@ -364,6 +364,7 @@ window.addEventListener(
       w,
       x: e.clientX,
       y: e.clientY,
+      sy: window.scrollY, // Scroll-Stand beim Aufsetzen (siehe Scroll-Abbruch unten)
       id: e.pointerId,
       press: setTimeout(() => w.classList.add('wg-hold'), HOLD_PRESS_MS),
       timer: setTimeout(() => {
@@ -390,7 +391,16 @@ window.addEventListener('pointermove', e => {
 });
 window.addEventListener('pointerup', holdCancel);
 window.addEventListener('pointercancel', holdCancel);
-window.addEventListener('scroll', () => !DRAG && holdCancel(), { passive: true });
+// Scrollen bricht das Halten ab – aber nur, wenn sich die Seite WIRKLICH bewegt hat. Browser melden Scrollen erst
+// beim nächsten Bild; eine verspätete Meldung von davor (oder die ein-/ausfahrende Adressleiste in Safari)
+// soll das lange Drücken nicht abbrechen.
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!DRAG && HOLD && Math.abs(window.scrollY - HOLD.sy) > HOLD_MOVE) holdCancel();
+  },
+  { passive: true }
+);
 // Kein Kontextmenü (Android) und kein Lupen-Menü (iPhone) beim Gedrückthalten
 window.addEventListener('contextmenu', e => {
   if (e.target.closest && e.target.closest('#start-dash .wg')) e.preventDefault();

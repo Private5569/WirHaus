@@ -173,7 +173,9 @@ addWidget({
   desc: 'Wie viel von heute schon geschafft ist',
   icon: 'check',
   size: 'voll',
-  on: true,
+  // Standardmäßig aus: „Euer Tag“ nennt den Fortschritt schon (Startseite ohne Doppelungen).
+  // Wer die Kachel mit dem Ring mag, schaltet sie unter „Startseite anpassen“ ein.
+  on: false,
   after: 'hinweise',
   html: householdTile
 });

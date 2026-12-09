@@ -2823,3 +2823,16 @@ label.btn {
 .qty-step .ib { width: 40px; height: 40px; font-size: 20px; font-weight: 700; background: var(--surface); box-shadow: var(--shadow); }
 /* Kalender: waagrecht wischen gehört uns, senkrecht scrollt die Seite */
 .cal, .wk, .dday { touch-action: pan-y; }
+
+/* ============================================================
+   Einstellungen: Zeile „Version … / Nach Updates suchen“
+   Auf schmalen Handys (320–360 px) bricht der Knopf unter den Text, statt über den Rand zu ragen.
+   ============================================================ */
+.upd-row {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.upd-row > span { min-width: 0; flex: 1 1 160px; }

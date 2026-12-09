@@ -1,13 +1,11 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "datum": "2026-12-09",
   "neu": [
-    "Abhaken ist jetzt auch bei schnellem Doppeltippen zuverlässig.",
-    "Erledigte Aufgaben: ältere lassen sich jetzt nachladen, es gehen keine mehr verloren.",
-    "Kalender: mit einem Wisch nach links oder rechts zum nächsten Monat, zur nächsten Woche oder zum nächsten Tag.",
-    "Einkauf: Menge mit Plus und Minus ändern.",
-    "Nach ein paar Tagen Pause zeigt euch WirHaus, was die Familie inzwischen geschafft hat.",
-    "Große Listen öffnen sich deutlich schneller.",
-    "Einheitlichere Schrift und größere Tippflächen."
+    "Startseite aufgeräumt: der Tagesfortschritt steht jetzt in „Euer Tag“ statt doppelt.",
+    "WirHaus erinnert euch, eine Sicherung zu speichern, wenn eure Daten nur auf einem Handy liegen.",
+    "Einstellungen passen jetzt auch auf sehr schmale Handys.",
+    "Kacheln auf der Startseite lassen sich zuverlässiger lange drücken und verschieben.",
+    "Fenster wechseln ohne kurzes Aufblitzen."
   ]
 }
