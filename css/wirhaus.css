@@ -2598,3 +2598,73 @@ label.btn {
 /* Sehr schmale Handys (oder große Schrift): oben nur das Logo – der Name hätte neben Lupe, Glocke und Zahnrad keinen Platz */
 @media (max-width: 360px) { #hh-name { display: none; } }
 @media (max-width: 420px) { .zbig #hh-name { display: none; } }
+/* ===== Speicherschutz (js/27-speicherschutz.js) ===== */
+#store-alarm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--redL);
+  color: var(--red);
+}
+#store-alarm span { flex: 1 1 200px; font-weight: 600; }
+.store-bar { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.store-bar i { display: block; height: 100%; border-radius: 99px; background: var(--teal); }
+.store-bar.warn i { background: var(--amber); }
+
+/* ===== Wochenplan zum Ausdrucken (js/28-wochenplan-drucken.js) ===== */
+/* Das Blatt: immer schwarz auf weiß, wie Papier – auch in der Vorschau und im dunklen Modus */
+.wp { font-size: 13px; line-height: 1.35; color: #111; background: #fff; }
+.wp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid #111; padding-bottom: 4px; margin-bottom: 8px; }
+.wp-head h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; color: #111; }
+.wp-head span { font-weight: 700; color: #444; }
+.wp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.wp-table th, .wp-table td { border: 1px solid #bbb; padding: 5px 6px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+.wp-table thead th { background: #f0f0f0; font-size: 12px; }
+.wp-table thead th:nth-child(1) { width: 16%; }
+.wp-table thead th:nth-child(2) { width: 26%; }
+.wp-table thead th:nth-child(3) { width: 38%; }
+.wp-table tbody th { overflow-wrap: normal; }
+.wp-table tbody th small { display: block; font-weight: 500; color: #555; }
+.wp-table tr { break-inside: avoid; }
+.wp-today th { background: #fff1c9; }
+.wp-ev b { font-variant-numeric: tabular-nums; }
+.wp-task { display: flex; align-items: flex-start; gap: 5px; margin: 2px 0; break-inside: avoid; }
+.wp-task > span:not(.wp-box):not(.wp-who) { flex: 1; min-width: 0; }
+.wp-box { flex: none; width: 11px; height: 11px; margin-top: 2px; border: 1.5px solid #333; border-radius: 2px; }
+.wp-who {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.wp-block { margin-top: 10px; }
+.wp-block h2 { font-size: 14px; margin: 0 0 4px; color: #111; }
+.wp-cols { columns: 3; column-gap: 14px; }
+.wp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 10px; font-size: 11px; color: #555; }
+.wp-foot .wp-who { vertical-align: middle; }
+
+/* Vorschau im Fenster: verkleinertes Papier zum Wischen */
+.wp-preview { margin-top: 6px; padding: 10px; overflow: auto; max-height: 52vh; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+.wp-preview .wp { min-width: 520px; }
+
+/* Beim Drucken: nur das Blatt, sonst nichts */
+#print-area { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html { zoom: 1 !important; }
+  html, body { background: #fff !important; }
+  body > *:not(#print-area) { display: none !important; }
+  #print-area { display: block !important; }
+}

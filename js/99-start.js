@@ -95,7 +95,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') dayCheck();
 });
 if (!FRESH || JOIN) obDone();
-if (h0 === 'willkommen' || (FRESH && !obSeen() && h0 !== 'selbsttest')) obStart(1);
+if (h0 === 'willkommen' || (FRESH && !obSeen() && !BROKEN && h0 !== 'selbsttest')) obStart(1);
+// Speicherschutz (27-speicherschutz.js): Daten dauerhaft schützen; beschädigte Daten erklären statt still neu anfangen
+storagePersist();
+if (BROKEN) brokenSheet();
 $('#ver-side').textContent = `WirHaus ${APP_VERSION} · Test-Version${IS_ONLINE_SITE ? '' : ' · Vorschau'}. Name und vieles mehr ändern sich noch.`;
 if ((h0 === 'neu-aufgabe' || h0 === 'neu-einkauf') && $('#ob').hidden) {
   try {

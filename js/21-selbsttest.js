@@ -1746,6 +1746,97 @@ function runSelfTest() {
       const tile = widget('jahr') && /gemeinsam geschafft/.test(widget('jahr').html());
       return sums && perPerson && sheetOk && noNext && prevYear && tile;
     });
+    // --- Speicherschutz (27-speicherschutz.js) ---
+    // Speicher-Fehler werden nachgestellt; die echten Daten (KEY) werden dabei nie geschrieben.
+    const withFakeStorage = (full, fn) => {
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k === KEY) {
+          if (full()) throw new DOMException('voll', 'QuotaExceededError');
+          return; // „gespeichert“ (nur so getan)
+        }
+        return orig.call(this, k, v);
+      };
+      try {
+        return fn();
+      } finally {
+        Storage.prototype.setItem = orig;
+      }
+    };
+    step('Speicherschutz: bei vollem Speicher erst Zeitmaschine kürzen', () => {
+      const tk = 'wirhaus-zeitmaschine-selbsttest';
+      localStorage.setItem(tk, JSON.stringify([{ day: T, data: {} }, { day: T, data: {} }, { day: T, data: {} }, { day: T, data: {} }]));
+      // voll, solange noch mehr als 1 Sicherung da ist
+      const ok = withFakeStorage(
+        () => JSON.parse(localStorage.getItem(tk) || '[]').length > 1,
+        () => storageFull('{}')
+      );
+      const left = JSON.parse(localStorage.getItem(tk) || '[]').length;
+      localStorage.removeItem(tk);
+      return ok === true && left === 1 && !STORAGE_ALARM;
+    });
+    step('Speicherschutz: deutliche Warnung, wenn gar nichts mehr geht', () => {
+      const ok = withFakeStorage(
+        () => true,
+        () => storageFull('{}')
+      );
+      const alarm = !ok && STORAGE_ALARM && !!$('#store-alarm [data-act="backup-save"]');
+      storageSaved(); // nächstes Speichern klappt wieder
+      return alarm && !STORAGE_ALARM && !$('#store-alarm');
+    });
+    step('Speicherschutz: beschädigte Daten werden aufgehoben', () => {
+      const old = lsGet(BROKEN_KEY);
+      keepBrokenData('{"kaputt":');
+      const kept = BROKEN.kept && lsGet(BROKEN_KEY) === '{"kaputt":';
+      brokenSheet();
+      const sheetOk = !!sheet.querySelector('[data-act="broken-download"]');
+      closeSheet();
+      BROKEN = null;
+      if (old == null) localStorage.removeItem(BROKEN_KEY);
+      else localStorage.setItem(BROKEN_KEY, old);
+      return kept && sheetOk;
+    });
+    step('Speicherschutz: Karte in den Einstellungen', () => {
+      go('einstellungen');
+      const c = view.querySelector('#storage-card');
+      return c && c.querySelector('.store-bar i') && /MB/.test(c.textContent) && storageUsedMB() >= 0;
+    });
+    // --- Wochenplan drucken (28-wochenplan-drucken.js) ---
+    step('Wochenplan: Wiederholungen an jedem ihrer Tage', () => {
+      WP_WEEK = 1; // nächste Woche: unabhängig vom heutigen Wochentag
+      const mo = wpMonday(),
+        su = addDays(mo, 6),
+        base = { id: 'x', who: '', prio: 'normal', done: false };
+      const daily = wpTaskDays({ ...base, title: 'a', due: mo, repeat: 'daily' }, mo, su).length === 7;
+      const weekly = wpTaskDays({ ...base, title: 'b', due: addDays(mo, -7), repeat: 'weekly' }, mo, su).join() === mo;
+      const once = wpTaskDays({ ...base, title: 'c', due: addDays(mo, 2), repeat: 'none' }, mo, su).length === 1;
+      const doneNo = wpTaskDays({ ...base, title: 'd', due: mo, repeat: 'daily', done: true }, mo, su).length === 0;
+      WP_WEEK = 0;
+      return daily && weekly && once && doneNo && new Date(mo + 'T12:00').getDay() === 1;
+    });
+    step('Wochenplan: Fenster, Einkaufsliste an/aus, Drucken (sicher maskiert)', () => {
+      const evil = { id: uid(), title: '<img src=x onerror="window.__wp=1">Plan', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false },
+        item = { id: uid(), title: 'Wochenplan-Milch', done: false };
+      h.tasks.push(evil);
+      h.shop.push(item);
+      A['print-week']();
+      const rows = sheet.querySelectorAll('.wp-table tbody tr').length === 7;
+      const today = !!sheet.querySelector('.wp-today') && sheet.querySelector('.wp-preview').textContent.includes('Plan');
+      const withShop = sheet.querySelector('.wp-preview').textContent.includes('Wochenplan-Milch');
+      const cb = sheet.querySelector('#wp-shop');
+      cb.checked = false;
+      cb.dispatchEvent(new Event('change'));
+      const noShop = !sheet.querySelector('.wp-preview').textContent.includes('Wochenplan-Milch');
+      cb.checked = true;
+      cb.dispatchEvent(new Event('change'));
+      const area = wpPrint();
+      const printed = area.querySelectorAll('.wp-table tbody tr').length === 7 && !area.querySelector('img') && !document.querySelector('.wp-preview img') && !window.__wp;
+      area.remove();
+      closeSheet();
+      h.tasks = h.tasks.filter(x => x !== evil);
+      h.shop = h.shop.filter(x => x !== item);
+      return rows && today && withShop && noShop && printed;
+    });
     // --- Zeitmaschine (25-zeitmaschine.js) – zuletzt, weil Zurückspringen den Haushalt austauscht ---
     step('Zeitmaschine: sichern, zurückspringen, wieder vorspringen', () => {
       const daily = tmDaily() === false; // im Selbsttest keine automatische Sicherung

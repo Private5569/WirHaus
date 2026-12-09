@@ -1,9 +1,10 @@
 {
-  "version": "0.9.8",
+  "version": "0.9.9",
   "datum": "2026-12-09",
   "neu": [
-    "Suche überall: Lupe oben findet Aufgaben, Termine, Einkauf, Essen, Pinnwand und mehr",
-    "Zeitmaschine: WirHaus sichert sich jeden Tag selbst – bis zu 14 Tage zurückspringen",
-    "Unser Jahr: euer Jahresrückblick mit allen Zahlen, auch als Kachel für die Startseite"
+    "Speicherschutz: Ist der Speicher voll, warnt WirHaus deutlich statt still nichts zu speichern",
+    "Beschädigte Daten werden nie mehr überschrieben – mit Rettung aus der Zeitmaschine",
+    "Wochenplan zum Ausdrucken für den Kühlschrank (Kalender → ⋯)",
+    "Suche noch schneller, auch bei vielen Jahren an Daten"
   ]
 }

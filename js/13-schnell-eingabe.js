@@ -274,7 +274,8 @@ Object.assign(A, {
         kidsList().length &&
           starsOn() && ['rewards', 'gift', 'Belohnungen', 'Sterne gegen Wünsche eintauschen'],
         ['month-review', 'chart', 'Monatsrückblick', 'Wer hat wie viel geschafft?'],
-        ['year-review', 'star', 'Unser Jahr', 'Euer Jahresrückblick mit allen Zahlen']
+        ['year-review', 'star', 'Unser Jahr', 'Euer Jahresrückblick mit allen Zahlen'],
+        ['print-week', 'doc', 'Wochenplan drucken', 'Für den Kühlschrank – mit Kästchen zum Abhaken']
       ])
     ),
   'cal-more': () =>
@@ -289,7 +290,8 @@ Object.assign(A, {
           `data-d="${CAL ? CAL.sel : TODAY()}"`
         ],
         ['new-muell', 'repeat', 'Müllabfuhr eintragen', 'Wiederkehrend, Feiertage werden beachtet'],
-        ['cal-sync', 'phone', 'Handy-Kalender & Import', 'Termine aufs Handy, Müllkalender laden']
+        ['cal-sync', 'phone', 'Handy-Kalender & Import', 'Termine aufs Handy, Müllkalender laden'],
+        ['print-week', 'doc', 'Wochenplan drucken', 'Für den Kühlschrank – mit Kästchen zum Abhaken']
       ]) +
         `<p class="grp">Nur diese anzeigen</p><div class="chips">${Object.entries(ET)
           .map(

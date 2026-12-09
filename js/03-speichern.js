@@ -220,13 +220,16 @@ function seedOwn() {
 }
 
 function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(KEY);
+    raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw);
       if (s && s.households && s.households[s.current]) STORE = s;
     }
   } catch (e) {}
+  // Daten da, aber nicht lesbar: Kopie aufheben, bevor irgendetwas überschrieben wird (27-speicherschutz.js)
+  if (raw && !STORE && typeof keepBrokenData === 'function') keepBrokenData(raw);
   let fresh = false;
   if (!STORE) {
     const own = seedOwn();
@@ -285,9 +288,13 @@ function migrate(h) {
 }
 function save(noSync) {
   if (TEST) return;
+  const json = JSON.stringify(STORE);
   try {
-    localStorage.setItem(KEY, JSON.stringify(STORE));
-  } catch (e) {}
+    localStorage.setItem(KEY, json);
+    if (typeof storageSaved === 'function') storageSaved();
+  } catch (e) {
+    if (typeof storageFull === 'function') storageFull(json); // Platz schaffen und nochmal versuchen, sonst deutlich warnen (27-speicherschutz.js)
+  }
   if (!noSync && typeof scheduleSync === 'function')
     try {
       scheduleSync();

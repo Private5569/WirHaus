@@ -119,43 +119,53 @@ const SEARCH_SOURCES = [
 // ============================================================
 // 3. Treffer finden
 // ============================================================
-// Alle Suchwörter müssen vorkommen. Punkte: Titel beginnt damit (3) > Wortanfang im Titel (2) > irgendwo (1)
-function searchScore(item, words) {
-  const title = normText(item.title),
-    all = title + ' ' + normText(item.hay.join(' '));
-  if (!words.every(w => all.includes(w))) return 0;
-  let score = 0;
-  for (const w of words) {
-    if (title.startsWith(w)) score += 3;
-    else if (new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(title)) score += 2;
-    else score += 1;
-  }
-  return score - item.late * 2;
-}
-
-// Ergebnis: [{ group, icon, hits: [...], more: Zahl }] – nur Bereiche mit Treffern
-function searchFind(q) {
-  const words = searchWords(q);
-  if (!words.length) return [];
-  const out = [];
-  for (const src of SEARCH_SOURCES) {
+// Register: alle Einträge einmal einlesen und vergleichbar machen.
+// Wird beim Öffnen der Suche angelegt – danach wird bei jedem Tastendruck nur noch verglichen (schnell auch bei Jahren an Daten).
+function searchIndex() {
+  return SEARCH_SOURCES.map(src => {
     let items = [];
     try {
       items = src.items();
     } catch (e) {
       softError('Suche ' + src.group + ': ' + e.message, true);
     }
+    const prepared = items.map(it => {
+      const nTitle = normText(it.title);
+      return { ...it, nTitle, nAll: nTitle + ' ' + normText(it.hay.filter(Boolean).join(' ')) };
+    });
+    return { src, items: prepared };
+  });
+}
+let SEARCH_INDEX = null; // Register der offenen Suche
+
+// Suchwörter vorbereiten: Wort + Muster für „Wortanfang“
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const searchTerms = q => searchWords(q).map(w => ({ w, start: new RegExp('(^|[^a-z0-9])' + escRe(w)) }));
+
+// Alle Suchwörter müssen vorkommen. Punkte: Titel beginnt damit (3) > Wortanfang im Titel (2) > irgendwo (1)
+function searchScore(item, terms) {
+  if (!terms.every(t => item.nAll.includes(t.w))) return 0;
+  let score = 0;
+  for (const t of terms) score += item.nTitle.startsWith(t.w) ? 3 : t.start.test(item.nTitle) ? 2 : 1;
+  return score - item.late * 2;
+}
+
+// Ergebnis: [{ group, icon, hits: [...], more: Zahl }] – nur Bereiche mit Treffern
+function searchFind(q, index = searchIndex()) {
+  const terms = searchTerms(q);
+  if (!terms.length) return [];
+  const out = [];
+  for (const { src, items } of index) {
     const hits = items
-      .map(it => ({ ...it, hay: it.hay.filter(Boolean), score: 0 }))
-      .map(it => ((it.score = searchScore(it, words)), it))
-      .filter(it => it.score > 0)
-      .sort((a, b) => b.score - a.score || String(a.title).localeCompare(String(b.title), 'de'));
+      .map(it => ({ it, score: searchScore(it, terms) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score || String(a.it.title).localeCompare(String(b.it.title), 'de'))
+      .map(x => x.it);
     if (hits.length)
       out.push({ group: src.group, icon: src.icon, hits: hits.slice(0, SEARCH_LIMIT), more: Math.max(0, hits.length - SEARCH_LIMIT) });
   }
   return out;
 }
-
 // ============================================================
 // 4. Anzeige
 // ============================================================
@@ -183,7 +193,7 @@ function markText(text, q) {
 
 function searchResultsHtml(q) {
   if (!searchWords(q).length) return searchRecentHtml();
-  const groups = searchFind(q);
+  const groups = searchFind(q, SEARCH_INDEX || searchIndex());
   if (!groups.length) return `<p class="empty">Nichts gefunden zu „${esc(q)}“.<br><small>Tipp: Ein kürzeres Wort probieren, z. B. „Zahn“ statt „Zahnarzttermin“.</small></p>`;
   const total = groups.reduce((n, g) => n + g.hits.length + g.more, 0);
   const hit = (g, h) =>
@@ -232,6 +242,7 @@ function searchShow(q) {
 }
 
 function searchSheet(q = '') {
+  SEARCH_INDEX = searchIndex(); // einmal einlesen, dann bei jedem Tastendruck nur vergleichen
   openSheet(
     'Suchen',
     `<input type="search" id="search-in" value="${esc(q)}" placeholder="Was sucht ihr?" aria-label="Suchbegriff" autocomplete="off" enterkeyhint="search">

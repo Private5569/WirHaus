@@ -697,7 +697,35 @@ const I18W = {
   ['Fleißigster Monat', 'Busiest month', 'En yoğun ay'],
   ['Fleißigster Tag', 'Busiest day', 'En yoğun gün'],
   ['Lieblingsessen', 'Favourite meal', 'En sevilen yemek'],
-  ['Am häufigsten erledigt', 'Done most often', 'En sık yapılanlar']
+  ['Am häufigsten erledigt', 'Done most often', 'En sık yapılanlar'],
+  // Speicherschutz
+  ['Speicher', 'Storage', 'Depolama'],
+  ['⚠️ Speicher voll', '⚠️ Storage full', '⚠️ Depolama dolu'],
+  ['Neue Änderungen werden gerade nicht gespeichert.', 'New changes are currently not being saved.', 'Yeni değişiklikler şu an kaydedilmiyor.'],
+  ['Was tun?', 'What to do?', 'Ne yapmalı?'],
+  ['Speicher voll – was tun?', 'Storage full – what to do?', 'Depolama dolu – ne yapmalı?'],
+  ['Zeitmaschine leeren', 'Empty time machine', 'Zaman makinesini boşalt'],
+  ['Zeitmaschine leeren?', 'Empty the time machine?', 'Zaman makinesi boşaltılsın mı?'],
+  ['Leeren', 'Empty', 'Boşalt'],
+  ['Zeitmaschine geleert', 'Time machine emptied', 'Zaman makinesi boşaltıldı'],
+  ['Wieder gespeichert ✓', 'Saved again ✓', 'Tekrar kaydedildi ✓'],
+  ['Eure Daten konnten nicht gelesen werden', 'Your data could not be read', 'Verileriniz okunamadı'],
+  ['Stand aus der Zeitmaschine holen', 'Restore from the time machine', 'Zaman makinesinden geri yükle'],
+  ['Beschädigte Daten herunterladen', 'Download damaged data', 'Bozuk verileri indir'],
+  ['Neu anfangen', 'Start over', 'Yeniden başla'],
+  ['Tipp: Als App installieren, dann löscht das Handy nichts von selbst.', 'Tip: install as an app so the phone never deletes anything by itself.', 'İpucu: Uygulama olarak yükleyin, telefon hiçbir şeyi kendiliğinden silmez.'],
+  // Wochenplan
+  ['Wochenplan drucken', 'Print weekly plan', 'Haftalık planı yazdır'],
+  ['Für den Kühlschrank – mit Kästchen zum Abhaken', 'For the fridge – with boxes to tick', 'Buzdolabı için – işaretleme kutularıyla'],
+  ['Wochenplan', 'Weekly plan', 'Haftalık plan'],
+  ['Diese Woche', 'This week', 'Bu hafta'],
+  ['Nächste Woche', 'Next week', 'Gelecek hafta'],
+  ['Einkaufsliste mitdrucken', 'Include shopping list', 'Alışveriş listesini de yazdır'],
+  ['Drucken', 'Print', 'Yazdır'],
+  ['Tag', 'Day', 'Gün'],
+  ['Essen', 'Meals', 'Yemek'],
+  ['Noch offen', 'Still open', 'Hâlâ açık'],
+  ['Tipp: Im Druckmenü des Handys geht auch „Als PDF speichern“ – z. B. zum Weiterschicken.', 'Tip: the phone’s print menu can also “Save as PDF” – e.g. to send it on.', 'İpucu: Telefonun yazdırma menüsünde „PDF olarak kaydet“ de var – örn. göndermek için.']
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;
