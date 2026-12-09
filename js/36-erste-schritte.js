@@ -26,6 +26,9 @@
 // 1. Die Schritte
 // ============================================================
 const FIRST_DAYS = 21; // so lange begleitet die Karte einen neuen Haushalt höchstens
+// Höchstens so viele offene Schritte auf einmal: die Karte soll den Tagesüberblick nicht nach unten schieben
+// (Phase 7, Fund U2: mit 4 Schritten füllte sie auf einem 375×812-Handy den ganzen ersten Bildschirm)
+const FIRST_SHOW = 2;
 const isShared = h => !!(h && h.cloud && h.cloud.id);
 const OWN_EVENT = e => !e.auto && e.type !== 'muell' && e.type !== 'feiertag';
 
@@ -81,13 +84,9 @@ const firstList = (h = S) =>
 // ============================================================
 // 2. Karte auf der Startseite
 // ============================================================
-function firstRow(s) {
-  const mark = `<span class="chk" aria-hidden="true"><span>${ic('check')}</span></span>`;
-  const label = `<span class="t">${s.text}</span><span class="m">${s.ok ? 'Geschafft' : s.hint}</span>`;
-  return s.ok
-    ? `<div class="row done">${mark}<span class="tmain">${label}</span></div>`
-    : `<div class="row">${mark}<button class="tmain" ${s.act()}>${label}</button>${ic('right')}</div>`;
-}
+// Ein offener Schritt (erledigte zählen nur im Fortschritt mit)
+const firstRow = s =>
+  `<div class="row"><span class="chk" aria-hidden="true"><span>${ic('check')}</span></span><button class="tmain" ${s.act()}><span class="t">${s.text}</span><span class="m">${s.hint}</span></button>${ic('right')}</div>`;
 
 function firstCard() {
   if (!firstOn()) return '';
@@ -101,7 +100,11 @@ function firstCard() {
   return `<section class="card first-steps" id="first-steps"><div class="sec"><h2>Erste Schritte${me ? ', ' + esc(me.name) : ''}</h2>${close}</div>
   <p class="m" style="margin:2px 0 10px">${n} von ${list.length} erledigt · so lernt ihr WirHaus in ein paar Minuten kennen.</p>
   <div class="ob-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${n}" aria-label="Erste Schritte"><i style="width:${Math.round((n / list.length) * 100)}%"></i></div>
-  <div class="rows">${list.map(firstRow).join('')}</div></section>`;
+  <div class="rows">${list
+    .filter(s => !s.ok)
+    .slice(0, FIRST_SHOW)
+    .map(firstRow)
+    .join('')}</div></section>`;
 }
 
 // Die Karte steht über den Kacheln, direkt unter der Begrüßung

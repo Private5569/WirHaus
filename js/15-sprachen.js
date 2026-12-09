@@ -76,6 +76,10 @@ const I18N = {
     'Im Laden': 'In the store',
     'Alles eingekauft!': 'Everything bought!',
     'Alles da!': 'All stocked!',
+    'Die Liste ist leer': 'The list is empty',
+    'Noch nichts auf der Liste. Schreibt oben, was fehlt – z. B. „2 l Milch“.':
+      'Nothing on the list yet. Type above what you need – e.g. “2 l milk”.',
+    'heute keine Aufgaben': 'no tasks today',
     'Rezept oder Liste einfügen': 'Paste recipe or list',
     'Jede Zeile wird ein Artikel': 'Each line becomes an item',
     'Regelmäßig kaufen': 'Buy regularly',
@@ -247,6 +251,10 @@ const I18N = {
     'Im Laden': 'Markette',
     'Alles eingekauft!': 'Her şey alındı!',
     'Alles da!': 'Her şey var!',
+    'Die Liste ist leer': 'Liste boş',
+    'Noch nichts auf der Liste. Schreibt oben, was fehlt – z. B. „2 l Milch“.':
+      'Listede henüz bir şey yok. Eksik olanı yukarıya yazın – örn. “2 l süt”.',
+    'heute keine Aufgaben': 'bugün görev yok',
     'Rezept oder Liste einfügen': 'Tarif veya liste yapıştır',
     'Jede Zeile wird ein Artikel': 'Her satır bir ürün olur',
     'Regelmäßig kaufen': 'Düzenli al',

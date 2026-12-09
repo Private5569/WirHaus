@@ -1,8 +1,9 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "datum": "2026-12-09",
   "neu": [
-    "Neu eingerichtete Haushalte bekommen auf der Startseite die Karte „Erste Schritte“: fünf kleine Schritte, mit denen ihr WirHaus in ein paar Minuten kennenlernt. Sie lässt sich jederzeit ausblenden.",
-    "In den Einstellungen steht jetzt kurz und klar, wo eure Daten liegen: keine Werbung, kein Tracking, kein Konto nötig."
+    "Die rote Zahl an der Glocke zeigt jetzt nur noch Neues. Einmal hineinschauen, dann ist sie weg.",
+    "Eine leere Einkaufsliste heißt jetzt ehrlich leer und nicht mehr alles eingekauft.",
+    "Die Karte Erste Schritte ist kürzer, damit euer Tag sofort sichtbar bleibt."
   ]
 }

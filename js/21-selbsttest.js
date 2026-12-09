@@ -2175,7 +2175,7 @@ function runSelfTest() {
       h.events = events.filter(e => !OWN_EVENT(e));
       go('start');
       const card = document.getElementById('first-steps');
-      const fresh = !!card && firstList(h).every(s => !s.ok) && card.querySelectorAll('.row').length === firstList(h).length;
+      const fresh = !!card && firstList(h).every(s => !s.ok) && card.querySelectorAll('.row').length === Math.min(FIRST_SHOW, firstList(h).length);
       h.shop = [{ id: uid(), title: 'Milch', qty: '', cat: 'Sonstiges', done: false }];
       const learned = firstList(h).find(s => s.id === 'einkauf').ok;
       go('start');
@@ -2196,6 +2196,57 @@ function runSelfTest() {
       STORE.current = cur;
       go('start');
       return oldHidden && fresh && learned && shown && expires && off && trust;
+    });
+    step('Glocke: Zahl zeigt nur Neues, Öffnen = gesehen, Tägliches morgen wieder neu', () => {
+      const keep = BELL_SEEN,
+        tasks = h.tasks,
+        settings = { ...h.settings };
+      BELL_SEEN = {};
+      h.settings.remTasks = true;
+      h.tasks = tasks.concat([{ id: 'bg1', title: 'Glockentest', who: h.me, due: T, prio: 'normal', repeat: 'none', remind: true, done: false, doneAt: '', doneBy: '' }]);
+      go('start');
+      const badge = () => ($('#bell-n').hidden ? 0 : +$('#bell-n').textContent);
+      const before = badge(),
+        all = myReminders().length;
+      A.bell();
+      closeSheet();
+      render();
+      const after = badge(),
+        gone = getComputedStyle($('#bell-n')).display === 'none'; // wirklich unsichtbar, keine rote „0“
+      const k1 = bellKey({ cat: 'home', text: 'Garantie endet in 20 Tagen' }) === bellKey({ cat: 'home', text: 'Garantie endet in 19 Tagen' });
+      const k2 = bellKey({ cat: 'home', text: 'Garantie endet in 20 Tagen' }) !== bellKey({ cat: 'home', text: 'Garantie endet heute' });
+      const k3 = bellKey({ cat: 'tasks', text: 'Heute fällig: X' }).endsWith('|' + T);
+      h.tasks.push({ id: 'bg2', title: 'Neu dazu', who: h.me, due: T, prio: 'normal', repeat: 'none', remind: true, done: false, doneAt: '', doneBy: '' });
+      render();
+      const fresh = badge() === 1;
+      h.tasks = tasks;
+      Object.assign(h.settings, settings);
+      BELL_SEEN = keep;
+      render();
+      return before === all && before > 0 && after === 0 && gone && k1 && k2 && k3 && fresh;
+    });
+    step('Ehrliche Leerzustände: leere Einkaufsliste und Tag ohne Aufgaben', () => {
+      const shop = h.shop,
+        tasks = h.tasks,
+        list = SHOPLIST;
+      SHOPLIST = '';
+      h.shop = [];
+      go('einkauf');
+      const emptyOk = /Die Liste ist leer/.test(view.textContent) && /Noch nichts auf der Liste/.test(view.textContent) && !/Alles eingekauft/.test(view.textContent);
+      h.shop = [{ id: 'e1', title: 'Brot', qty: '', cat: 'Sonstiges', done: true }];
+      go('einkauf');
+      const boughtOk = /Alles eingekauft/.test(view.textContent);
+      h.tasks = [];
+      go('start');
+      const none = /heute keine Aufgaben/.test(view.querySelector('.sub').textContent);
+      h.tasks = [{ id: 'e2', title: 'Erledigt', who: h.me, due: T, prio: 'normal', repeat: 'none', done: true, doneAt: T, doneBy: h.me }];
+      go('start');
+      const doneAll = /heute alles erledigt/.test(view.querySelector('.sub').textContent);
+      h.shop = shop;
+      h.tasks = tasks;
+      SHOPLIST = list;
+      go('start');
+      return emptyOk && boughtOk && none && doneAll;
     });
     // --- Prüfungs-Runde: Mengen, ältere Erledigte, Rückblick nach Pause, Kalender wischen ---
     step('Einkauf: Menge mit − / + ändern', () => {

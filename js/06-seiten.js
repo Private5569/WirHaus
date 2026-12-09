@@ -17,7 +17,7 @@ P.start = () => {
   <p style="margin:0 0 10px;font-weight:800">Jetzt gemeinsam starten</p><div class="acts stack">${others.length ? others.map(m => `<button class="btn" style="${wb}" data-act="ob-invite" data-id="${esc(m.id)}">${ic('mail')}${esc(m.name)} einladen</button>`).join('') : `<button class="btn" style="${wb}" data-act="invite">${ic('mail')}Jemanden einladen</button>`}<button class="btn" style="background:rgba(255,255,255,.18);color:#fff" data-act="welcome-close">Später</button></div></section>`;
   };
   return `<h1>${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'}${c.me ? ', ' + esc(c.me.name) : ''}</h1>
- <p class="sub">${WD[new Date().getDay()]}, ${fmtDate(c.t)} · ${n ? `heute ${n} ${n > 1 ? 'Aufgaben' : 'Aufgabe'}` : 'heute alles erledigt'}</p>
+ <p class="sub">${WD[new Date().getDay()]}, ${fmtDate(c.t)} · ${n ? `heute ${n} ${n > 1 ? 'Aufgaben' : 'Aufgabe'}` : S.tasks.some(x => x.done && String(x.doneAt || '').startsWith(c.t)) ? 'heute alles erledigt' : 'heute keine Aufgaben'}</p>
  ${S.demo ? `<button class="hint demo" data-act="ob-open">${ic('house')}<span>Das ist eine Beispielfamilie. <u>Euren eigenen Haushalt einrichten</u> – dauert 2 Minuten.</span>${ic('right')}</button>` : ''}
  ${welcome()}
  ${S.demo ? '' : installBanner() || helpHint()}
@@ -125,7 +125,9 @@ P.einkauf = () => {
     .join('')}</div>`;
   if (SHOPTAB === 'essen')
     return `${head('Einkauf', 'Was essen wir diese Woche?', 'shop-more')}<div class="one">${tabs}${mealsView()}</div>`;
-  return `${head('Einkauf', open.length ? `${open.length} ${open.length > 1 ? 'Sachen fehlen' : 'Sache fehlt'} · antippen = im Wagen` : 'Alles da!', 'shop-more')}
+  // Leere Liste ehrlich benennen: „Alles eingekauft!“ nur, wenn wirklich etwas im Wagen liegt
+  const blank = !open.length && !done.length;
+  return `${head('Einkauf', open.length ? `${open.length} ${open.length > 1 ? 'Sachen fehlen' : 'Sache fehlt'} · antippen = im Wagen` : blank ? 'Die Liste ist leer' : 'Alles da!', 'shop-more')}
  <div class="one">
  ${tabs}
  ${shopListBar()}
@@ -139,7 +141,7 @@ P.einkauf = () => {
         const l = open.filter(x => catOf(x) === c);
         return l.length ? `<p class="grp">${c}</p><div class="rows">${l.map(shopRow).join('')}</div>` : '';
       })
-      .join('') || empty('Alles eingekauft!')
+      .join('') || empty(blank ? 'Noch nichts auf der Liste. Schreibt oben, was fehlt – z. B. „2 l Milch“.' : 'Alles eingekauft!')
   }
   ${done.length ? `<details class="more"${open.length ? '' : ' open'}><summary>Im Wagen (${done.length})</summary><div class="rows">${done.map(shopRow).join('')}</div><button class="btn small sec2" style="margin-top:10px" data-act="clear-shop">${ic('trash')}Aus der Liste entfernen</button></details>` : ''}
  </section>

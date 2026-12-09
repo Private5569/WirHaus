@@ -27,7 +27,7 @@ const TUT = [
     'home',
     '#0A7AFF',
     'Eure Startseite',
-    'Hier steht, was heute dran ist – und wer was zu tun hat. Mit den drei Knöpfen oben tragt ihr blitzschnell etwas ein.'
+    'Hier steht, was heute dran ist – und wer was zu tun hat. Mit „+ Aufgabe“, „+ Termin“ und „+ Einkauf“ tragt ihr blitzschnell etwas ein.'
   ],
   [
     'check',
