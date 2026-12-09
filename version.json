@@ -1,11 +1,11 @@
 {
-  "version": "0.9.4",
-  "datum": "2026-12-08",
+  "version": "0.9.5",
+  "datum": "2026-12-09",
   "neu": [
-    "Startet bei schlechtem Netz viel schneller (Zug, Keller, Funkloch)",
-    "Auch sehr kleine Handys wie das iPhone SE werden sauber angezeigt",
-    "Sehr lange Namen und Wörter laufen nicht mehr über den Rand",
-    "Unsinnige Zahlen (z. B. negative Beträge) werden freundlich abgelehnt",
-    "Sicherheits-Check: eingeschleuster Code in Namen oder Aufgaben wird nicht ausgeführt"
+    "Teilen mit WirHaus: Rezepte oder Listen aus anderen Apps direkt übernehmen (Android)",
+    "Einkaufsliste per WhatsApp, SMS oder Mail teilen",
+    "Schriftgröße einstellbar: Normal, Groß, Sehr groß",
+    "Sanfte Seitenwechsel und kurzes Vibrieren beim Abhaken",
+    "Installieren mit Vorschaubildern wie im App Store"
   ]
 }

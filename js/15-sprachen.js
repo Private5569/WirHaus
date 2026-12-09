@@ -615,7 +615,28 @@ const I18W = {
   ['Schule & Kita', 'School & daycare', 'Okul ve kreş'],
   ['Freizeit', 'Leisure', 'Boş zaman'],
   ['Müllabfuhr', 'Bin collection', 'Çöp toplama'],
-  ['Feiertag', 'Public holiday', 'Resmî tatil']
+  ['Feiertag', 'Public holiday', 'Resmî tatil'],
+  // 0.9.5: Schriftgröße, Teilen
+  ['Schriftgröße', 'Text size', 'Yazı boyutu'],
+  ['Normal', 'Normal', 'Normal'],
+  ['Groß', 'Large', 'Büyük'],
+  ['Sehr groß', 'Extra large', 'Çok büyük'],
+  ['Liste teilen', 'Share list', 'Listeyi paylaş'],
+  ['Per WhatsApp, SMS oder Mail – z. B. an Oma', 'Via WhatsApp, text or email – e.g. to grandma', 'WhatsApp, SMS veya e-posta ile – örneğin büyükanneye'],
+  ['Geteilt mit WirHaus', 'Shared with WirHaus', 'WirHaus ile paylaşıldı'],
+  ['Was soll daraus werden?', 'What should this become?', 'Bu ne olsun?'],
+  ['Auf die Einkaufsliste', 'Add to shopping list', 'Alışveriş listesine'],
+  ['Als Artikel eintragen', 'Add as an item', 'Ürün olarak ekle'],
+  ['Als Aufgabe', 'As a task', 'Görev olarak'],
+  ['Wird fair verteilt', 'Shared out fairly', 'Adilce dağıtılır'],
+  ['Als Termin', 'As an appointment', 'Randevu olarak'],
+  ['Datum und Uhrzeit wählst du gleich', 'You pick the date and time next', 'Tarih ve saati birazdan seçersin'],
+  ['An die Pinnwand', 'Pin to the board', 'Panoya as'],
+  ['Für alle sichtbar, z. B. Rezept oder Info', 'Visible to everyone, e.g. a recipe or info', 'Herkes görür, örn. tarif veya bilgi'],
+  ['Anders teilen (SMS, Mail …)', 'Share another way (text, email …)', 'Başka yolla paylaş (SMS, e-posta …)'],
+  ['Anders teilen …', 'Share another way …', 'Başka yolla paylaş …'],
+  ['Auf die Pinnwand gelegt', 'Pinned to the board', 'Panoya asıldı'],
+  ['Die Liste ist leer', 'The list is empty', 'Liste boş']
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;

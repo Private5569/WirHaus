@@ -7,6 +7,19 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone"],
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": { "title": "share-title", "text": "share-text", "url": "share-url" }
+  },
+  "screenshots": [
+    { "src": "screenshots/heute.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Heute: alles für die Familie auf einen Blick" },
+    { "src": "screenshots/aufgaben.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Aufgaben fair verteilt" },
+    { "src": "screenshots/einkauf.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Gemeinsame Einkaufsliste" },
+    { "src": "screenshots/essen.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Essensplan mit Rezepten aus aller Welt" }
+  ],
   "orientation": "any",
   "background_color": "#F2F2F7",
   "theme_color": "#F2F2F7",

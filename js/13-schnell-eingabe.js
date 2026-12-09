@@ -305,6 +305,7 @@ Object.assign(A, {
       'Einkauf',
       menu([
         ['shop-mode', 'cart', 'Im Laden', 'Große Liste, Bildschirm bleibt an'],
+        S.shop.some(x => !x.done) && ['shop-share', 'mail', 'Liste teilen', 'Per WhatsApp, SMS oder Mail – z. B. an Oma'],
         ['cat-order', 'repeat', 'Reihenfolge im Laden', 'So sortiert „Im Laden“ die Liste'],
         ['paste-list', 'doc', 'Rezept oder Liste einfügen', 'Jede Zeile wird ein Artikel'],
         [

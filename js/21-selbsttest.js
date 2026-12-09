@@ -1547,6 +1547,81 @@ function runSelfTest() {
       h.me = oldMe;
       return r1 && r2 && r3 && r4 && r5 && chips && allOk && otherOk && r6;
     });
+    step('Schriftgröße umschalten', () => {
+      const old = ZOOM;
+      go('einstellungen');
+      const segOk = view.querySelectorAll('[data-act="zoom"]').length === 3;
+      click('[data-act="zoom"][data-v="1.3"]');
+      const zf = +document.documentElement.style.getPropertyValue('--zf'),
+        big = ZOOM === '1.3' && zf > 1 && zf <= 1.3 && document.documentElement.classList.contains('zbig');
+      const pressed = view.querySelector('[data-act="zoom"][data-v="1.3"]').getAttribute('aria-pressed') === 'true';
+      click('[data-act="zoom"][data-v="' + old + '"]');
+      return segOk && big && pressed && ZOOM === old;
+    });
+    step('Einkaufsliste als Text zum Teilen', () => {
+      const oldShop = h.shop;
+      h.shop = [
+        { id: uid(), title: 'Milch', cat: 'Kühlregal', done: false },
+        { id: uid(), title: 'Äpfel', qty: '1 kg', cat: 'Obst & Gemüse', done: false },
+        { id: uid(), title: 'Brot', cat: 'Backwaren', done: true }
+      ];
+      const t = shopText();
+      const ok1 = t.includes('• Milch') && t.includes('• Äpfel (1 kg)') && !t.includes('Brot') && t.startsWith('🛒');
+      go('einkauf');
+      A['shop-more']();
+      const item = !!sheet.querySelector('[data-act="shop-share"]');
+      closeSheet();
+      h.shop = h.shop.map(x => ({ ...x, done: true }));
+      const empty = shopText() === '';
+      h.shop = oldShop;
+      return ok1 && item && empty;
+    });
+    step('Teilen mit WirHaus: Einkauf und Pinnwand', () => {
+      const ad = adults[0],
+        oldMe = h.me,
+        oldShop = h.shop.slice(),
+        oldPin = h.coll.pinnwand.slice();
+      h.me = ad.id;
+      sharedSheet('Einkauf für Sonntag\n2 Zitronen (Test)\nOlivenöltest');
+      const menuOk = ['shared-shop', 'shared-task', 'shared-event', 'shared-note'].every(a => sheet.querySelector(`[data-act="${a}"]`)) && /Zitronen/.test(sheet.querySelector('.shared-prev').textContent);
+      click('[data-act="shared-shop"]');
+      const shopOk = h.shop.some(x => x.title === 'Olivenöltest') && ROUTE === 'einkauf';
+      sharedSheet('WLAN (Test)\nPasswort: geheim123');
+      click('[data-act="shared-note"]');
+      const pin = h.coll.pinnwand[0],
+        pinOk = pin && pin.name === 'WLAN (Test)' && /geheim123/.test(pin.inhalt) && ROUTE === 'c-pinnwand';
+      // Kinder dürfen nichts an die Pinnwand hängen
+      let kidOk = true;
+      if (kids.length) {
+        h.me = kids[0].id;
+        const n = h.coll.pinnwand.length;
+        sharedSheet('Kind (Test)');
+        click('[data-act="shared-note"]');
+        kidOk = h.coll.pinnwand.length === n;
+        closeSheet();
+      }
+      // Aufgabe: Schnell-Eingabe ist mit der ersten Zeile vorbelegt
+      h.me = ad.id;
+      sharedSheet('Fahrrad reparieren (Test)\nSchlauch kaufen');
+      click('[data-act="shared-task"]');
+      const taskOk = ROUTE === 'aufgaben' && sheet.querySelector('#qa-in') && sheet.querySelector('#qa-in').value === 'Fahrrad reparieren (Test)';
+      closeSheet();
+      h.shop = oldShop;
+      h.coll.pinnwand = oldPin;
+      h.me = oldMe;
+      SHARED = null;
+      return menuOk && shopOk && pinOk && kidOk && taskOk;
+    });
+    step('Teilen aus Adresse lesen', () => {
+      const keep = location.search;
+      return typeof sharedIn === 'function' && (keep.includes('share-') || sharedIn() === null);
+    });
+    step('Seitenwechsel mit Übergang klappt', () => {
+      navGo('kalender');
+      const a = ROUTE === 'kalender' && !!view.querySelector('#cal-title');
+      navGo('start');
+      return a && ROUTE === 'start' && goPlain === go;
+    });
     step('Speichern und Laden', () => {
       const j = JSON.stringify(h);
       return JSON.stringify(JSON.parse(j)) === j;

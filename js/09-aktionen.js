@@ -324,17 +324,9 @@ const A = {
       `<form data-form="invite" style="display:grid;gap:10px"><label class="fld">Name<input id="inv-name" required></label><label class="fld">Rolle<select id="inv-role">${ROLES.map(r => `<option>${r}</option>`).join('')}</select></label><label class="fld">Handynummer<input id="inv-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 0151 23456789"></label><p class="err" id="inv-err"></p><button class="btn" type="submit">Einladung erstellen</button></form><p class="note">Mit Handynummer kannst du die Einladung direkt per WhatsApp oder SMS verschicken.</p>`
     );
   },
-  'copy-invite': el => {
-    const txt = el.dataset.txt;
-    try {
-      navigator.clipboard.writeText(txt).then(
-        () => toast('Einladung kopiert'),
-        () => toast('Kopieren nicht erlaubt – Text bitte markieren')
-      );
-    } catch (e) {
-      toast('Kopieren nicht erlaubt – Text bitte markieren');
-    }
-  },
+  // Einladung übers Handy-Menü teilen (WhatsApp, SMS …), sonst kopieren
+  'copy-invite': el => shareText('Einladung zu WirHaus', el.dataset.txt),
+
   'accept-invite': el => {
     const m = member(el.dataset.id);
     if (m) {
@@ -490,7 +482,7 @@ document.addEventListener('click', e => {
     e.preventDefault();
     if (!ovl.hidden) closeSheet();
     if (el.dataset.nav !== ROUTE || el.closest('nav')) FILTER = el.closest('nav') ? 'alle' : FILTER;
-    go(el.dataset.nav);
+    navGo(el.dataset.nav); // mit sanftem Übergang (22-modern.js)
     return;
   }
   const f = A[el.dataset.act];

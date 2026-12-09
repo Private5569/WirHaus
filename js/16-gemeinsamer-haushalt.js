@@ -455,7 +455,7 @@ function syncCard() {
   const m = SYNCTXT[SY.st] || SYNCTXT.busy;
   return `<section class="card" id="sync-card"><div class="sec"><h2>Gemeinsamer Haushalt</h2><span class="pill ${SY.st === 'ok' ? 'ok' : 'warn'}" id="sync-pill">${m[1]}</span></div><p class="note" style="margin:4px 0 10px">Alle Geräte mit diesem Code sehen dasselbe – Änderungen kommen in Sekunden an.</p>
   <div class="code-big" aria-label="Einladungscode">${esc(fmtCode(S.cloud.code))}</div>
-  <div class="acts stack" style="margin-top:12px"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(joinText())}" target="_blank" rel="noopener">${ic('mail')}Code per WhatsApp schicken</a><button class="btn sec2" data-act="copy-invite" data-txt="${esc(joinText())}">Einladung kopieren</button></div>
+  <div class="acts stack" style="margin-top:12px"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(joinText())}" target="_blank" rel="noopener">${ic('mail')}Code per WhatsApp schicken</a><button class="btn sec2" data-act="copy-invite" data-txt="${esc(joinText())}">${ic('mail')}${navigator.share ? 'Anders teilen (SMS, Mail …)' : 'Einladung kopieren'}</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn small sec2" data-act="cloud-sync">${ic('repeat')}Jetzt abgleichen</button><button class="btn small sec2" data-act="cloud-leave">Gerät trennen</button></div>
   <button class="btn small sec2" data-act="cloud-rotate" style="width:100%;margin-top:8px">${ic('repeat')}Neuen Code erzeugen</button>
   <button class="btn del" data-act="cloud-delete" style="margin-top:6px">${ic('trash')}Online-Daten löschen</button>

@@ -184,7 +184,7 @@ svg.i {
 }
 .app {
   display: flex;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zf, 1)); /* --zf = eingestellte Schriftgröße */
 }
 nav {
   position: fixed;
@@ -359,7 +359,7 @@ main {
     bottom: auto;
     transform: none;
     margin: 12px 0 12px 12px;
-    height: calc(100vh - 24px);
+    height: calc(100vh / var(--zf, 1) - 24px);
     width: 236px;
     flex: none;
     flex-direction: column;
@@ -1345,7 +1345,7 @@ details.more > summary {
   background: var(--surface);
   width: 100%;
   max-width: 560px;
-  max-height: calc(var(--vvh, 100vh) - 16px - env(safe-area-inset-top));
+  max-height: calc(var(--vvh, 100vh) / var(--zf, 1) - 16px - env(safe-area-inset-top));
   overflow: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 26px 26px 0 0;
@@ -2233,9 +2233,35 @@ td.n {
     transform: translateY(4px);
   }
 }
+/* Fließende Seitenwechsel (View Transitions): Menü bleibt stehen, Inhalt blendet sanft über */
+.vt nav {
+  view-transition-name: nav;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: ease-out;
+}
+/* Geteilter Text aus einer anderen App – Vorschau */
+.shared-prev {
+  background: var(--terraL);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
 @media (prefers-reduced-motion: reduce) {
   .view {
     animation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
   * {
     transition: none !important;
@@ -2401,4 +2427,13 @@ label.btn {
   .qb { font-size: 14px; gap: 3px; padding: 0 4px; }
   .qb svg { width: 16px; height: 16px; }
   .nb { font-size: 11.5px; letter-spacing: -0.2px; padding-left: 0; padding-right: 0; }
+}
+/* Große Schrift (Einstellungen → Schriftgröße) auf dem Handy: Platz wie auf einem kleinen Handy */
+@media (max-width: 700px) {
+  .zbig .qb { font-size: 14px; gap: 3px; padding: 0 4px; }
+  .zbig .qb svg { width: 16px; height: 16px; }
+  .zbig .nb { font-size: 11.5px; letter-spacing: -0.2px; padding-left: 0; padding-right: 0; }
+  .zbig .week { gap: 3px; }
+  .zbig .resp-row { grid-template-columns: 1fr; gap: 4px; }
+  .zbig #sh-title { overflow-wrap: break-word; hyphens: auto; }
 }

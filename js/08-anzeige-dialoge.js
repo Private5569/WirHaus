@@ -402,7 +402,7 @@ function inviteSentSheet(m) {
     : `<a class="btn wa" href="https://wa.me/?text=${enc}" target="_blank" rel="noopener">${ic('mail')}WhatsApp öffnen</a>`;
   openSheet(
     'Einladung an ' + m.name,
-    `<p>${num ? `Handynummer: <b>${esc(fmtPhone(num))}</b>` : 'Keine Handynummer hinterlegt – in WhatsApp wählst du den Kontakt selbst aus.'}</p><div class="card" style="font-weight:600">${esc(txt)}</div><div class="acts stack">${send}<button class="btn sec2" data-act="copy-invite" data-txt="${esc(txt)}">Text kopieren</button></div>${m.invited ? `<div class="acts"><button class="btn sec2" data-act="accept-invite" data-id="${esc(m.id)}">Als beigetreten markieren</button><button class="btn sec2" data-act="edit-invited" data-id="${esc(m.id)}">Bearbeiten</button></div>` : ''}`
+    `<p>${num ? `Handynummer: <b>${esc(fmtPhone(num))}</b>` : 'Keine Handynummer hinterlegt – in WhatsApp wählst du den Kontakt selbst aus.'}</p><div class="card" style="font-weight:600">${esc(txt)}</div><div class="acts stack">${send}<button class="btn sec2" data-act="copy-invite" data-txt="${esc(txt)}">${ic('mail')}${navigator.share ? 'Anders teilen …' : 'Text kopieren'}</button></div>${m.invited ? `<div class="acts"><button class="btn sec2" data-act="accept-invite" data-id="${esc(m.id)}">Als beigetreten markieren</button><button class="btn sec2" data-act="edit-invited" data-id="${esc(m.id)}">Bearbeiten</button></div>` : ''}`
   );
 }
 function entrySheet(k, e) {

@@ -1,6 +1,6 @@
 // WirHaus Offline-Speicher. Bei jeder neuen Version die Nummer erhöhen
 // (gleiche Nummer wie APP_VERSION in index.html und "version" in version.json).
-const CACHE = "wirhaus-0.9.4";
+const CACHE = "wirhaus-0.9.5";
 const FILES = [
   "./",
   "./index.html",
@@ -26,7 +26,8 @@ const FILES = [
   "./js/19-essen.js",
   "./js/20-installieren.js",
   "./js/21-selbsttest.js",
-  "./js/22-start.js",
+  "./js/22-modern.js",
+  "./js/23-start.js",
   "./installieren.html",
   "./qr.js",
   "./manifest.webmanifest",
@@ -100,7 +101,8 @@ self.addEventListener("fetch", (e) => {
     const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
     const t = setTimeout(() => fromCache(req).then(finish), NET_WAIT);
     fetch(req)
-      .then((res) => { clearTimeout(t); finish(keep(req, res)); })
+      // Geteilte Texte (…?share-text=…) nicht im Speicher ablegen
+      .then((res) => { clearTimeout(t); finish(/[?&]share-/.test(url.search) ? res : keep(req, res)); })
       .catch(() => { clearTimeout(t); fromCache(req).then((hit) => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
   }));
 });
