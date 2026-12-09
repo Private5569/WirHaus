@@ -155,6 +155,51 @@ Object.assign(A, {
 });
 
 // ============================================================
+// 5b. Wischen: nach links = weiter, nach rechts = zurück (Monat, Woche oder Tag)
+// ============================================================
+// Nur auf dem Kalenderblatt selbst (.cal, .wk, .dday). Senkrechtes Scrollen bleibt wie gewohnt (touch-action: pan-y).
+const CAL_SWIPE_PX = 60;
+let CAL_SWIPE = null;
+document.addEventListener('pointerdown', e => {
+  if (ROUTE !== 'kalender' || e.pointerType === 'mouse' || !e.target.closest) return;
+  if (!e.target.closest('#view .cal, #view .wk, #view .dday')) return;
+  CAL_SWIPE = { x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+document.addEventListener('pointerup', e => {
+  const s = CAL_SWIPE;
+  CAL_SWIPE = null;
+  if (!s || e.pointerId !== s.id) return;
+  const dx = e.clientX - s.x,
+    dy = e.clientY - s.y;
+  if (Math.abs(dx) < CAL_SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  calSwipe(dx < 0 ? 1 : -1);
+  // Der Finger lag auf einem Tag: dieses Antippen nicht zusätzlich auslösen
+  const stop = ev => {
+    ev.stopPropagation();
+    ev.preventDefault();
+  };
+  window.addEventListener('click', stop, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 400);
+});
+document.addEventListener('pointercancel', () => (CAL_SWIPE = null));
+
+// Einen Zeitraum weiter (dir = 1) oder zurück (dir = -1), mit kurzem Hineingleiten aus der Wischrichtung
+function calSwipe(dir) {
+  if (CALV === 'monat') A[dir > 0 ? 'cal-next' : 'cal-prev']();
+  else {
+    calSelect(addDays(calEnsure().sel, dir * (CALV === 'woche' ? 7 : 1)));
+    render();
+  }
+  if (typeof tick === 'function') tick();
+  const sheetEl = view.querySelector('.cal, .wk, .dday');
+  if (sheetEl && !calm())
+    sheetEl.animate([{ opacity: 0.3, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], {
+      duration: 260,
+      easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)'
+    });
+}
+
+// ============================================================
 // 6. Übersetzungen
 // ============================================================
 [

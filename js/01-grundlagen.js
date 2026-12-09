@@ -32,10 +32,27 @@ const addMonths = (s, n, day) => {
 };
 const diff = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
 const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-const fmtDate = s =>
-  s ? parse(s).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const fmtShort = s =>
-  parse(s).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+// Datum als Text. Schnell: EIN Format-Objekt für alle Aufrufe und jedes Datum nur einmal umrechnen.
+// (Vorher legte jeder Aufruf ein neues Format an – über 100 µs pro Datum; bei vielen Aufgaben spürbar.)
+// Ergebnis ist genau dasselbe wie toLocaleDateString mit denselben Einstellungen.
+const DATE_MEMO_MAX = 4000;
+function memoDate(opts) {
+  const fmt = new Intl.DateTimeFormat('de-DE', opts),
+    memo = new Map();
+  return s => {
+    let v = memo.get(s);
+    if (v === undefined) {
+      const d = parse(s);
+      v = isNaN(d) ? String(d) : fmt.format(d);
+      if (memo.size >= DATE_MEMO_MAX) memo.clear();
+      memo.set(s, v);
+    }
+    return v;
+  };
+}
+const fmtDateMemo = memoDate({ day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = s => (s ? fmtDateMemo(s) : '');
+const fmtShort = memoDate({ weekday: 'short', day: 'numeric', month: 'short' });
 const rel = s => {
   const n = diff(s, TODAY());
   return n === 0

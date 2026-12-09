@@ -63,7 +63,7 @@ P.aufgaben = () => {
     g.map(([k, l]) => `<p class="grp">${esc(k)}</p><div class="rows">${l.map(taskRow).join('')}</div>`).join('') ||
     empty(TAREA ? 'In diesem Bereich ist nichts offen.' : 'Keine offenen Aufgaben. Stark!')
   }
-  ${done.length ? `<details class="more"><summary>Erledigt (${done.length})</summary><div class="rows">${done.slice(0, 20).map(taskRow).join('')}</div></details>` : ''}
+  ${done.length ? `<details class="more"><summary>Erledigt (${done.length})</summary><div class="rows">${done.slice(0, DONE_SHOW).map(taskRow).join('')}</div>${done.length > DONE_SHOW ? `<button class="btn small sec2 more-btn" data-act="task-done-more">Ältere zeigen (${Math.min(DONE_STEP, done.length - DONE_SHOW)} von ${done.length - DONE_SHOW})</button>` : ''}</details>` : ''}
  </section>
  ${weekCard()}
  </div>`;

@@ -150,24 +150,44 @@ function paintView(html, route) {
   } catch (e) {
     view.innerHTML = `<div class="view">${html}</div>`; // Sicherheitsnetz: dann eben wie früher
   }
+  if (CHECK_PENDING.size) checkRestore();
 }
 
 // ============================================================
 // 5. Abhaken mit Gefühl
 // ============================================================
 // Beim Erledigen: Haken springt ein, Zeile wird ruhig – kurz danach wandert sie zu „Erledigt“.
+// Welche Einträge gerade „unterwegs“ sind (Haken schon zu sehen, Speichern folgt gleich).
+// Bewusst NICHT am Knopf gemerkt: Hakt man schnell hintereinander ab (im Laden), zeichnet das erste
+// Speichern die Seite neu – ein Merker am Knopf ginge dabei verloren und der zweite Haken verschwände.
+const CHECK_PENDING = new Set();
 function withCheckDelay(act, isDone) {
   const now = A[act];
   A[act] = el => {
-    if (el.dataset.busy) return; // schon unterwegs: doppeltes Tippen nicht als „wieder offen“ werten
+    const key = act + ':' + el.dataset.id;
+    if (CHECK_PENDING.has(key)) return; // schon unterwegs: doppeltes Tippen nicht als „wieder offen“ werten
     if (calm() || isDone(el.dataset.id)) return now(el);
-    el.dataset.busy = '1';
-    el.setAttribute('aria-pressed', 'true');
-    const row = el.closest('.row,.lrow');
-    if (row) row.classList.add('row-checking');
+    CHECK_PENDING.add(key);
+    checkShow(el);
     if (typeof tick === 'function') tick();
-    setTimeout(() => now(el), CHECK_MS);
+    setTimeout(() => {
+      CHECK_PENDING.delete(key);
+      now(el);
+    }, CHECK_MS);
   };
+}
+function checkShow(el) {
+  el.setAttribute('aria-pressed', 'true');
+  const row = el.closest('.row,.lrow');
+  if (row) row.classList.add('row-checking');
+}
+// Nach jedem Neuzeichnen: Haken der noch wartenden Einträge wieder zeigen
+function checkRestore() {
+  for (const key of CHECK_PENDING) {
+    const i = key.indexOf(':'),
+      el = view.querySelector(`[data-act="${key.slice(0, i)}"][data-id="${CSS.escape(key.slice(i + 1))}"]`);
+    if (el) checkShow(el);
+  }
 }
 withCheckDelay('toggle-task', id => {
   const t = S.tasks.find(x => x.id === id);
@@ -271,10 +291,33 @@ toast = function (text, undo) {
 // ============================================================
 // Fasst den Tag in ein paar ganzen Sätzen zusammen – wie ein persönlicher Assistent. Abends mit Blick auf morgen.
 const listWords = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]);
+
+// Letzter Besuch auf diesem Gerät (pro Haushalt-Namensraum). PREV_VISIT = der Besuch VOR diesem.
+const VISIT_KEY = 'wirhaus-zuletzt-da' + (NS ? '-' + NS : '');
+const PREV_VISIT = lsGet(VISIT_KEY) || '';
+if (!TEST) lsSet(VISIT_KEY, TODAY());
+const AWAY_DAYS = 2; // ab so vielen Tagen Pause gibt es den Rückblick
+
+// „Seit Montag haben Anna und Tom 7 Aufgaben erledigt …“ – nur was ANDERE getan haben
+function sinceSentence(c, prev = PREV_VISIT) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(prev) || diff(c.t, prev) < AWAY_DAYS) return null;
+  const done = S.tasks.filter(x => x.done && x.doneAt > prev && x.doneBy && x.doneBy !== S.me),
+    added = S.shop.filter(x => !x.done && x.at > prev && x.by && x.by !== S.me),
+    who = [...new Set([...done.map(x => x.doneBy), ...added.map(x => x.by)])].map(mName).filter(Boolean);
+  if (!done.length && !added.length) return null;
+  const since = diff(c.t, prev) < 7 ? 'Seit ' + WD[parse(prev).getDay()] : 'Seit dem ' + fmtDate(prev),
+    parts = [];
+  if (done.length) parts.push(`${done.length} ${done.length > 1 ? 'Aufgaben' : 'Aufgabe'} erledigt`);
+  if (added.length) parts.push(`${added.length} ${added.length > 1 ? 'Sachen' : 'Sache'} auf die Einkaufsliste gesetzt`);
+  return ['repeat', `${since} ${who.length > 1 ? 'haben' : 'hat'} ${listWords(who)} ${listWords(parts)}.`];
+}
+
 function daySentences(c) {
   const t = c.t,
     out = [],
     late = new Date().getHours() >= 17;
+  const back = sinceSentence(c);
+  if (back) out.push(back);
   const evs = c.occ.filter(o => o.date === t && o.ev.type !== 'feiertag');
   const overdue = c.today.filter(x => x.due < t).length;
   if (c.today.length)

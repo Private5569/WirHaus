@@ -132,6 +132,38 @@ A['edit-shop'] = el => {
   const lists = shopLists();
   if (lists.length) SF.push(F('list', 'Liste', 'select', 0, [['', SHOP_MAIN_NAME], ...lists.map(l => [l.id, l.name])]));
   editShopBase(el);
+  qtyStepper();
+};
+
+// ------------------------------------------------------------
+// 6b. Menge mit − / + ändern (statt umtippen)
+// ------------------------------------------------------------
+// „2“ → „3“, „2 × 1 l“ → „3 × 1 l“, „500 g“ → „600 g“ (g und ml in 100er-Schritten), leer → „2“.
+function qtyStep(q, dir) {
+  q = String(q || '').trim();
+  const m = q.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
+  if (!m) return dir > 0 ? (q ? '2 × ' + q : '2') : q;
+  const n = parseFloat(m[1].replace(',', '.')),
+    rest = m[2],
+    big = /^\s*(g|ml)\b/i.test(rest) && n >= 100,
+    step = big ? 100 : 1,
+    next = Math.max(big ? 100 : 1, Math.round((n + dir * step) * 100) / 100);
+  return String(next).replace('.', ',') + rest;
+}
+function qtyStepper() {
+  const inp = sheet.querySelector('form [name="qty"]');
+  if (!inp || inp.parentNode.querySelector('.qty-step')) return;
+  inp.insertAdjacentHTML(
+    'afterend',
+    `<span class="qty-step"><button type="button" class="ib" data-act="qty-step" data-n="-1" aria-label="Weniger">−</button><button type="button" class="ib" data-act="qty-step" data-n="1" aria-label="Mehr">+</button></span>`
+  );
+  inp.parentNode.classList.add('has-step');
+}
+A['qty-step'] = el => {
+  const inp = sheet.querySelector('form [name="qty"]');
+  if (!inp) return;
+  inp.value = qtyStep(inp.value, +el.dataset.n);
+  if (typeof tick === 'function') tick();
 };
 
 // ============================================================
@@ -190,4 +222,17 @@ KIDBLOCK.add('shoplist-del');
 I18P.en.push(
   [/^Liste „(.+)“ angelegt$/, 'List “$1” created'],
   [/^Beim Löschen wandern die Artikel auf die Liste „(.+)“\.$/, 'When deleted, the items move to the list “$1”.']
+);
+
+// Übersetzungen der Prüfungs-Runde (Phase 4/5)
+[
+  ['Weniger', 'Less', 'Daha az'],
+  ['Mehr', 'More', 'Daha fazla']
+].forEach(([de, en, trk]) => {
+  I18N.en[de] = en;
+  I18N.tr[de] = trk;
+});
+I18P.en.push(
+  [/^Ältere zeigen \((\d+) von (\d+)\)$/, 'Show older ($1 of $2)'],
+  [/^Seit (.+?) (?:haben|hat) (.+) (\d+) (Aufgaben?) erledigt(.*)\.$/, 'Since $1, $2 completed $3 tasks$5.']
 );

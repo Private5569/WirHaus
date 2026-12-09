@@ -66,6 +66,9 @@ const TSORTS = [
 ];
 let TSORT = TSORTS.some(s => s[0] === lsGet(TSORT_KEY)) ? lsGet(TSORT_KEY) : 'datum';
 let TAREA = ''; // Filter: nur ein Bereich ('' = alle)
+// Erledigte Aufgaben: erst 20 zeigen, auf Wunsch jeweils 50 ältere dazu (vorher waren ältere gar nicht erreichbar)
+const DONE_STEP = 50;
+let DONE_SHOW = 20;
 
 const PRIO_RANK = { hoch: 0, normal: 1, niedrig: 2 };
 const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999');
@@ -179,6 +182,10 @@ addWidget({
 // 7. Aktionen
 // ============================================================
 Object.assign(A, {
+  'task-done-more': () => {
+    DONE_SHOW += DONE_STEP;
+    render();
+  },
   'task-area': el => {
     TAREA = el.dataset.a || '';
     render();

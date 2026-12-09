@@ -2051,6 +2051,64 @@ function runSelfTest() {
       closeSheet();
       return k && open && ovl.hidden && !document.querySelector('.sheet-ghost') && START.order.indexOf('tag') === START.order.indexOf('schnell') + 1;
     });
+    // --- Prüfungs-Runde: Mengen, ältere Erledigte, Rückblick nach Pause, Kalender wischen ---
+    step('Einkauf: Menge mit − / + ändern', () => {
+      const ok1 =
+        qtyStep('2', 1) === '3' && qtyStep('2 × 1 l', 1) === '3 × 1 l' && qtyStep('500 g', 1) === '600 g' &&
+        qtyStep('100 g', -1) === '100 g' && qtyStep('1 Bund', -1) === '1 Bund' && qtyStep('', 1) === '2' &&
+        qtyStep('1,5 kg', 1) === '2,5 kg' && qtyStep('Packung', 1) === '2 × Packung';
+      const x = { id: uid(), title: 'Mengentest', qty: '2', cat: 'Sonstiges', done: false };
+      h.shop.unshift(x);
+      go('einkauf');
+      click(`[data-act="edit-shop"][data-id="${x.id}"]`);
+      click('#sheet [data-act="qty-step"][data-n="1"]');
+      click('#sheet [data-act="qty-step"][data-n="1"]');
+      sheet.querySelector('form').requestSubmit();
+      const saved = x.qty === '4' && ovl.hidden;
+      h.shop = h.shop.filter(y => y !== x);
+      return ok1 && saved;
+    });
+    step('Aufgaben: ältere Erledigte lassen sich nachladen', () => {
+      const old = [...Array(30)].map((_, k) => ({ id: 'old' + k, title: 'Alt erledigt ' + k, who: h.me, due: '', prio: 'normal', repeat: 'none', done: true, doneAt: addDays(T, -100 - k), doneBy: h.me }));
+      h.tasks.push(...old);
+      FILTER = 'alle';
+      DONE_SHOW = 20;
+      go('aufgaben');
+      const n0 = view.querySelectorAll('details.more .row').length;
+      click('[data-act="task-done-more"]');
+      const n1 = view.querySelectorAll('details.more .row').length;
+      const all = h.tasks.filter(t => t.done).length;
+      h.tasks = h.tasks.filter(t => !old.includes(t));
+      DONE_SHOW = 20;
+      return n0 === 20 && n1 === Math.min(all, 70);
+    });
+    step('Startseite: Rückblick nach ein paar Tagen Pause', () => {
+      const other = h.members.find(m => m.id !== h.me && !m.invited);
+      const tk = { id: uid(), title: 'Pausentest', who: other.id, due: '', prio: 'normal', repeat: 'none', done: true, doneAt: addDays(T, -1), doneBy: other.id };
+      h.tasks.push(tk);
+      const c = startData();
+      const s = sinceSentence(c, addDays(T, -4)),
+        none = sinceSentence(c, addDays(T, -1)) === null && sinceSentence(c, '') === null;
+      h.tasks = h.tasks.filter(t => t !== tk);
+      return s && s[1].includes(other.name) && /Aufgabe/.test(s[1]) && none;
+    });
+    step('Kalender: wischen blättert Monat, Woche und Tag', () => {
+      CAL = null;
+      go('kalender');
+      const m0 = CAL.m;
+      calSwipe(1);
+      const month = CAL.m === (m0 + 1) % 12;
+      calSwipe(-1);
+      CALV = 'woche';
+      calSwipe(1);
+      const week = CAL.sel === addDays(T, 7);
+      CALV = 'tag';
+      calSwipe(-1);
+      const day = CAL.sel === addDays(T, 6);
+      CALV = 'monat';
+      CAL = null;
+      return CAL === null && month && week && day;
+    });
     // --- Zeitmaschine (25-zeitmaschine.js) – zuletzt, weil Zurückspringen den Haushalt austauscht ---
     step('Zeitmaschine: sichern, zurückspringen, wieder vorspringen', () => {
       const daily = tmDaily() === false; // im Selbsttest keine automatische Sicherung
