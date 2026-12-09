@@ -331,12 +331,18 @@ document.addEventListener('visibilitychange', () => {
 // ============================================================
 // 5. Gedrückt halten
 // ============================================================
-const HOLD_MS = 500, // so lange gedrückt halten
-  HOLD_MOVE = 10; // so weit darf der Finger dabei wackeln (px)
+// Wie beim iPhone: Beim Halten gibt die Kachel leicht nach (wird etwas kleiner), nach einer halben Sekunde
+// hebt sie sich an und hängt am Finger – ohne Loslassen kann man direkt weiterziehen.
+const HOLD_MS = 450, // so lange gedrückt halten
+  HOLD_MOVE = 10, // so weit darf der Finger dabei wackeln (px)
+  HOLD_PRESS_MS = 120; // ab hier sieht man, dass etwas passiert (Kachel gibt nach)
 let HOLD = null;
 
 function holdCancel() {
-  if (HOLD) clearTimeout(HOLD.timer);
+  if (!HOLD) return;
+  clearTimeout(HOLD.timer);
+  clearTimeout(HOLD.press);
+  HOLD.w.classList.remove('wg-hold');
   HOLD = null;
 }
 
@@ -355,15 +361,25 @@ window.addEventListener(
     }
     holdCancel();
     HOLD = {
+      w,
       x: e.clientX,
       y: e.clientY,
       id: e.pointerId,
+      press: setTimeout(() => w.classList.add('wg-hold'), HOLD_PRESS_MS),
       timer: setTimeout(() => {
-        HOLD = null;
+        const h = HOLD;
+        holdCancel();
         SWP = null; // angefangenes Wischen (13-schnell-eingabe.js) abbrechen
+        // Die Bearbeiten-Leiste erscheint oben und schiebt alles nach unten – mitscrollen, damit die Kachel
+        // genau unter dem Finger bleibt (nichts verrutscht)
+        const top0 = w.getBoundingClientRect().top;
         startEdit(true);
+        const shift = w.getBoundingClientRect().top - top0;
+        if (shift) window.scrollBy(0, shift);
         tick();
-        dragArm(e, w); // ohne Loslassen gleich weiterziehen
+        dragArm(e, w);
+        // Kachel sofort anheben – sie folgt ab jetzt dem Finger
+        dragBegin(h ? h.x : e.clientX, h ? h.y : e.clientY);
       }, HOLD_MS)
     };
   },
@@ -374,33 +390,107 @@ window.addEventListener('pointermove', e => {
 });
 window.addEventListener('pointerup', holdCancel);
 window.addEventListener('pointercancel', holdCancel);
-window.addEventListener('scroll', holdCancel, { passive: true });
+window.addEventListener('scroll', () => !DRAG && holdCancel(), { passive: true });
 // Kein Kontextmenü (Android) und kein Lupen-Menü (iPhone) beim Gedrückthalten
 window.addEventListener('contextmenu', e => {
   if (e.target.closest && e.target.closest('#start-dash .wg')) e.preventDefault();
 });
+// Während des Ziehens darf das Handy die Seite NICHT selbst scrollen – sonst bricht es das Ziehen ab
+// (das war der Grund für das „Hängen“). Scrollen am Rand übernimmt WirHaus selbst (siehe dragScrollLoop).
+document.addEventListener(
+  'touchmove',
+  e => {
+    if (DRAG) e.preventDefault();
+  },
+  { passive: false }
+);
 
 // ============================================================
 // 6. Verschieben (Ziehen)
 // ============================================================
-// Die gezogene Kachel folgt dem Finger. Fährt sie über eine andere Kachel, wird sie davor oder
-// dahinter eingesetzt; die übrigen Kacheln gleiten an ihren neuen Platz.
-const DRAG_START = 6, // ab so viel Bewegung (px) beginnt das Ziehen
-  DRAG_EDGE = 90, // Rand oben/unten, an dem die Seite mitscrollt (px)
-  DRAG_SCROLL = 12; // so weit scrollt sie pro Bewegung (px)
+// Die gezogene Kachel folgt dem Finger, jedes Bild neu berechnet (requestAnimationFrame) – ohne Rucken.
+// Liegt ihre Mitte über einer anderen Kachel, tauschen sie die Plätze; die übrigen gleiten weich nach.
+// Gerechnet wird mit den Plätzen im Raster (offsetLeft/Top), nicht mit dem, was gerade animiert –
+// so springt nichts hin und her.
+const DRAG_START = 6, // ab so viel Bewegung (px) beginnt das Ziehen im Bearbeiten-Modus
+  DRAG_EDGE = 100, // Rand oben/unten, an dem die Seite mitscrollt (px)
+  DRAG_SPEED = 16, // höchstens so viele px pro Bild beim Mitscrollen
+  DRAG_SETTLE_MS = 300; // so lange gleitet die Kachel beim Loslassen an ihren Platz
 let DRAG = null;
 
+const dashEl = () => document.querySelector('#start-dash .dash');
+
 function dragArm(e, w) {
-  DRAG = { w, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, last: 0 };
+  DRAG = { w, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, raf: 0, tx: 0, ty: 0 };
 }
 
-// Kachel unter den Finger setzen. f rechnet Bildschirm- in Seiten-Pixel um (wichtig bei großer Schrift).
-function dragPlace() {
-  const w = DRAG.w;
-  w.style.transform = '';
-  const r = w.getBoundingClientRect(),
-    f = w.offsetWidth / (r.width || 1);
-  w.style.transform = `translate(${(DRAG.x - DRAG.offX - r.left) * f}px, ${(DRAG.y - DRAG.offY - r.top) * f}px)`;
+// Ziehen beginnt: Abstand Finger ↔ Kachelecke merken, Kachel anheben
+function dragBegin(x, y) {
+  if (!DRAG || DRAG.on) return;
+  const r = DRAG.w.getBoundingClientRect();
+  DRAG.offX = x - r.left;
+  DRAG.offY = y - r.top;
+  DRAG.on = true;
+  DRAG.w.classList.remove('wg-hold');
+  DRAG.w.classList.add('wg-drag');
+  DRAG.raf = requestAnimationFrame(dragFrame);
+}
+
+// Bildschirm-Pixel ↔ Seiten-Pixel (bei großer Schrift ist die Seite gezoomt)
+function dashScale(d) {
+  const r = d.getBoundingClientRect();
+  return { r, s: r.width / (d.offsetWidth || 1) };
+}
+
+// Jedes Bild: am Rand mitscrollen – je näher am Rand, desto schneller; läuft auch, wenn der Finger stillhält
+function dragFrame() {
+  if (!DRAG || !DRAG.on) return;
+  const vh = innerHeight;
+  let dy = 0;
+  if (DRAG.y < DRAG_EDGE) dy = -Math.ceil(DRAG_SPEED * (1 - DRAG.y / DRAG_EDGE));
+  else if (DRAG.y > vh - DRAG_EDGE) dy = Math.ceil(DRAG_SPEED * (1 - (vh - DRAG.y) / DRAG_EDGE));
+  if (dy) {
+    window.scrollBy(0, dy);
+    dragStep(); // Seite hat sich bewegt: Kachel bleibt unter dem Finger
+  }
+  if (DRAG) DRAG.raf = requestAnimationFrame(dragFrame);
+}
+
+// Kachel genau unter den Finger setzen: Verschiebung gegenüber ihrem Platz im Raster
+function dragPlace(d, w) {
+  const { r, s } = dashScale(d);
+  DRAG.tx = (DRAG.x - DRAG.offX - r.left) / s - w.offsetLeft;
+  DRAG.ty = (DRAG.y - DRAG.offY - r.top) / s - w.offsetTop;
+  w.style.transform = `translate3d(${DRAG.tx}px, ${DRAG.ty}px, 0)`;
+}
+
+// Kachel unter den Finger setzen und ggf. Platz tauschen (bei jeder Fingerbewegung)
+function dragStep() {
+  const d = dashEl(),
+    w = DRAG.w;
+  if (!d || !w.isConnected) return dragEnd();
+  dragPlace(d, w);
+  // Platz tauschen, wenn die Mitte über einer anderen Kachel liegt
+  const over = dragTarget();
+  if (over) {
+    const tiles = [...d.children].filter(x => x.classList.contains('wg')),
+      after = tiles.indexOf(over) > tiles.indexOf(w);
+    startFlip(() => d.insertBefore(w, after ? over.nextSibling : over));
+    dragPlace(d, w); // neuer Platz im Raster: sofort wieder genau unter den Finger (kein Springen)
+    tick(); // kleines Klicken bei jedem Platzwechsel (Android)
+  }
+}
+
+// Über welcher Kachel liegt die Mitte der gezogenen? (in Raster-Pixeln, ohne laufende Animationen)
+function dragTarget() {
+  const w = DRAG.w,
+    cx = w.offsetLeft + DRAG.tx + w.offsetWidth / 2,
+    cy = w.offsetTop + DRAG.ty + w.offsetHeight / 2;
+  for (const x of w.parentNode.children) {
+    if (x === w || !x.classList.contains('wg')) continue;
+    if (cx > x.offsetLeft && cx < x.offsetLeft + x.offsetWidth && cy > x.offsetTop && cy < x.offsetTop + x.offsetHeight) return x;
+  }
+  return null;
 }
 
 // Andere Kacheln sanft an ihren neuen Platz gleiten lassen (FLIP: vorher merken, ändern, zurückrechnen)
@@ -414,69 +504,48 @@ function startFlip(change) {
       f = x.offsetWidth / (b.width || 1),
       dx = (a.left - b.left) * f,
       dy = (a.top - b.top) * f;
-    if (!dx && !dy) continue;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
     x.style.transition = 'none';
-    x.style.transform = `translate(${dx}px, ${dy}px)`;
+    x.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
     x.offsetWidth; // Startpunkt festhalten
-    x.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+    x.style.transition = 'transform .34s cubic-bezier(.2,.9,.25,1)';
     x.style.transform = '';
   }
 }
 
-// Über welcher Kachel ist der Finger – und soll die gezogene davor oder dahinter?
-function dragTarget() {
-  const el = document.elementFromPoint(DRAG.x, DRAG.y),
-    over = el && el.closest('#start-dash .wg');
-  if (!over || over === DRAG.w) return null;
-  const r = over.getBoundingClientRect(),
-    me = DRAG.w.getBoundingClientRect(),
-    sameRow = Math.abs(r.top - me.top) < r.height / 2;
-  const before = sameRow ? DRAG.x < r.left + r.width / 2 : DRAG.y < r.top + r.height / 2;
-  return { over, before };
-}
-
 function dragMove(e) {
   if (!DRAG || e.pointerId !== DRAG.id) return;
-  if (!DRAG.w.isConnected) return dragEnd(); // Seite wurde inzwischen neu gezeichnet
   DRAG.x = e.clientX;
   DRAG.y = e.clientY;
-  if (!DRAG.on) {
-    if (Math.hypot(DRAG.x - DRAG.x0, DRAG.y - DRAG.y0) < DRAG_START) return;
-    const r = DRAG.w.getBoundingClientRect();
-    DRAG.offX = DRAG.x0 - r.left;
-    DRAG.offY = DRAG.y0 - r.top;
-    DRAG.on = true;
-    DRAG.w.classList.add('wg-drag');
-  }
-  // Seite mitscrollen, wenn der Finger an den Rand kommt
-  if (DRAG.y < DRAG_EDGE) window.scrollBy(0, -DRAG_SCROLL);
-  else if (DRAG.y > window.innerHeight - DRAG_EDGE) window.scrollBy(0, DRAG_SCROLL);
-  // Umsetzen (höchstens alle 120 ms, damit nichts hin- und herspringt)
-  const hit = Date.now() - DRAG.last > 120 && dragTarget();
-  if (hit) {
-    DRAG.last = Date.now();
-    startFlip(() => hit.over.parentNode.insertBefore(DRAG.w, hit.before ? hit.over : hit.over.nextSibling));
-  }
-  dragPlace();
+  if (!DRAG.on && Math.hypot(DRAG.x - DRAG.x0, DRAG.y - DRAG.y0) >= DRAG_START) dragBegin(DRAG.x0, DRAG.y0);
+  if (DRAG.on) dragStep();
 }
 
 function dragEnd() {
   if (!DRAG) return;
-  const { w, on } = DRAG;
+  const { w, on, raf } = DRAG;
   DRAG = null;
+  cancelAnimationFrame(raf);
   if (!on) return;
-  // Sanft in die Lücke zurückgleiten
-  w.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
+  // Sanft in die Lücke gleiten und dabei „absetzen“ (Größe zurück)
+  w.style.transition = `transform ${DRAG_SETTLE_MS}ms cubic-bezier(.2,.9,.25,1), scale ${DRAG_SETTLE_MS}ms cubic-bezier(.2,.9,.25,1)`;
   w.style.transform = '';
+  w.classList.remove('wg-drag');
+  w.classList.add('wg-settle');
   setTimeout(() => {
-    w.classList.remove('wg-drag');
+    w.classList.remove('wg-settle');
     w.style.transition = '';
-  }, 210);
+  }, DRAG_SETTLE_MS + 20);
   // Neue Reihenfolge aus der Seite übernehmen; ausgeblendete Kacheln behalten ihren Platz dahinter
   const shown = [...document.querySelectorAll('#start-dash .wg')].map(x => x.dataset.wg);
   START.order = [...shown, ...START.order.filter(id => !shown.includes(id))];
   startSave();
   tick();
+  // Wurde während des Ziehens etwas geändert (z. B. Abgleich mit dem Handy der anderen)? Jetzt nachholen.
+  if (typeof PAINT_LATER !== 'undefined' && PAINT_LATER) {
+    PAINT_LATER = false;
+    setTimeout(render, DRAG_SETTLE_MS + 30);
+  }
 }
 
 window.addEventListener('pointermove', dragMove);

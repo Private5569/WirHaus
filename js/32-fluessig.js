@@ -128,9 +128,14 @@ function flipPlay(before) {
 // ============================================================
 // 4. Seite zeichnen
 // ============================================================
-let PAINTED_ROUTE = null;
+let PAINTED_ROUTE = null,
+  PAINT_LATER = false; // während eine Startseiten-Kachel gezogen wird, nicht neu zeichnen (holt dragEnd nach)
 function paintView(html, route) {
   const fresh = route !== PAINTED_ROUTE || !view.firstElementChild;
+  if (!fresh && DRAG && DRAG.on) {
+    PAINT_LATER = true;
+    return;
+  }
   PAINTED_ROUTE = route;
   if (fresh) {
     view.innerHTML = `<div class="view">${html}</div>`; // neue Seite: einmal sanft einblenden

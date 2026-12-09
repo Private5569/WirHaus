@@ -1,11 +1,9 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "datum": "2026-12-09",
   "neu": [
-    "Alles läuft flüssiger: nichts flackert mehr beim Antippen",
-    "Einträge gleiten sanft an ihren neuen Platz",
-    "Abhaken mit kleinem Haken-Effekt",
-    "Fenster gleiten weich auf und zu – nach unten wischen schließt",
-    "Neue Kachel „Euer Tag“: der Tag in ganzen Sätzen"
+    "Startseite gestalten: Kacheln lassen sich jetzt flüssig verschieben wie beim iPhone",
+    "Beim Gedrückthalten gibt die Kachel nach, dann hebt sie sich an und hängt am Finger",
+    "Am Bildschirmrand scrollt die Seite von selbst weiter, nichts springt mehr"
   ]
 }
