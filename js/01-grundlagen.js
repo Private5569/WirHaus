@@ -36,6 +36,7 @@ const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'
 // (Vorher legte jeder Aufruf ein neues Format an – über 100 µs pro Datum; bei vielen Aufgaben spürbar.)
 // Ergebnis ist genau dasselbe wie toLocaleDateString mit denselben Einstellungen.
 const DATE_MEMO_MAX = 4000;
+const DATE_INVALID = 'ohne Datum';
 function memoDate(opts) {
   const fmt = new Intl.DateTimeFormat('de-DE', opts),
     memo = new Map();
@@ -43,7 +44,7 @@ function memoDate(opts) {
     let v = memo.get(s);
     if (v === undefined) {
       const d = parse(s);
-      v = isNaN(d) ? String(d) : fmt.format(d);
+      v = isNaN(d) ? DATE_INVALID : fmt.format(d); // kaputtes Datum: verständlicher Text statt „Invalid Date“
       if (memo.size >= DATE_MEMO_MAX) memo.clear();
       memo.set(s, v);
     }

@@ -175,7 +175,7 @@ function collPage(k) {
      .map(e => {
        const al = c.alert && c.alert(e);
        return `<div class="row ${c.check && e[c.check] ? 'done' : ''}">${c.check ? `<button class="chk" data-act="entry-check" data-k="${k}" data-id="${esc(e.id)}" aria-pressed="${!!e[c.check]}" aria-label="Abhaken: ${esc(e.name)}"><span>${ic('tick')}</span></button>` : `<span class="ti" style="width:38px;height:38px">${ic(c.icon)}</span>`}
-  <button class="tmain" data-act="edit-entry" data-k="${k}" data-id="${esc(e.id)}"><span class="t">${esc(e.name)}</span><span class="m">${esc(c.sub(e))}</span>${al ? `<span class="pill warn" style="display:inline-block;margin-top:4px;white-space:normal;line-height:1.35;border-radius:12px">${esc(al)}</span>` : ''}${e.datei ? `<img src="${esc(e.datei)}" alt="" style="display:block;max-width:160px;max-height:120px;border-radius:10px;margin-top:6px">` : ''}</button>
+  <button class="tmain" data-act="edit-entry" data-k="${k}" data-id="${esc(e.id)}"><span class="t">${esc(e.name)}</span><span class="m">${esc(c.sub(e))}</span>${al ? `<span class="pill warn" style="display:inline-block;margin-top:4px;white-space:normal;line-height:1.35;border-radius:12px">${esc(al)}</span>` : ''}${/^data:image\//.test(e.datei || '') ? `<img src="${esc(e.datei)}" alt="" style="display:block;max-width:160px;max-height:120px;border-radius:10px;margin-top:6px">` : ''}</button>
   ${c.action ? `<button class="btn small sec2" data-act="entry-action" data-k="${k}" data-id="${esc(e.id)}">${c.action[0]}</button>` : ''}</div>`;
      })
      .join('') || empty('Noch keine Einträge. Lege den ersten an.')

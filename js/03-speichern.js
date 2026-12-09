@@ -284,6 +284,10 @@ function migrate(h) {
   h.redeemed = arr(h.redeemed);
   h.proposals = arr(h.proposals); // Familienrat: Vorschläge für neue Aufgaben
   for (const k in COLL) if (!Array.isArray(h.coll[k])) h.coll[k] = [];
+  // Auch hier: kaputte Einträge (null, Text) fallen weg, fehlende Kennungen werden ergänzt – sonst stürzt jede Seite ab
+  const objs = list => list.filter(x => x && typeof x === 'object').map(x => (x.id ? x : Object.assign(x, { id: uid() })));
+  for (const k in COLL) h.coll[k] = objs(h.coll[k]);
+  for (const k of ['notes', 'meals', 'rewards', 'proposals']) h[k] = objs(h[k]);
   h.settings = Object.assign(
     { kidsHalf: true, remTasks: true, remEvents: true, remBirthdays: true, remHome: true, land: '' },
     h.settings || {}

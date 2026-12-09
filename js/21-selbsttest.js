@@ -1457,9 +1457,10 @@ function runSelfTest() {
         tasks: 5,
         events: null,
         shop: [{ title: 'Milch' }],
-        coll: { geraete: 'kaputt' },
+        coll: { geraete: 'kaputt', dokumente: [null, 'x', { name: 'Pass' }] },
         notes: 'x',
-        meals: {}
+        meals: {},
+        rewards: [null, { title: 'Kino', cost: 5 }]
       };
       migrate(bad);
       const ok1 =
@@ -1471,7 +1472,11 @@ function runSelfTest() {
         bad.shop[0].id &&
         Array.isArray(bad.coll.geraete) &&
         Array.isArray(bad.notes) &&
-        Array.isArray(bad.meals);
+        Array.isArray(bad.meals) &&
+        bad.coll.dokumente.length === 1 &&
+        !!bad.coll.dokumente[0].id &&
+        bad.rewards.length === 1 &&
+        fmtDate('irgendwann') === DATE_INVALID;
       // mit dem reparierten Haushalt lässt sich jede Seite anzeigen
       const S0 = S;
       S = bad;

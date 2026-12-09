@@ -1,11 +1,11 @@
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "datum": "2026-12-09",
   "neu": [
-    "Startseite aufgeräumt: der Tagesfortschritt steht jetzt in „Euer Tag“ statt doppelt.",
-    "WirHaus erinnert euch, eine Sicherung zu speichern, wenn eure Daten nur auf einem Handy liegen.",
-    "Einstellungen passen jetzt auch auf sehr schmale Handys.",
-    "Kacheln auf der Startseite lassen sich zuverlässiger lange drücken und verschieben.",
-    "Fenster wechseln ohne kurzes Aufblitzen."
+    "Kein Datenverlust mehr, wenn WirHaus in zwei Fenstern gleichzeitig offen ist.",
+    "Ein Haken wird auch gespeichert, wenn ihr die App sofort danach schließt.",
+    "Beschädigte Einträge bringen die App nicht mehr zum Absturz.",
+    "Ungültige Daten werden als „ohne Datum“ angezeigt.",
+    "Kleinere Verbesserungen bei Belohnungen und in der englischen Ansicht."
   ]
 }

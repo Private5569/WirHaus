@@ -161,6 +161,7 @@ function paintView(html, route) {
 // Bewusst NICHT am Knopf gemerkt: Hakt man schnell hintereinander ab (im Laden), zeichnet das erste
 // Speichern die Seite neu – ein Merker am Knopf ginge dabei verloren und der zweite Haken verschwände.
 const CHECK_PENDING = new Set();
+const CHECK_RUN = new Map(); // Schlüssel → Speichern jetzt ausführen (für „sofort schließen“)
 function withCheckDelay(act, isDone) {
   const now = A[act];
   A[act] = el => {
@@ -170,12 +171,26 @@ function withCheckDelay(act, isDone) {
     CHECK_PENDING.add(key);
     checkShow(el);
     if (typeof tick === 'function') tick();
-    setTimeout(() => {
+    const run = () => {
+      if (!CHECK_RUN.has(key)) return;
+      clearTimeout(timer);
+      CHECK_RUN.delete(key);
       CHECK_PENDING.delete(key);
       now(el);
-    }, CHECK_MS);
+    };
+    const timer = setTimeout(run, CHECK_MS);
+    CHECK_RUN.set(key, run);
   };
 }
+// Wird die App geschlossen, neu geladen oder in den Hintergrund geschoben, während ein Haken noch „unterwegs“ ist:
+// sofort speichern (sonst wäre der Haken nach 360 ms Animation verloren – gefunden in tests/zwei-fenster.html)
+function checkFlush() {
+  for (const run of [...CHECK_RUN.values()]) run();
+}
+window.addEventListener('pagehide', checkFlush);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') checkFlush();
+});
 function checkShow(el) {
   el.setAttribute('aria-pressed', 'true');
   const row = el.closest('.row,.lrow');
@@ -370,7 +385,15 @@ addWidget({
   I18N.en[de] = en;
   I18N.tr[de] = trk;
 });
+// Aufzählung „A, B und C“ → „A, B and C“
+const enList = s => s.replace(/ und /g, ' and ');
 I18P.en.push(
+  // zuerst die genaueren Sätze (mit Überfälligen), sonst bliebe der Nebensatz deutsch
+  [/^(\d+) Aufgaben? (?:stehen|steht) heute an, (\d+) davon (?:sind|ist) schon überfällig\.$/, (m, n, o) => `${n} ${n === '1' ? 'task' : 'tasks'} due today, ${o} already overdue.`],
+  [/^(\d+) Termine: (.+)\.$/, (m, n, l) => `${n} events: ${enList(l)}.`],
+  [/^Ein Termin: (.+)\.$/, (m, l) => `One event: ${l}.`],
+  [/^Morgen: (.+)\.$/, (m, l) => `Tomorrow: ${enList(l)}.`],
+  [/^Heute hat (.+) Geburtstag! 🎉$/, (m, l) => `Today is ${enList(l)}’s birthday! 🎉`],
   [/^(\d+) Aufgaben stehen heute an(.*)\.$/, '$1 tasks due today$2.'],
   [/^1 Aufgabe steht heute an(.*)\.$/, '1 task due today$1.'],
   [/^, (\d+) davon (sind|ist) schon überfällig$/, ', $1 already overdue'],

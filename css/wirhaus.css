@@ -1934,6 +1934,16 @@ td.n {
   gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  min-width: 0;
+  max-width: 50%;
+}
+/* Lange Kindernamen auf dem Knopf kürzen statt über den Rand schieben */
+.rw .btn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
 }
 .btn[disabled] {
   opacity: 0.45;
