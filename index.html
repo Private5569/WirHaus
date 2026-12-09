@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="WirHaus">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="fonts/inter.css">
-<link rel="stylesheet" href="css/wirhaus.css?v=0.9.7">
+<link rel="stylesheet" href="css/wirhaus.css?v=0.9.8">
 <script>try{var th=localStorage.getItem('wirhaus-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}</script>
 </head>
 <body>
@@ -27,6 +27,7 @@
  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></symbol>
  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9"/><path d="M10 20v-5h4v5"/></symbol>
  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" stroke-width="3"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.5-4.5"/></symbol>
  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -79,6 +80,7 @@
   <header class="top">
    <div class="hh"><svg class="logo"><use href="#logo"/></svg><span id="hh-name">WirHaus</span><span class="sync-st" id="sync-st" role="status" hidden></span></div>
    <button class="me" data-act="pick-me" id="me-btn" aria-label="Profil wechseln"></button>
+   <button class="ib" data-act="search" aria-label="Suchen" title="Suchen (Taste /)"><svg class="i"><use href="#i-search"/></svg></button>
    <button class="ib" data-act="bell" aria-label="Benachrichtigungen"><svg class="i"><use href="#i-bell"/></svg><b id="bell-n" hidden></b></button>
    <button class="ib" data-nav="einstellungen" aria-label="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
   </header>
@@ -91,29 +93,33 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="WirHaus einrichten" hidden></div>
 <!-- Das Programm, nach Themen aufgeteilt. Reihenfolge nicht ändern: spätere Dateien bauen auf früheren auf. -->
-<script src="js/01-grundlagen.js?v=0.9.7"></script>
-<script src="js/02-stammdaten.js?v=0.9.7"></script>
-<script src="js/03-speichern.js?v=0.9.7"></script>
-<script src="js/04-logik.js?v=0.9.7"></script>
-<script src="js/05-bausteine.js?v=0.9.7"></script>
-<script src="js/06-seiten.js?v=0.9.7"></script>
-<script src="js/07-einstellungen.js?v=0.9.7"></script>
-<script src="js/08-anzeige-dialoge.js?v=0.9.7"></script>
-<script src="js/09-aktionen.js?v=0.9.7"></script>
-<script src="js/10-testhaushalte.js?v=0.9.7"></script>
-<script src="js/11-einrichtung.js?v=0.9.7"></script>
-<script src="js/12-familie.js?v=0.9.7"></script>
-<script src="js/13-schnell-eingabe.js?v=0.9.7"></script>
-<script src="js/14-extras.js?v=0.9.7"></script>
-<script src="js/15-sprachen.js?v=0.9.7"></script>
-<script src="js/16-gemeinsamer-haushalt.js?v=0.9.7"></script>
-<script src="js/17-erinnerungen.js?v=0.9.7"></script>
-<script src="js/18-familienrat.js?v=0.9.7"></script>
-<script src="js/19-essen.js?v=0.9.7"></script>
-<script src="js/20-installieren.js?v=0.9.7"></script>
-<script src="js/21-selbsttest.js?v=0.9.7"></script>
-<script src="js/22-modern.js?v=0.9.7"></script>
-<script src="js/23-startseite.js?v=0.9.7"></script>
-<script src="js/24-start.js?v=0.9.7"></script>
+<script src="js/01-grundlagen.js?v=0.9.8"></script>
+<script src="js/02-stammdaten.js?v=0.9.8"></script>
+<script src="js/03-speichern.js?v=0.9.8"></script>
+<script src="js/04-logik.js?v=0.9.8"></script>
+<script src="js/05-bausteine.js?v=0.9.8"></script>
+<script src="js/06-seiten.js?v=0.9.8"></script>
+<script src="js/07-einstellungen.js?v=0.9.8"></script>
+<script src="js/08-anzeige-dialoge.js?v=0.9.8"></script>
+<script src="js/09-aktionen.js?v=0.9.8"></script>
+<script src="js/10-testhaushalte.js?v=0.9.8"></script>
+<script src="js/11-einrichtung.js?v=0.9.8"></script>
+<script src="js/12-familie.js?v=0.9.8"></script>
+<script src="js/13-schnell-eingabe.js?v=0.9.8"></script>
+<script src="js/14-extras.js?v=0.9.8"></script>
+<script src="js/15-sprachen.js?v=0.9.8"></script>
+<script src="js/16-gemeinsamer-haushalt.js?v=0.9.8"></script>
+<script src="js/17-erinnerungen.js?v=0.9.8"></script>
+<script src="js/18-familienrat.js?v=0.9.8"></script>
+<script src="js/19-essen.js?v=0.9.8"></script>
+<script src="js/20-installieren.js?v=0.9.8"></script>
+<script src="js/21-selbsttest.js?v=0.9.8"></script>
+<script src="js/22-modern.js?v=0.9.8"></script>
+<script src="js/23-startseite.js?v=0.9.8"></script>
+<script src="js/24-suche.js?v=0.9.8"></script>
+<script src="js/25-zeitmaschine.js?v=0.9.8"></script>
+<script src="js/26-jahresrueckblick.js?v=0.9.8"></script>
+<!-- immer zuletzt: -->
+<script src="js/99-start.js?v=0.9.8"></script>
 </body>
 </html>

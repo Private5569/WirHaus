@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '0.9.7';
+const APP_VERSION = '0.9.8';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -214,7 +214,7 @@ P.einstellungen = () => {
  ${g('set-app', 'App & Daten')}
   <section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
    <div class="sec" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)"><span><span class="t">Version ${APP_VERSION} · Test-Version</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
-  ${STORE.current === 'own' ? backupCard() : ''}
+  ${STORE.current === 'own' ? tmCard() + backupCard() : ''}
 
  ${g('set-help', 'Hilfe & Feedback')}
   ${feedbackCard()}

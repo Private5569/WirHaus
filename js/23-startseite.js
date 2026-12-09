@@ -242,6 +242,14 @@ function startSave() {
 }
 
 let START = startLoad();
+
+// Weitere Kacheln aus anderen Dateien anmelden (z. B. „Unser Jahr“ in 26-jahresrueckblick.js).
+// Danach die Anordnung neu laden, damit eine schon gespeicherte Position der Kachel erhalten bleibt.
+function addWidget(w) {
+  if (widget(w.id)) return;
+  WIDGETS.push(w);
+  START = startLoad();
+}
 const startVisible = () => START.order.filter(id => !START.off.includes(id));
 
 // ============================================================

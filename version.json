@@ -1,9 +1,9 @@
 {
-  "version": "0.9.7",
+  "version": "0.9.8",
   "datum": "2026-12-09",
   "neu": [
-    "Startseite selbst gestalten wie beim iPhone: Kachel gedrückt halten, verschieben, ausblenden",
-    "Neue Kacheln zum Hinzufügen: Demnächst, Essen der nächsten Tage, Pinnwand",
-    "Auch ohne Ziehen: Einstellungen → Startseite gestalten"
+    "Suche überall: Lupe oben findet Aufgaben, Termine, Einkauf, Essen, Pinnwand und mehr",
+    "Zeitmaschine: WirHaus sichert sich jeden Tag selbst – bis zu 14 Tage zurückspringen",
+    "Unser Jahr: euer Jahresrückblick mit allen Zahlen, auch als Kachel für die Startseite"
   ]
 }

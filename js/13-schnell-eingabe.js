@@ -273,7 +273,8 @@ Object.assign(A, {
         ],
         kidsList().length &&
           starsOn() && ['rewards', 'gift', 'Belohnungen', 'Sterne gegen Wünsche eintauschen'],
-        ['month-review', 'chart', 'Monatsrückblick', 'Wer hat wie viel geschafft?']
+        ['month-review', 'chart', 'Monatsrückblick', 'Wer hat wie viel geschafft?'],
+        ['year-review', 'star', 'Unser Jahr', 'Euer Jahresrückblick mit allen Zahlen']
       ])
     ),
   'cal-more': () =>

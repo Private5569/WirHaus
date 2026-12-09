@@ -665,7 +665,39 @@ const I18W = {
   ['gerade nichts zu zeigen', 'nothing to show right now', 'şu an gösterilecek bir şey yok'],
   ['Startseite wie am Anfang', 'Home screen reset', 'Ana ekran sıfırlandı'],
   ['Tipp: Auf der Startseite eine Kachel gedrückt halten, dann könnt ihr sie mit dem Finger verschieben – wie beim iPhone.', 'Tip: press and hold a tile on the home screen, then drag it with your finger – just like on an iPhone.', 'İpucu: Ana ekranda bir kutucuğa basılı tutun, sonra parmağınızla taşıyın – iPhone’daki gibi.'],
-  ['Ziehen zum Verschieben · „–“ blendet aus', 'Drag to move · “–” hides a tile', 'Taşımak için sürükle · „–“ gizler']
+  ['Ziehen zum Verschieben · „–“ blendet aus', 'Drag to move · “–” hides a tile', 'Taşımak için sürükle · „–“ gizler'],
+  // Suche
+  ['Suchen', 'Search', 'Ara'],
+  ['Was sucht ihr?', 'What are you looking for?', 'Ne arıyorsunuz?'],
+  ['Suchbegriff', 'Search term', 'Arama terimi'],
+  ['Zuletzt gesucht', 'Recent searches', 'Son aramalar'],
+  ['Treffer', 'results', 'sonuç'],
+  ['Erledigt', 'Done', 'Tamamlandı'],
+  ['Schon gekauft', 'Already bought', 'Zaten alındı'],
+  ['Essensplan', 'Meal plan', 'Yemek planı'],
+  ['Personen', 'People', 'Kişiler'],
+  ['Sucht in Aufgaben, Terminen, Einkauf, Essensplan, Personen und allem unter „Mein Zuhause“ – z. B. „Zahnarzt“, „Milch“ oder „WLAN“.', 'Searches tasks, appointments, shopping, meal plan, people and everything under “My home” – e.g. “dentist”, “milk” or “Wi-Fi”.', 'Görevlerde, randevularda, alışverişte, yemek planında, kişilerde ve „Evim“ altındaki her şeyde arar – örn. „diş hekimi“, „süt“ veya „WLAN“.'],
+  // Zeitmaschine
+  ['Zeitmaschine', 'Time machine', 'Zaman makinesi'],
+  ['Zurückspringen', 'Go back', 'Geri dön'],
+  ['Zurückspringen?', 'Go back?', 'Geri dönülsün mü?'],
+  ['Ab morgen liegt hier die erste Sicherung.', 'The first backup will be here from tomorrow.', 'İlk yedek yarından itibaren burada olacak.'],
+  ['Diese Sicherung gibt es nicht mehr', 'This backup no longer exists', 'Bu yedek artık yok'],
+  ['Zurückgesprungen – der vorherige Stand liegt in der Zeitmaschine', 'Restored – the previous state is in the time machine', 'Geri dönüldü – önceki durum zaman makinesinde'],
+  // Unser Jahr
+  ['Unser Jahr', 'Our year', 'Yılımız'],
+  ['Euer Jahresrückblick mit allen Zahlen', 'Your year in review with all the numbers', 'Tüm rakamlarla yıl özetiniz'],
+  ['Was ihr dieses Jahr gemeinsam geschafft habt', 'What you achieved together this year', 'Bu yıl birlikte başardıklarınız'],
+  ['Aufgaben gemeinsam erledigt', 'tasks done together', 'birlikte tamamlanan görev'],
+  ['Aufgabe gemeinsam erledigt', 'task done together', 'birlikte tamamlanan görev'],
+  ['Termine im Kalender', 'appointments in the calendar', 'takvimdeki randevu'],
+  ['Termin im Kalender', 'appointment in the calendar', 'takvimdeki randevu'],
+  ['Übers Jahr', 'Over the year', 'Yıl boyunca'],
+  ['Wer hat wie viel geschafft?', 'Who did how much?', 'Kim ne kadar yaptı?'],
+  ['Fleißigster Monat', 'Busiest month', 'En yoğun ay'],
+  ['Fleißigster Tag', 'Busiest day', 'En yoğun gün'],
+  ['Lieblingsessen', 'Favourite meal', 'En sevilen yemek'],
+  ['Am häufigsten erledigt', 'Done most often', 'En sık yapılanlar']
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;

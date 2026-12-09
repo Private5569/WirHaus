@@ -1682,6 +1682,101 @@ function runSelfTest() {
         JSON.stringify(b) === JSON.stringify(startDefault())
       );
     });
+    // --- Suche überall (24-suche.js) ---
+    step('Suche: Umlaute und Schreibweisen egal', () =>
+      normText('Müll') === normText('Muell') && normText('Café') === normText('cafe') && normText('Straße') === normText('strasse')
+    );
+    step('Suche: findet in allen Bereichen und öffnet den Treffer', () => {
+      const tk = { id: uid(), title: 'Zahnbürste Suchtest', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false },
+        ev = { id: uid(), title: 'Suchtest Elternabend', date: T, time: '19:00', type: 'familie', members: [], repeat: 'none', note: '' },
+        sh = { id: uid(), title: 'Suchtest-Milch', cat: 'Kühlregal', done: false },
+        pin = { id: uid(), name: 'WLAN', inhalt: 'Passwort Suchtest123' };
+      h.tasks.push(tk);
+      h.events.push(ev);
+      h.shop.push(sh);
+      h.coll.pinnwand.push(pin);
+      const groups = searchFind('suchtest').map(g => g.group);
+      const all = ['Aufgaben', 'Termine', 'Einkauf', 'Mein Zuhause'].every(g => groups.includes(g));
+      const umlaut = searchFind('zahnburste').some(g => g.hits.some(x => x.title === tk.title));
+      const twoWords = searchFind('wlan suchtest123').length === 1 && searchFind('wlan nichtda').length === 0;
+      // Fenster: tippen → Treffer → antippen öffnet die Aufgabe
+      A.search();
+      const inp = sheet.querySelector('#search-in');
+      inp.value = 'Zahnbürste Such';
+      inp.dispatchEvent(new Event('input'));
+      const mark = !!sheet.querySelector('.search-hit mark');
+      sheet.querySelector('.search-hit').click();
+      const opened = sheet.querySelector('#sh-title').textContent === 'Aufgabe bearbeiten';
+      closeSheet();
+      h.tasks = h.tasks.filter(x => x !== tk);
+      h.events = h.events.filter(x => x !== ev);
+      h.shop = h.shop.filter(x => x !== sh);
+      h.coll.pinnwand = h.coll.pinnwand.filter(x => x !== pin);
+      return all && umlaut && twoWords && mark && opened;
+    });
+    step('Suche: Eingaben werden sicher angezeigt', () => {
+      const evil = '<img src=x onerror="window.__st=1">Böse';
+      const tk = { id: uid(), title: evil, who: '', due: '', prio: 'normal', repeat: 'none', done: false };
+      h.tasks.push(tk);
+      A.search();
+      const inp = sheet.querySelector('#search-in');
+      inp.value = '<img';
+      inp.dispatchEvent(new Event('input'));
+      const safe = !sheet.querySelector('#search-out img') && sheet.querySelector('.search-hit') && !window.__st;
+      inp.value = 'gibtesbestimmtnicht';
+      inp.dispatchEvent(new Event('input'));
+      const none = /Nichts gefunden/.test(sheet.textContent);
+      closeSheet();
+      h.tasks = h.tasks.filter(x => x !== tk);
+      return safe && none;
+    });
+    // --- Unser Jahr (26-jahresrueckblick.js) ---
+    step('Unser Jahr: Zahlen stimmen und Fenster öffnet', () => {
+      const y = String(new Date().getFullYear()),
+        st = yearStats(+y),
+        want = h.tasks.filter(t => t.done && (t.doneAt || '').startsWith(y)).length;
+      const sums = st.perMonth.reduce((a, b) => a + b, 0) === want && st.done.length === want;
+      const perPerson = st.perPerson.reduce((a, p) => a + p.n, 0) <= want;
+      A['year-review']();
+      const sheetOk = sheet.querySelector('#sh-title').textContent === 'Unser Jahr' && sheet.querySelectorAll('.yr-big').length === 2;
+      const noNext = sheet.querySelector('[data-act="year-step"][data-n="1"]').disabled;
+      click('#sheet [data-act="year-step"][data-n="-1"]');
+      const prevYear = sheet.textContent.includes(String(+y - 1));
+      closeSheet();
+      const tile = widget('jahr') && /gemeinsam geschafft/.test(widget('jahr').html());
+      return sums && perPerson && sheetOk && noNext && prevYear && tile;
+    });
+    // --- Zeitmaschine (25-zeitmaschine.js) – zuletzt, weil Zurückspringen den Haushalt austauscht ---
+    step('Zeitmaschine: sichern, zurückspringen, wieder vorspringen', () => {
+      const daily = tmDaily() === false; // im Selbsttest keine automatische Sicherung
+      const oldCur = STORE.current,
+        oldMe = h.me;
+      STORE.current = 'own'; // die Karte gibt es nur beim eigenen Haushalt
+      h.me = adults[0].id;
+      const key = tmKey();
+      localStorage.removeItem(key);
+      tmWrite([tmSnapshot('auto')]);
+      const n0 = h.tasks.length;
+      h.tasks.push({ id: uid(), title: 'Nach der Sicherung (Test)', who: '', due: '', prio: 'normal', repeat: 'none', done: false });
+      go('einstellungen');
+      const card = !!view.querySelector('#tm-card [data-act="tm-ask"]');
+      click('#tm-card [data-act="tm-ask"]');
+      click('#sheet [data-act="tm-restore"]');
+      const back = S.tasks.length === n0 && !S.tasks.some(t => t.title === 'Nach der Sicherung (Test)');
+      const list = tmList(),
+        before = list[0] && list[0].kind === 'vorher' && list[0].data.tasks.length === n0 + 1;
+      // wieder vorspringen (der Stand „vor dem Zurückspringen“)
+      tmRestore(list[0].at);
+      const forward = S.tasks.some(t => t.title === 'Nach der Sicherung (Test)');
+      const cloudKept = JSON.stringify(S.cloud || null) === JSON.stringify(h.cloud || null);
+      localStorage.removeItem(key);
+      STORE.current = oldCur;
+      STORE.households.own = STORE.households.t = h;
+      S = h;
+      h.me = oldMe;
+      h.tasks = h.tasks.filter(t => t.title !== 'Nach der Sicherung (Test)');
+      return daily && card && back && before && forward && cloudKept;
+    });
     step('Speichern und Laden', () => {
       const j = JSON.stringify(h);
       return JSON.stringify(JSON.parse(j)) === j;
