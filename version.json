@@ -1,8 +1,11 @@
 {
-  "version": "1.4.4",
+  "version": "1.4.5",
   "datum": "2026-12-09",
   "neu": [
-    "Neue Infoseite: Was ist WirHaus? Zum Weitergeben an andere Familien.",
-    "Einstellungen: WirHaus weiterempfehlen – ohne Daten aus eurem Haushalt."
+    "Einrichtung kürzer: in 6 Schritten fertig",
+    "Einladen: wer schon im Haushalt ist, wird direkt angetippt",
+    "Kalender zeigt die Aufgaben des Tages",
+    "Startseite ruhiger, ohne doppelte Angaben",
+    "Passt besser für WG und Alleinlebende"
   ]
 }

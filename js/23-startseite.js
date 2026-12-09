@@ -119,7 +119,8 @@ const WIDGETS = [
     on: true,
     html: c => {
       const meal = mealOn(c.t);
-      const mealRow = `<button class="mealrow" data-act="meal" data-d="${c.t}"><span class="ti t2">${ic('food')}</span><span class="tmain"><span class="m">Heute gibt’s</span><span class="t">${meal ? esc(meal.title) : 'Noch nichts geplant – antippen'}</span></span>${ic('right')}</button>`;
+      // Die Essens-Zeile nur, wenn der Haushalt den Essensplan nutzt – sonst ist „Noch nichts geplant“ nur Lärm
+      const mealRow = !meal && !S.meals.length ? '' : `<button class="mealrow" data-act="meal" data-d="${c.t}"><span class="ti t2">${ic('food')}</span><span class="tmain"><span class="m">Heute gibt’s</span><span class="t">${meal ? esc(meal.title) : 'Noch nichts geplant – antippen'}</span></span>${ic('right')}</button>`;
       const tasks = c.today.slice(0, 6).map(taskRow).join('') || (c.evToday.length ? '' : empty('Alles erledigt. Schön!'));
       const more = c.today.length > 6 ? navLink('aufgaben', `+ ${c.today.length - 6} weitere`) : '';
       return `<section class="card" id="start-today">${cardHead('Heute', navLink('aufgaben', 'Alle Aufgaben'))}
@@ -134,6 +135,7 @@ const WIDGETS = [
     size: 'klein',
     on: true,
     html: c => {
+      if (active().length < 2) return ''; // allein: „Wir heute“ zeigt nur einen selbst – das steht schon unter „Heute“
       const link =
         kidsList().length && starsOn()
           ? `<button class="link" data-act="rewards">⭐ Belohnungen</button>`

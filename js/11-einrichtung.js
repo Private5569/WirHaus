@@ -54,7 +54,9 @@ const TUT = [
     'Alle schreiben auf dieselbe Liste. Im Laden einfach abhaken – zuhause sieht man es sofort.'
   ]
 ];
-const OBSTEPS = 7;
+// 6 Schritte bis zur Startseite. Die kurze Tour (Schritt 7) läuft nur noch auf Wunsch (Einstellungen → „Kurze Tour“):
+// vorher kamen nach der Einrichtung 5 Erklär-Bildschirme – die Karte „Erste Schritte“ zeigt dasselbe beim Benutzen.
+const OBSTEPS = 6;
 let OB = null;
 const obDone = () => {
   try {
@@ -241,7 +243,9 @@ function obNext() {
           ? 'wg'
           : 'allein';
   }
+  if (o.step === 4) obRoleFit();
   if (o.step === 5) obSuggest();
+  if (o.step === OBSTEPS && !o.only) return obFinish();
   if (o.step === 7) {
     if (o.tut < TUT.length - 1) {
       o.tut++;
@@ -257,6 +261,13 @@ function obNext() {
   obRender();
   const el = $('#ob');
   if (el) el.scrollTop = 0;
+}
+// „Ich bin: Mama“ ist nur für Familien ein guter Vorschlag. Hat die Person ihre Rolle nicht selbst gewählt,
+// passt WirHaus sie an den Haushalt an (WG → Mitbewohner/in, Paar → Partner/in).
+function obRoleFit() {
+  const o = OB;
+  if (!o || o.me.roleSet) return;
+  o.me.role = o.type === 'wg' ? 'Mitbewohner/in' : o.type === 'paar' ? 'Partner/in' : 'Mama';
 }
 function obBack() {
   const o = OB;
@@ -316,7 +327,7 @@ function obRender() {
     foot = back + next();
   } else if (o.step === 3) {
     const ini = (o.me.name.trim()[0] || '?').toUpperCase();
-    body = `<h1>Wer bist du?</h1><p class="sub" style="margin:0">So erkennt dich deine Familie in WirHaus.</p>
+    body = `<h1>Wer bist du?</h1><p class="sub" style="margin:0">So erkennen dich die anderen in WirHaus.</p>
   <div style="display:flex;justify-content:center;margin-top:16px"><div class="face" style="--c:${esc(o.me.color)};flex:none;width:136px"><span class="big" id="ob-prev-i">${esc(ini)}</span><span class="fb"><span class="fn" id="ob-prev-n">${esc(o.me.name.trim() || 'Dein Name')}</span><span class="fs">${esc(o.me.role)}</span></span></div></div>
   <div class="ob-form"><label class="fld">Dein Vorname *<input id="ob-name" data-ob="me.name" value="${esc(o.me.name)}" autocomplete="given-name" placeholder="z. B. Sandra"></label>
   <label class="fld half">Ich bin${sel(
@@ -368,7 +379,7 @@ function obRender() {
   )}</label></div>
   <p class="note" style="margin:10px 0 0">An Feiertagen rutscht der Termin automatisch einen Werktag nach hinten.</p></div>
   ${mods.length ? `<p class="note" style="margin-top:16px">Wird eingeschaltet: <b>${mods.map(esc).join(', ')}</b></p>` : ''}`;
-    foot = back + next();
+    foot = back + next('Fertig – los geht’s');
   } else {
     const [icn, c, ti, tx] = TUT[o.tut];
     body = `<div class="ob-tut"><p class="eyebrow">Kurze Tour · ${o.tut + 1} von ${TUT.length}</p><div class="big" style="--c:${c}">${ic(icn)}</div><h1>${ti}</h1><p>${tx}</p><div class="dots2">${TUT.map((_, i) => `<i class="${i === o.tut ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -376,7 +387,7 @@ function obRender() {
       (o.tut || !o.only ? back : '') +
       next(o.tut < TUT.length - 1 ? 'Weiter' : o.only ? 'Fertig' : 'Zur Startseite');
   }
-  const pct = Math.round((o.step / OBSTEPS) * 100);
+  const pct = Math.round((Math.min(o.step, OBSTEPS) / OBSTEPS) * 100);
   const top = o.only
     ? `<span></span><span></span><button class="link" data-act="ob-close">Schließen</button>`
     : o.step === 1
@@ -397,6 +408,7 @@ $('#ob').addEventListener('input', e => {
     v = t.type === 'checkbox' ? t.checked : t.value;
   if (b) OB[a][b] = v;
   else OB[a] = v;
+  if (k === 'me.role') OB.me.roleSet = true;
   if (k === 'me.name') {
     const n = t.value.trim();
     $('#ob-prev-i').textContent = (n[0] || '?').toUpperCase();

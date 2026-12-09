@@ -703,10 +703,16 @@ function runSelfTest() {
       s.push(OB.step === 5 && OB.type === 'familie' && OB.mem.length === 2);
       nx();
       s.push(OB.step === 6 && OB.sug.some(x => x.kid) && OB.sug.some(x => x.title === 'Haustier füttern'));
-      nx();
-      s.push(OB.step === 7 && !!document.querySelector('#ob .ob-tut'));
+      // Schritt 6 ist der letzte: „Fertig“ führt direkt zur Startseite (hier nicht getippt – es würde den Test-Haushalt ersetzen)
+      s.push(OBSTEPS === 6 && /Fertig/.test(document.querySelector('#ob .ob-foot [data-act="ob-next"]').textContent) && /Schritt 6 von 6/.test(document.querySelector('#ob .ob-top').textContent));
+      obClose();
+      // Die Tour gibt es weiterhin auf Wunsch (Einstellungen → „Kurze Tour“)
+      obStart(7);
+      s.push(!!document.querySelector('#ob .ob-tut'));
       for (let k = 0; k < 4; k++) nx();
       s.push(OB && OB.tut === 4);
+      nx();
+      s.push(!OB);
       obClose();
       return s.every(Boolean) && $('#ob').hidden;
     });
@@ -2059,7 +2065,13 @@ function runSelfTest() {
     });
     step('Flüssig: Kachel „Euer Tag“ und Fenster schließt sofort', () => {
       go('start');
+      // Die Kachel erscheint nur mit Sätzen, die sonst nirgends stehen – z. B. Überfälliges
+      const od = { id: uid(), title: 'Überfällig (Test)', who: h.me, due: addDays(TODAY(), -2), prio: 'normal', repeat: 'none', done: false };
+      h.tasks.push(od);
+      render();
       const k = view.querySelector('[data-wg="tag"] .day-brief li');
+      h.tasks = h.tasks.filter(x => x !== od);
+      render();
       A['task-sort-menu']();
       const open = !ovl.hidden;
       closeSheet();
@@ -2248,6 +2260,93 @@ function runSelfTest() {
       return t.endsWith(EMPFEHLEN_URL) && /ueber\.html$/.test(EMPFEHLEN_URL) && noData &&
         card.includes('data-act="empfehlen"') && KIDBLOCK.has('empfehlen') && typeof A.empfehlen === 'function' &&
         !!I18N.en['WirHaus weiterempfehlen'] && !!I18N.tr['Link teilen'];
+    });
+    step('Einladen: wer schon im Haushalt steht, wird angetippt – kein doppelter Name', () => {
+      const other = active().find(m => m.id !== h.me);
+      if (!other) return true;
+      const before = h.members.length;
+      A.invite();
+      const offered = !!sheet.querySelector(`[data-act="ob-invite"][data-id="${other.id}"]`),
+        partner = sheet.querySelector('#inv-role').value === 'Partner/in';
+      sheet.querySelector('#inv-name').value = ' ' + other.name.toUpperCase() + ' ';
+      sheet.querySelector('form').requestSubmit();
+      const noDup = h.members.length === before && !!other.code;
+      closeSheet();
+      return offered && partner && noDup;
+    });
+    step('Für alle Haushaltsformen: Rolle passt zur WG, allein ohne „Wir heute“ und ohne Personen-Filter', () => {
+      obStart(1);
+      OB.me.name = 'Ria';
+      OB.mem = [{ name: 'Tom', role: 'Mitbewohner/in', age: '' }, { name: 'Aylin', role: 'Mitbewohner/in', age: '' }];
+      OB.step = 4;
+      obNext();
+      const wg = OB.type === 'wg' && OB.me.role === 'Mitbewohner/in';
+      OB.me.roleSet = true;
+      OB.me.role = 'Papa';
+      A['ob-type']({ dataset: { t: 'paar' } });
+      const kept = OB.me.role === 'Papa';
+      obClose();
+      const mem = h.members,
+        f = FILTER;
+      h.members = mem.filter(m => m.id === h.me);
+      FILTER = 'alle';
+      const noWir = widget('wir').html(startData()) === '';
+      go('aufgaben');
+      const noChips = !view.querySelector('[data-act="filter"][data-f="meine"]');
+      h.members = mem;
+      FILTER = f;
+      go('aufgaben');
+      const chipsBack = !!view.querySelector('[data-act="filter"][data-f="meine"]');
+      go('start');
+      return wg && kept && noWir && noChips && chipsBack;
+    });
+    step('Formulare: Wiederholungs-Felder nur bei Wiederholung', () => {
+      taskSheet(null);
+      const f = sheet.querySelector('form'),
+        gone = el => getComputedStyle(el.closest('label')).display === 'none', // wirklich unsichtbar, nicht nur markiert
+        rot = () => gone(f.elements.rotate);
+      const hid = rot();
+      f.elements.repeat.value = 'weekly';
+      f.elements.repeat.dispatchEvent(new Event('change', { bubbles: true }));
+      const shown = !rot();
+      const shortLabel = [...f.elements.who.options].some(o => o.value === 'auto' && o.textContent === 'Fair verteilen');
+      closeSheet();
+      eventSheet(null, T);
+      const hol = gone(sheet.querySelector('form').elements.hol);
+      closeSheet();
+      return hid && shown && shortLabel && hol;
+    });
+    step('Startseite ohne Doppelungen: „Euer Tag“ nur mit Neuem, Essen nur bei Essensplan', () => {
+      const tasks = h.tasks,
+        meals = h.meals;
+      h.tasks = [{ id: 'd1', title: 'Heute (Test)', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false }];
+      h.meals = [];
+      const brief = dayBrief(startData()).map(s => s[1]);
+      const noCount = !brief.some(x => /stehen? heute an\.$|steht heute an\.$/.test(x));
+      go('start');
+      const noMeal = !view.querySelector('#start-today .mealrow');
+      h.tasks.push({ id: 'd2', title: 'Alt (Test)', who: h.me, due: addDays(T, -3), prio: 'normal', repeat: 'none', done: false });
+      const overdue = dayBrief(startData()).some(s => /überfällig/.test(s[1]));
+      h.tasks = tasks;
+      h.meals = meals;
+      render();
+      return noCount && noMeal && overdue;
+    });
+    step('Aufgaben: „Heute geschafft“ erst, wenn etwas geschafft ist; Kalender-Monat zeigt Aufgaben des Tages', () => {
+      const tasks = h.tasks,
+        cal = CAL,
+        v = CALV;
+      h.tasks = [{ id: 'p1', title: 'Offen (Test)', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false }];
+      const none = taskProgressCard(h.tasks) === '';
+      CAL = null;
+      CALV = 'monat';
+      go('kalender');
+      const shownCal = !!view.querySelector(`.wk-tasks[data-d="${T}"]`) && !/Nichts geplant/.test(view.querySelector('.grid2 .card:last-child').textContent);
+      h.tasks = tasks;
+      CAL = cal;
+      CALV = v;
+      go('start');
+      return none && shownCal;
     });
     step('Ehrliche Leerzustände: leere Einkaufsliste und Tag ohne Aufgaben', () => {
       const shop = h.shop,

@@ -49,7 +49,7 @@ const areaOf = t => (t.area && (t.area === AREA_OTHER[0] || TASK_AREAS.some(a =>
 // ============================================================
 // TF (08-anzeige-dialoge.js) ist die Liste der Felder. „Automatisch“ speichert nichts, dann gilt die Erkennung.
 const AREA_FIELD = H(
-  F('area', 'Bereich', 'select', 0, [['', 'Automatisch erkennen'], ...TASK_AREAS.map(a => [a[0], a[1]]), AREA_OTHER])
+  F('area', 'Bereich', 'select', 0, [['', 'Automatisch'],...TASK_AREAS.map(a => [a[0], a[1]]), AREA_OTHER])
 );
 TF.splice(TF.findIndex(f => f.k === 'repeat') + 1, 0, AREA_FIELD);
 
@@ -130,7 +130,8 @@ const progBar = pct =>
 // Karte „Heute geschafft“ oben auf der Aufgaben-Seite
 function taskProgressCard(list) {
   const p = dayProgress(list);
-  if (!p.total) return '';
+  // Erst zeigen, wenn heute schon etwas geschafft ist: „0 von 2 · 2 warten“ wiederholt nur die Kopfzeile
+  if (!p.total || !p.done) return '';
   return `<section class="card prog ${p.open ? '' : 'all'}"><div class="prog-top"><b>Heute geschafft</b><span class="prog-n">${p.done} von ${p.total}</span></div>${progBar(p.pct)}<p class="m">${progressText(p)}</p></section>`;
 }
 

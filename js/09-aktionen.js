@@ -80,6 +80,7 @@ const A = {
   'ob-type': el => {
     OB.type = el.dataset.t;
     OB.sug = null;
+    obRoleFit();
     obRender();
   },
   'ob-open': () => obStart(1),
@@ -318,10 +319,13 @@ const A = {
     toast(`${m.name} entfernt`);
     commit();
   },
+  // Einladen: Wer schon im Haushalt steht (z. B. bei der Einrichtung eingetragen), wird direkt angetippt –
+  // vorher entstand sonst ein zweiter „Markus“. Darunter: jemand Neues.
   invite: () => {
+    const known = active().filter(m => m.id !== S.me);
     openSheet(
-      'Mitglied einladen',
-      `<form data-form="invite" style="display:grid;gap:10px"><label class="fld">Name<input id="inv-name" required></label><label class="fld">Rolle<select id="inv-role">${ROLES.map(r => `<option>${r}</option>`).join('')}</select></label><label class="fld">Handynummer<input id="inv-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 0151 23456789"></label><p class="err" id="inv-err"></p><button class="btn" type="submit">Einladung erstellen</button></form><p class="note">Mit Handynummer kannst du die Einladung direkt per WhatsApp oder SMS verschicken.</p>`
+      'Wen möchtest du einladen?',
+      `${known.length ? `<div class="acts stack" style="margin-bottom:14px">${known.map(m => `<button class="btn sec2" data-act="ob-invite" data-id="${esc(m.id)}">${av(m, 's')}${esc(m.name)} einladen</button>`).join('')}</div><p class="grp" style="margin:0 0 8px">Oder jemand Neues</p>` : ''}<form data-form="invite" style="display:grid;gap:10px"><label class="fld">Name<input id="inv-name" required></label><label class="fld">Rolle<select id="inv-role">${ROLES.map(r => `<option${r === 'Partner/in' ? ' selected' : ''}>${r}</option>`).join('')}</select></label><label class="fld">Handynummer<input id="inv-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 0151 23456789"></label><p class="err" id="inv-err"></p><button class="btn" type="submit">Einladung erstellen</button></form><p class="note">Mit Handynummer kannst du die Einladung direkt per WhatsApp oder SMS verschicken.</p>`
     );
   },
   // Einladung übers Handy-Menü teilen (WhatsApp, SMS …), sonst kopieren
@@ -610,6 +614,13 @@ document.addEventListener('submit', e => {
       $('#inv-err').textContent =
         'Diese Handynummer sieht nicht richtig aus. Beispiel: 0151 23456789 oder +49 151 23456789';
       return;
+    }
+    // Gleicher Name wie jemand, der schon da ist? Dann diese Person einladen statt sie doppelt anzulegen.
+    const same = S.members.find(x => x.name.trim().toLowerCase() === name.toLowerCase());
+    if (same) {
+      if (phone && !same.phone) same.phone = phone;
+      closeSheet();
+      return A['ob-invite']({ dataset: { id: same.id } });
     }
     const role = $('#inv-role').value,
       code =

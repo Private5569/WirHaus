@@ -139,7 +139,7 @@ function fieldHTML(f, v) {
       })
       .join('')}</select>`;
   else if (f.t === 'member')
-    inp = `<select id="${id}" name="${f.k}">${f.auto ? `<option value="auto" ${val === 'auto' ? 'selected' : ''}>Automatisch gerecht verteilen</option>` : ''}<option value="">${f.auto ? 'Noch niemand' : '—'}</option>${S.members.map(m => `<option value="${esc(m.id)}" ${val === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>`;
+    inp = `<select id="${id}" name="${f.k}">${f.auto ? `<option value="auto" ${val === 'auto' ? 'selected' : ''}>Fair verteilen</option>` : ''}<option value="">${f.auto ? 'Noch niemand' : '—'}</option>${S.members.map(m => `<option value="${esc(m.id)}" ${val === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>`;
   else if (f.t === 'members')
     return `<div class="fld">${f.l}<div class="mchk">${active()
       .map(

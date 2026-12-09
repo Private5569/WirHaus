@@ -41,7 +41,7 @@ P.aufgaben = () => {
  ${addBar('quick-task', 'quick-task', who ? `Neue Aufgabe für ${who} …` : 'z. B. Bad putzen Samstag', 'qt-err', 'Neue Aufgabe')}
  ${taskProgressCard(list)}
  ${ratHint()}
- <div class="chips sx">${[
+ ${active().length < 2 && FILTER === 'alle' ? '' : `<div class="chips sx">${[
    ['alle', 'Alle'],
    ['meine', 'Meine']
  ]
@@ -55,7 +55,7 @@ P.aufgaben = () => {
      m =>
        `<button class="chip pchip" data-act="filter" data-f="m:${esc(m.id)}" aria-pressed="${FILTER === 'm:' + m.id}">${av(m, 's')}${esc(m.name)}${isAway(m, t) ? ' ✈︎' : ''}</button>`
    )
-   .join('')}</div>
+   .join('')}</div>`}
  ${areaChips(allOpen)}
  <section class="card">
   <div class="sorthead">${sortBtn()}</div>
@@ -101,7 +101,7 @@ P.kalender = () => {
      .join('')}</div></section>
   <section class="card"><div class="sec"><h2>${esc(dl)}${dl.length < 10 ? ' · ' + fmtDate(CAL.sel) : ''}${holName(CAL.sel) ? `<span class="hl">${esc(holName(CAL.sel))}</span>` : ''}</h2>${CAL.sel !== t ? `<button class="link" data-act="cal-today">Heute</button>` : ''}</div>
    ${addBar('quick-event', 'quick-event', `${dl.length < 10 ? dl : fmtShort(CAL.sel)}: z. B. Arzt 15 Uhr`, 'qe-err', 'Neuer Termin')}
-   ${sel.map(evRow).join('') || empty('Nichts geplant.')}
+   ${sel.map(evRow).join('')}${(n => (n ? `<button class="wk-tasks" data-act="cal-open-day" data-d="${CAL.sel}">${ic('check')}${n} ${n > 1 ? 'Aufgaben' : 'Aufgabe'}</button>` : ''))(calTasksOn(CAL.sel).length)}${sel.length || calTasksOn(CAL.sel).length ? '' : empty('Nichts geplant.')}
    ${up.length ? `<p class="grp">Danach</p>${up.slice(0, 5).map(evRow).join('')}` : ''}</section>
  </div>`;
 };

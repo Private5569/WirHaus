@@ -358,6 +358,22 @@ function daySentences(c) {
   }
   return out;
 }
+// Für die Kachel: nur Sätze, die nicht schon auf der Startseite stehen (Runde 2, Befund „dreimal dieselbe Zahl“).
+// Die Kopfzeile nennt „heute N Aufgaben“, die Kachel „Heute“ zeigt Aufgaben, Termine und Essen,
+// die Kachel „Einkaufsliste“ die Zahl der Sachen. Überfälliges, Erledigtes, Geburtstage, „seit …“ und „morgen“ bleiben.
+function dayBrief(c) {
+  const shown = id => startVisible().includes(id);
+  return daySentences(c).filter(([, x]) => {
+    if (shown('heute')) {
+      if (/^\d+ Aufgaben? (stehen|steht) heute an\.$/.test(x)) return false; // ohne „überfällig“
+      if (x === 'Heute steht keine Aufgabe an.' || x === 'Heute sind alle Aufgaben erledigt.') return false;
+      if (x.startsWith('Zum Essen gibt’s ')) return false;
+      if (shown('termin') && /^(Ein Termin|\d+ Termine): /.test(x)) return false;
+    }
+    if (shown('einkauf') && / auf der Einkaufsliste\.$/.test(x)) return false;
+    return true;
+  });
+}
 addWidget({
   id: 'tag',
   name: 'Euer Tag',
@@ -367,7 +383,8 @@ addWidget({
   on: true,
   after: 'schnell',
   html: c => {
-    const s = daySentences(c);
+    const s = dayBrief(c);
+    if (!s.length) return ''; // nichts, was nicht schon direkt darunter steht
     return `<section class="card day-brief"><p class="db-h">Euer Tag</p><ul>${s.map(([i, x]) => `<li>${ic(i)}<span>${esc(x)}</span></li>`).join('')}</ul></section>`;
   }
 });

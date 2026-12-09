@@ -1001,6 +1001,10 @@ textarea {
   gap: 10px;
   font-weight: 700;
 }
+/* Ausgeblendete Formularfelder (z. B. „reihum verteilen“ bei „Einmalig“, 39-klarer-alltag.js) */
+.fld[hidden] {
+  display: none;
+}
 .fld.chkf input {
   width: 22px;
   height: 22px;
