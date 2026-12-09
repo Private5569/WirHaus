@@ -1,6 +1,6 @@
 // WirHaus Offline-Speicher. Bei jeder neuen Version die Nummer erhöhen
 // (gleiche Nummer wie APP_VERSION in index.html und "version" in version.json).
-const CACHE = "wirhaus-1.3.1";
+const CACHE = "wirhaus-1.3.2";
 const FILES = [
   "./",
   "./index.html",
@@ -39,6 +39,7 @@ const FILES = [
   "./js/32-fluessig.js",
   "./js/33-sicherung-erinnern.js",
   "./js/34-mehrere-fenster.js",
+  "./js/35-einwilligung-teilen.js",
   "./js/99-start.js",
   "./installieren.html",
   "./qr.js",

@@ -5,6 +5,9 @@
 // gemeinsamen Haushalt. Der Server verschickt um 7 Uhr (Aufgaben pro Person) und 19 Uhr (was morgen ansteht).
 const VAPID_PUB = 'BC25Lz1Inf-PfxuqXjYu75jfE8iQj5B2giXXQqawpQgM_fdeY2vOOCD-_iFcp4Be9bOr_1zDwHovFzd1E8GjpiM';
 const PUSHK = 'wirhaus-push' + (NS ? '-' + NS : '');
+// Datenschutz: Server-Funktion immer in Frankfurt ausführen (sonst wählt Supabase die Region, die dem Aufrufer am
+// nächsten ist – z. B. London). Als Adress-Parameter, weil eine eigene Kopfzeile im Browser an CORS scheitert.
+const FUNCTION_REGION = 'eu-central-1';
 function buildPushPlan() {
   const t = TODAY(),
     st = S.settings,
@@ -150,7 +153,7 @@ async function pushRefresh() {
 }
 async function pushTest() {
   const p = pushInfo();
-  const r = await fetch(SB_URL + '/functions/v1/send-reminders', {
+  const r = await fetch(SB_URL + '/functions/v1/send-reminders?forceFunctionRegion=' + FUNCTION_REGION, {
     method: 'POST',
     headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
     body: J({ mode: 'test', id: S.cloud.id, secret: S.cloud.secret, endpoint: p.ep })

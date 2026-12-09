@@ -2846,3 +2846,12 @@ label.btn {
   gap: 10px;
 }
 .upd-row > span { min-width: 0; flex: 1 1 160px; }
+
+/* Einwilligung vor dem Teilen (35-einwilligung-teilen.js) */
+.consent-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.consent-list li {
+  margin: 6px 0;
+}

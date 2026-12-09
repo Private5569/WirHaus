@@ -2013,6 +2013,10 @@ function runSelfTest() {
       const norm = el => {
         const c = el.cloneNode(true);
         c.querySelectorAll('details').forEach(d => d.removeAttribute('open'));
+        // Live-Countdown („in 1:32“) hängt von der Uhrzeit ab – springt die Minute zwischen beiden Aufbauten, wäre der
+        // Vergleich zufällig falsch. Deshalb hier nicht mitvergleichen.
+        c.querySelectorAll('.live').forEach(x => x.replaceChildren());
+        c.querySelectorAll('.live').forEach(x => x.removeAttribute('aria-label'));
         return c.outerHTML;
       };
       const fresh = () => {
@@ -2126,6 +2130,32 @@ function runSelfTest() {
       h.demo = demo;
       STORE.current = cur;
       return (!enough || (never && never.never && fresh && recent && stale && stale.days === 40 && shared)) && !r && kidFree && jumped;
+    });
+    step('Datenschutz: Teilen nur mit Einwilligung, Nachweis wird vermerkt', () => {
+      const cloud = h.cloud,
+        cur = STORE.current,
+        had = h.settings.cloudConsent;
+      STORE.current = 'own';
+      h.cloud = null;
+      delete h.settings.cloudConsent;
+      const notShared = !consentMissing(h); // nicht geteilt → nichts zu bestätigen
+      h.cloud = { id: 'x' };
+      const missing = consentMissing(h) && reminders().some(x => x.go === 'consent');
+      go('start');
+      A['bell-go']({ dataset: { go: 'consent' } });
+      const sheetOpen = !!document.getElementById('consent-box');
+      A['consent-yes'](); // ohne Häkchen
+      const refused = !consentGiven(h) && /einverstanden/.test(document.getElementById('consent-err').textContent);
+      document.getElementById('consent-box').checked = true;
+      A['consent-yes']();
+      const given = consentGiven(h) && h.settings.cloudConsent.by === (S.me || '') && !consentMissing(h);
+      const closed = !document.getElementById('consent-box');
+      const noAskInTest = !needAsk(); // der Selbsttest fragt nie
+      h.cloud = cloud;
+      if (had) h.settings.cloudConsent = had;
+      else delete h.settings.cloudConsent;
+      STORE.current = cur;
+      return notShared && missing && sheetOpen && refused && given && closed && noAskInTest;
     });
     // --- Prüfungs-Runde: Mengen, ältere Erledigte, Rückblick nach Pause, Kalender wischen ---
     step('Einkauf: Menge mit − / + ändern', () => {
