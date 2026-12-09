@@ -212,7 +212,7 @@ const widget = id => WIDGETS.find(w => w.id === id);
 const START_KEY = 'wirhaus-startseite' + (NS ? '-' + NS : '');
 
 function startDefault() {
-  return { order: WIDGETS.map(w => w.id), off: WIDGETS.filter(w => !w.on).map(w => w.id) };
+  return startNormalize(null); // alle Kacheln in Standard-Reihenfolge, „after“ wird beachtet
 }
 
 // Gespeicherte Anordnung prüfen und ergänzen (unbekannte ids weg, neue Kacheln hinten an)
@@ -223,7 +223,10 @@ function startNormalize(raw) {
   const off = raw && Array.isArray(raw.off) ? raw.off.filter(id => known.has(id)) : [];
   for (const w of WIDGETS) {
     if (order.includes(w.id)) continue;
-    order.push(w.id); // neue Kachel (z. B. nach einem Update)
+    // neue Kachel (z. B. nach einem Update): hinter w.after, wenn angegeben – sonst ans Ende
+    const at = w.after ? order.indexOf(w.after) : -1;
+    if (at >= 0) order.splice(at + 1, 0, w.id);
+    else order.push(w.id);
     if (!w.on) off.push(w.id);
   }
   return { order, off: [...new Set(off)] };

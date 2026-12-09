@@ -406,6 +406,32 @@ const COLL = {
         ? `Garantie von ${e.name} endet ${rel(e.garantie)}`
         : null
   },
+  // Räume: Größe, Wandfarbe, Notizen – und welche Geräte dort stehen (Feld „Raum“ bei Geräte & Inventar)
+  raeume: {
+    core: 1,
+    title: 'Räume',
+    icon: 'house',
+    desc: 'Jeder Raum mit Größe, Wandfarbe und was dort steht.',
+    fields: [
+      F('name', 'Raum', 'text', 1),
+      F('etage', 'Etage'),
+      F('groesse', 'Größe in m²', 'number'),
+      F('farbe', 'Wandfarbe / Boden'),
+      F('notiz', 'Notiz', 'note')
+    ],
+    sub: e => {
+      const n = S.coll.geraete.filter(
+        g => String(g.raum || '').trim().toLowerCase() === String(e.name || '').trim().toLowerCase()
+      ).length;
+      return [e.etage, e.groesse ? e.groesse + ' m²' : '', e.farbe, n ? n + (n > 1 ? ' Geräte' : ' Gerät') : '', e.notiz]
+        .filter(Boolean)
+        .join(' · ');
+    },
+    summary: l => {
+      const m2 = l.reduce((s, e) => s + (+e.groesse || 0), 0);
+      return l.length > 1 && m2 ? `${l.length} Räume · zusammen ${Math.round(m2)} m²` : '';
+    }
+  },
   versicherungen: {
     core: 1,
     title: 'Versicherungen',

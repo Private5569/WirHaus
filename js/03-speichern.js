@@ -169,6 +169,9 @@ function seedOwn() {
     anleitung: 'Ordner „Geräte“, Flurschrank'
   });
   C('geraete', { name: 'Kühlschrank', raum: 'Küche', kauf: addMonths(t, -40), garantie: addMonths(t, -4) });
+  C('raeume', { name: 'Küche', etage: 'EG', groesse: 14, farbe: 'Weiß, Fliesen grau' });
+  C('raeume', { name: 'Wohnzimmer', etage: 'EG', groesse: 28, farbe: 'Alpinaweiß matt' });
+  C('raeume', { name: 'Keller', etage: 'UG', groesse: 20, notiz: 'Sicherungskasten links neben der Tür' });
   C('versicherungen', {
     name: 'Privathaftpflicht',
     art: 'Haftpflicht',

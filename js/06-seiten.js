@@ -29,17 +29,17 @@ P.aufgaben = () => {
   let list = S.tasks.slice();
   if (FILTER === 'meine') list = list.filter(x => x.who === S.me);
   else if (FILTER.startsWith('m:')) list = list.filter(x => x.who === FILTER.slice(2));
+  const allOpen = list.filter(x => !x.done);
+  // Bereich-Filter und Sortierung: siehe 29-aufgaben-plus.js
+  if (TAREA) list = list.filter(x => areaOf(x) === TAREA);
   const open = list.filter(x => !x.done),
     done = list.filter(x => x.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
-  const g = {
-    Heute: open.filter(x => x.due && x.due <= t).sort((a, b) => a.due.localeCompare(b.due)),
-    Demnächst: open.filter(x => x.due && x.due > t).sort((a, b) => a.due.localeCompare(b.due)),
-    'Ohne Datum': open.filter(x => !x.due)
-  };
+  const g = taskGroups(open, TSORT);
   const who = FILTER.startsWith('m:') ? mName(FILTER.slice(2)) : FILTER === 'meine' ? 'dich' : '';
   return `${head('Aufgaben', `${open.length} offen${who ? ' für ' + esc(who) : ''} · Kreis antippen = erledigt`, 'task-more')}
  <div class="one">
  ${addBar('quick-task', 'quick-task', who ? `Neue Aufgabe für ${who} …` : 'z. B. Bad putzen Samstag', 'qt-err', 'Neue Aufgabe')}
+ ${taskProgressCard(list)}
  ${ratHint()}
  <div class="chips sx">${[
    ['alle', 'Alle'],
@@ -56,12 +56,12 @@ P.aufgaben = () => {
        `<button class="chip pchip" data-act="filter" data-f="m:${esc(m.id)}" aria-pressed="${FILTER === 'm:' + m.id}">${av(m, 's')}${esc(m.name)}${isAway(m, t) ? ' ✈︎' : ''}</button>`
    )
    .join('')}</div>
+ ${areaChips(allOpen)}
  <section class="card">
+  <div class="sorthead">${sortBtn()}</div>
   ${
-    Object.entries(g)
-      .filter(([, l]) => l.length)
-      .map(([k, l]) => `<p class="grp">${k}</p><div class="rows">${l.map(taskRow).join('')}</div>`)
-      .join('') || empty('Keine offenen Aufgaben. Stark!')
+    g.map(([k, l]) => `<p class="grp">${esc(k)}</p><div class="rows">${l.map(taskRow).join('')}</div>`).join('') ||
+    empty(TAREA ? 'In diesem Bereich ist nichts offen.' : 'Keine offenen Aufgaben. Stark!')
   }
   ${done.length ? `<details class="more"><summary>Erledigt (${done.length})</summary><div class="rows">${done.slice(0, 20).map(taskRow).join('')}</div></details>` : ''}
  </section>
@@ -72,6 +72,9 @@ P.aufgaben = () => {
 P.kalender = () => {
   const t = TODAY();
   if (!CAL) CAL = { y: +t.slice(0, 4), m: +t.slice(5, 7) - 1, sel: t };
+  // Woche und Tag: siehe 30-kalender-ansichten.js
+  if (CALV !== 'monat')
+    return `${head('Kalender', 'Tag antippen, Termin eintippen – fertig.', 'cal-more')}${calViewSeg()}<div class="one">${calAltView()}</div>`;
   const first = new Date(CAL.y, CAL.m, 1),
     start = addDays(ymd(first), -((first.getDay() + 6) % 7)),
     end = addDays(start, 41);
@@ -83,7 +86,7 @@ P.kalender = () => {
     );
   const title = first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }),
     dl = dayLabel(CAL.sel);
-  return `${head('Kalender', 'Tag antippen, Termin eintippen – fertig.', 'cal-more')}
+  return `${head('Kalender', 'Tag antippen, Termin eintippen – fertig.', 'cal-more')}${calViewSeg()}
  <div class="grid2">
   <section class="card"><div class="sec"><button class="ib" data-act="cal-prev" aria-label="Vorheriger Monat">${ic('left')}</button><h2 id="cal-title">${esc(title)}</h2><button class="ib" data-act="cal-next" aria-label="Nächster Monat">${ic('right')}</button></div>
    <div class="cal">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => `<span class="dn">${d}</span>`).join('')}${cells
@@ -104,8 +107,10 @@ P.kalender = () => {
 };
 
 P.einkauf = () => {
-  const open = S.shop.filter(x => !x.done),
-    done = S.shop.filter(x => x.done);
+  // Nur die gewählte Einkaufsliste (mehrere Listen: siehe 31-einkaufslisten.js)
+  const mine = S.shop.filter(inCurList),
+    open = mine.filter(x => !x.done),
+    done = mine.filter(x => x.done);
   const favs = S.favs
     .map((f, i) => [f, i])
     .filter(([f]) => !open.some(x => x.title.toLowerCase() === f.title.toLowerCase()));
@@ -123,7 +128,8 @@ P.einkauf = () => {
   return `${head('Einkauf', open.length ? `${open.length} ${open.length > 1 ? 'Sachen fehlen' : 'Sache fehlt'} · antippen = im Wagen` : 'Alles da!', 'shop-more')}
  <div class="one">
  ${tabs}
- ${addBar('shop', 'shop-title', 'Was fehlt? z. B. Milch, Brot', 'sh-err', 'Artikel hinzufügen')}
+ ${shopListBar()}
+ ${addBar('shop', 'shop-title', shopListCur() ? `Was fehlt bei „${listName(shopListCur())}“?` : 'Was fehlt? z. B. Milch, Brot', 'sh-err', 'Artikel hinzufügen')}
  ${favs.length ? `<div class="chips sx" aria-label="Schnell nachkaufen">${favs.map(([f, i]) => `<button class="chip" data-act="add-fav" data-i="${i}">${ic('plus')}${esc(f.title)}</button>`).join('')}</div>` : ''}
  ${open.length ? `<button class="btn shopgo" data-act="shop-mode">${ic('cart')}Im Laden – Liste groß anzeigen</button>` : ''}
  <section class="card">

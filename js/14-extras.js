@@ -188,8 +188,10 @@ function mealSave(toShop) {
 }
 // --- Im Laden ---
 P.laden = () => {
-  const open = S.shop.filter(x => !x.done),
-    done = S.shop.filter(x => x.done),
+  // Nur die gewählte Einkaufsliste (31-einkaufslisten.js)
+  const mine = S.shop.filter(inCurList),
+    open = mine.filter(x => !x.done),
+    done = mine.filter(x => x.done),
     tot = open.length + done.length,
     pc = tot ? Math.round((done.length / tot) * 100) : 0;
   const big = x =>
@@ -430,8 +432,8 @@ Object.assign(A, {
   },
   'laden-done': () => go('einkauf'),
   'laden-finish': () => {
-    const d = S.shop.filter(x => x.done);
-    S.shop = S.shop.filter(x => !x.done);
+    const d = S.shop.filter(x => x.done && inCurList(x));
+    S.shop = S.shop.filter(x => !d.includes(x));
     UNDO = { restoreShop: d };
     log(`${mName(S.me) || 'Jemand'} hat eingekauft`);
     toast(`Eingekauft! ${d.length} Sachen von der Liste`, true);

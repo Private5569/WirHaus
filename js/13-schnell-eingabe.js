@@ -114,7 +114,8 @@ function quickShop(v) {
       title = m[2].trim();
     }
     title = cap(title);
-    if (S.shop.some(x => !x.done && x.title.toLowerCase() === title.toLowerCase())) {
+    // doppelt nur, wenn es auf derselben Liste steht (mehrere Listen: 31-einkaufslisten.js)
+    if (S.shop.some(x => !x.done && listOf(x) === shopTarget() && x.title.toLowerCase() === title.toLowerCase())) {
       dup.push(title);
       continue;
     }

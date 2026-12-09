@@ -269,6 +269,7 @@ function taskSheet(t) {
           repeat: v.repeat,
           rotate: v.rotate,
           remind: v.remind,
+          ...(v.area ? { area: v.area } : {}), // Bereich nur speichern, wenn selbst gewählt (29-aufgaben-plus.js)
           done: false,
           doneAt: '',
           doneBy: ''

@@ -2668,3 +2668,78 @@ label.btn {
   body > *:not(#print-area) { display: none !important; }
   #print-area { display: block !important; }
 }
+/* ===== Aufgaben: Fortschritt, Bereiche, Sortieren (js/29-aufgaben-plus.js) ===== */
+.prog { display: grid; gap: 8px; }
+.prog-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.prog-top b { font-size: 16px; }
+.prog-n { font-weight: 800; color: var(--teal); font-variant-numeric: tabular-nums; }
+.prog .m { margin: 0; color: var(--muted); font-size: 14px; }
+.pbar { display: block; height: 10px; border-radius: 5px; background: var(--soft); overflow: hidden; }
+.pbar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--teal), color-mix(in srgb, var(--teal) 70%, #7fe3a0)); transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.prog.all .prog-n::before { content: '✓ '; }
+.achip small, .lchip small { font-size: 12px; font-weight: 800; opacity: 0.65; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.sorthead { display: flex; justify-content: flex-end; margin: -6px -6px 0; }
+.sortb { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border-radius: 99px; font-size: 13.5px; font-weight: 700; color: var(--terra); background: transparent; }
+.sortb:hover { background: var(--soft); }
+.sortb svg { width: 16px; height: 16px; }
+.sorthead + .grp { margin-top: 0; }
+/* Kachel „Haushalt heute“ */
+.hh-prog { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; }
+.hh-prog .tmain { min-height: 0; min-width: 0; flex: 1; }
+.hh-prog .tmain .m { white-space: normal; }
+.hh-prog > svg { color: var(--muted); flex: none; }
+.ring-box { position: relative; width: 64px; height: 64px; flex: none; display: grid; place-items: center; }
+.ring-box b { position: absolute; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ring { width: 64px; height: 64px; }
+.ring circle { fill: none; stroke-width: 7; }
+.ring-bg { stroke: var(--soft); }
+.ring-fg { stroke: var(--teal); stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* ===== Kalender: Woche und Tag (js/30-kalender-ansichten.js) ===== */
+.seg.calv { margin: 0 0 14px; max-width: 420px; }
+.calback { display: block; margin: -4px auto 8px; }
+.wk { display: grid; gap: 2px; }
+.wk-day { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--border); }
+.wk-day:first-child { border-top: 0; }
+.wk-head { display: grid; justify-items: center; gap: 0; padding: 4px 0; border-radius: 14px; min-height: 52px; }
+.wk-wd { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.wk-n { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.wk-day.is-today .wk-head { background: var(--today); color: #fff; }
+.wk-day.is-today .wk-wd { color: rgba(255, 255, 255, 0.85); }
+.wk-day.is-sel:not(.is-today) .wk-head { background: var(--terraL); }
+.wk-body { display: grid; gap: 6px; min-width: 0; padding-top: 4px; }
+.wk-free { color: var(--muted); font-size: 14px; padding: 10px 0; }
+.wk-tasks { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; font-weight: 700; color: var(--muted); padding: 4px 12px; border-radius: 99px; background: var(--soft); }
+.wk-tasks svg { width: 15px; height: 15px; }
+.wk-add { opacity: 0.55; }
+.wk-add:hover, .wk-add:focus-visible { opacity: 1; }
+.cev { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: baseline; width: 100%; text-align: left; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 13%, var(--surface)); border-left: 4px solid var(--c); }
+.cev b { font-size: 13px; font-weight: 800; color: var(--c); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cev-t { font-weight: 700; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cev-m { grid-column: 2; font-size: 12.5px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .cev b { color: color-mix(in srgb, var(--c) 55%, #fff); } }
+.dsub { margin: -6px 0 8px; text-align: center; }
+.dsub .hl { margin-left: 6px; }
+.dh-all { display: grid; gap: 6px; margin-bottom: 6px; }
+.dday { display: grid; margin-top: 6px; }
+.dh { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; min-height: 44px; border-top: 1px solid var(--border); padding: 4px 0; }
+.dh-h { font-size: 12.5px; font-weight: 700; color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.dh-b { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.dh.now { border-top: 2px solid var(--red); }
+.dh.now .dh-h { color: var(--red); }
+
+/* ===== Mehrere Einkaufslisten (js/31-einkaufslisten.js) ===== */
+.shoplists { margin-top: -2px; }
+.chip.ladd { display: inline-flex; align-items: center; gap: 4px; border-style: dashed; color: var(--muted); font-weight: 700; }
+.chip.ladd svg { width: 16px; height: 16px; }
+
+/* ===== Feinschliff (Premium-Runde) ===== */
+/* Weiche Übergänge beim Antippen, aber nicht bei „weniger Bewegung“ */
+@media (prefers-reduced-motion: no-preference) {
+  .chip, .sortb, .wk-head, .cev, .tile, .qb, .btn { transition: background-color 0.18s, color 0.18s, border-color 0.18s, transform 0.12s; }
+  .cev:active, .wk-head:active, .tile:active, .qb:active { transform: scale(0.98); }
+}
+/* Zahlen in Listen gleich breit – nichts springt beim Hochzählen */
+.sub, .m, .pill, .eb b { font-variant-numeric: tabular-nums; }
+/* Lange Wörter (z. B. „Notfallinformationen“) sauber trennen statt abschneiden */
+.tile .t { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }

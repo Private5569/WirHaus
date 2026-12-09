@@ -4,7 +4,7 @@
 let LASTTEST = null;
 function runSelfTest() {
   const t0 = performance.now(),
-    bk = { store: STORE, s: S, route: ROUTE, filter: FILTER, cal: CAL, calf: new Set(CALF), start: START };
+    bk = { store: STORE, s: S, route: ROUTE, filter: FILTER, cal: CAL, calf: new Set(CALF), start: START, tsort: TSORT, tarea: TAREA, calv: CALV, shoplist: SHOPLIST };
   TEST = true;
   START = startDefault(); // eigene Startseiten-Anordnung des Geräts nicht stören
   const rows = [];
@@ -21,6 +21,11 @@ function runSelfTest() {
     FILTER = 'alle';
     CAL = null;
     CALF.clear();
+    // Einstellungen dieses Geräts (Sortierung, Ansicht, Liste) nicht mittesten
+    TSORT = 'datum';
+    TAREA = '';
+    CALV = 'monat';
+    SHOPLIST = '';
     const checks = [],
       ok = (n, c) => checks.push([n, !!c]),
       T = TODAY();
@@ -1837,6 +1842,162 @@ function runSelfTest() {
       h.shop = h.shop.filter(x => x !== item);
       return rows && today && withShop && noShop && printed;
     });
+    // --- Aufgaben: Bereiche, Sortieren, Fortschritt (29-aufgaben-plus.js) ---
+    step('Aufgaben: Bereich wird am Namen erkannt', () =>
+      guessArea('Spülmaschine ausräumen') === 'kueche' &&
+      guessArea('Bad putzen') === 'bad' &&
+      guessArea('Wäsche waschen') === 'waesche' &&
+      guessArea('Müll rausbringen') === 'putzen' &&
+      guessArea('Pflanzen gießen') === 'garten' &&
+      guessArea('Xyz') === 'sonst' &&
+      areaOf({ title: 'Bad putzen', area: 'garten' }) === 'garten' &&
+      areaOf({ title: 'Bad putzen', area: 'quatsch' }) === 'bad'
+    );
+    step('Aufgaben: Bereich-Filter zeigt nur diesen Bereich', () => {
+      const a = { id: uid(), title: 'Herd putzen (Bereichstest)', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false },
+        b = { id: uid(), title: 'Rasen mähen (Bereichstest)', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false };
+      h.tasks.push(a, b);
+      FILTER = 'alle';
+      go('aufgaben');
+      click('[data-act="task-area"][data-a="kueche"]');
+      const only = view.textContent.includes(a.title) && !view.textContent.includes(b.title);
+      click('[data-act="task-area"][data-a=""]');
+      const both = view.textContent.includes(a.title) && view.textContent.includes(b.title);
+      h.tasks = h.tasks.filter(x => x !== a && x !== b);
+      return only && both && TAREA === '';
+    });
+    step('Aufgaben: Sortieren (Wichtig, Person, Name) und zurück', () => {
+      const x = { id: uid(), title: 'Aaa Sortiertest', who: adults[0].id, due: addDays(T, 5), prio: 'hoch', repeat: 'none', done: false };
+      h.tasks.push(x);
+      FILTER = 'alle';
+      go('aufgaben');
+      const pick = s => {
+        click('[data-act="task-sort-menu"]');
+        click(`#sheet [data-act="task-sort"][data-s="${s}"]`);
+      };
+      pick('wichtig');
+      const g1 = view.querySelector('.grp');
+      const imp = g1 && g1.textContent === 'Wichtig' && g1.nextElementSibling.textContent.includes(x.title);
+      pick('person');
+      const per = [...view.querySelectorAll('.grp')].some(g => g.textContent === adults[0].name);
+      pick('name');
+      const first = view.querySelector('.rows .tmain .t');
+      const nam = first && first.textContent === x.title;
+      pick('datum');
+      const back = [...view.querySelectorAll('.grp')].some(g => /Heute|Demnächst|Ohne Datum/.test(g.textContent));
+      h.tasks = h.tasks.filter(y => y !== x);
+      return imp && per && nam && back && TSORT === 'datum' && ovl.hidden;
+    });
+    step('Aufgaben: Fortschritt zählt Abhaken mit', () => {
+      const x = { id: uid(), title: 'Fortschrittstest', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false };
+      h.tasks.push(x);
+      const p0 = dayProgress();
+      go('aufgaben');
+      click(`[data-act="toggle-task"][data-id="${x.id}"]`);
+      const p1 = dayProgress();
+      const card = view.querySelector('.prog .pbar i');
+      h.tasks = h.tasks.filter(y => y !== x);
+      return p1.done === p0.done + 1 && p1.total === p0.total && p1.pct >= p0.pct && !!card;
+    });
+    step('Aufgabe mit selbst gewähltem Bereich anlegen und ändern', () => {
+      go('aufgaben');
+      click('[data-act="task-more"]');
+      click('#sheet [data-act="new-task"]');
+      const f = sheet.querySelector('form');
+      f.elements.title.value = 'Bereichsfeld (Test)';
+      f.elements.area.value = 'garten';
+      f.requestSubmit();
+      const n = h.tasks.find(y => y.title === 'Bereichsfeld (Test)');
+      const made = n && n.area === 'garten' && areaOf(n) === 'garten';
+      click(`[data-act="edit-task"][data-id="${n.id}"]`);
+      const f2 = sheet.querySelector('form');
+      const shown = f2.elements.area.value === 'garten';
+      f2.elements.area.value = '';
+      f2.requestSubmit();
+      const auto = !n.area && areaOf(n) === 'sonst';
+      h.tasks = h.tasks.filter(y => y !== n);
+      return made && shown && auto;
+    });
+    step('Startseite: Kachel „Haushalt heute“', () => {
+      go('start');
+      const k = view.querySelector('[data-wg="fortschritt"] .hh-prog');
+      return k && k.querySelector('.ring') && START.order.indexOf('fortschritt') === START.order.indexOf('hinweise') + 1;
+    });
+    // --- Kalender: Woche und Tag (30-kalender-ansichten.js) ---
+    step('Kalender: Woche, Tag und zurück zum Monat', () => {
+      CAL = null;
+      go('kalender');
+      click('[data-act="cal-view"][data-v="woche"]');
+      const week = view.querySelectorAll('.wk-day').length === 7 && !!view.querySelector('.wk-day.is-today');
+      click('[data-act="cal-step"][data-n="7"]');
+      const moved = CAL.sel === addDays(T, 7) && !view.querySelector('.wk-day.is-today');
+      click('[data-act="cal-today"]');
+      const d = addDays(T, 1);
+      click(`[data-act="cal-open-day"][data-d="${d}"]`);
+      const day = CALV === 'tag' && CAL.sel === d && view.querySelectorAll('.dh').length >= 15;
+      const inp = view.querySelector('#quick-event');
+      inp.value = 'Tagesansicht-Test 16 Uhr';
+      inp.form.requestSubmit();
+      const ev = h.events.find(e => e.title.startsWith('Tagesansicht-Test'));
+      const added = ev && ev.date === d && ev.time === '16:00' && view.querySelector('.dh .cev') && view.textContent.includes('Tagesansicht-Test');
+      click('[data-act="cal-view"][data-v="monat"]');
+      const month = !!view.querySelector('.cal .cd') && CALV === 'monat';
+      h.events = h.events.filter(e => e !== ev);
+      CAL = null;
+      return week && moved && day && added && month;
+    });
+    step('Kalender: Kalenderwoche richtig', () => isoWeek('2026-01-01') === 1 && isoWeek('2026-12-28') === 53 && isoWeek('2027-01-04') === 1);
+    // --- Mehrere Einkaufslisten (31-einkaufslisten.js) ---
+    step('Einkaufslisten: anlegen, eintragen, löschen ohne Verlust', () => {
+      const oldMe = h.me;
+      h.me = adults[0].id; // Listen anlegen dürfen nur Erwachsene
+      go('einkauf');
+      SHOPTAB = 'liste';
+      render();
+      click('[data-act="shoplist-new"]');
+      $('#sl-name').value = 'Drogerie (Test)';
+      sheet.querySelector('form').requestSubmit();
+      const l = shopLists().find(x => x.name === 'Drogerie (Test)');
+      const made = l && shopListCur() === l.id && ovl.hidden;
+      const inp = view.querySelector('#shop-title');
+      inp.value = 'Listentest-Zahnpasta';
+      inp.form.requestSubmit();
+      const it = h.shop.find(x => x.title === 'Listentest-Zahnpasta');
+      const onList = it && it.list === l.id && view.textContent.includes('Listentest-Zahnpasta');
+      click('[data-act="shoplist-pick"][data-id=""]');
+      const hidden = !view.textContent.includes('Listentest-Zahnpasta');
+      click(`[data-act="shoplist-pick"][data-id="${l.id}"]`);
+      click('[data-act="shoplist-edit"]');
+      click('#sheet [data-act="shoplist-del"]');
+      const kept = h.shop.includes(it) && !it.list && !shopLists().length && shopListCur() === '' && view.textContent.includes('Listentest-Zahnpasta');
+      h.shop = h.shop.filter(x => x !== it);
+      h.me = oldMe;
+      return made && onList && hidden && kept;
+    });
+    step('Einkaufslisten: doppelter Name abgelehnt, Kinder dürfen keine anlegen', () => {
+      const oldMe = h.me;
+      h.me = adults[0].id;
+      go('einkauf');
+      click('[data-act="shoplist-new"]');
+      $('#sl-name').value = 'einkauf';
+      sheet.querySelector('form').requestSubmit();
+      const refused = !shopLists().length && $('#sl-err').textContent.length > 0;
+      closeSheet();
+      h.me = oldMe;
+      return refused && KIDBLOCK.has('shoplist-new') && KIDBLOCK.has('shoplist-del');
+    });
+    // --- Räume (Mein Zuhause) ---
+    step('Räume: Seite öffnet und zählt die Geräte im Raum', () => {
+      const r = { id: uid(), name: 'Testraum', groesse: 12 },
+        g = { id: uid(), name: 'Testlampe', raum: ' testraum ' };
+      h.coll.raeume.push(r);
+      h.coll.geraete.push(g);
+      go('c-raeume');
+      const ok1 = view.querySelector('h1').textContent === 'Räume' && view.textContent.includes('Testraum') && COLL.raeume.sub(r).includes('1 Gerät');
+      h.coll.raeume = h.coll.raeume.filter(x => x !== r);
+      h.coll.geraete = h.coll.geraete.filter(x => x !== g);
+      return ok1;
+    });
     // --- Zeitmaschine (25-zeitmaschine.js) – zuletzt, weil Zurückspringen den Haushalt austauscht ---
     step('Zeitmaschine: sichern, zurückspringen, wieder vorspringen', () => {
       const daily = tmDaily() === false; // im Selbsttest keine automatische Sicherung
@@ -1889,6 +2050,10 @@ function runSelfTest() {
   CALF = bk.calf;
   START = bk.start;
   START_EDIT = false;
+  TSORT = bk.tsort;
+  TAREA = bk.tarea;
+  CALV = bk.calv;
+  SHOPLIST = bk.shoplist;
   TEST = false;
   closeSheet();
   $('#toast').hidden = true;
