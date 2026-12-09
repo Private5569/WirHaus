@@ -9,6 +9,15 @@
 const SB_STAGING = /^beta/.test(NS);
 const SB_URL = SB_STAGING ? 'https://uhcsahcnfpdwesisgrfa.supabase.co' : 'https://olkuoeowlojhlctvjfdk.supabase.co',
   SB_KEY = SB_STAGING ? 'sb_publishable_VMUJQPjCLpJgfN_YkgN6Ig_2m6ythC1' : 'sb_publishable_C3TyBh8Cqqt0mqQD8DKMng_LElQBq6n';
+// Server-Bremse gegen Code-Raten (Phase 9, wh_join): nach zu vielen Fehlversuchen weltweit 10 Minuten Pause
+const JOIN_GEBREMST = 'Gerade gibt es sehr viele Beitrittsversuche. Bitte in 10 Minuten noch einmal versuchen.';
+// Server-Fehler beim Beitreten → verständlicher Satz (Code falsch / Bremse aktiv / Netz)
+const joinFehlerText = msg =>
+  /unbekannt/i.test(msg || '')
+    ? 'Diesen Code gibt es nicht. Bitte noch einmal prüfen.'
+    : /Beitrittsversuche/.test(msg || '')
+      ? JOIN_GEBREMST
+      : 'Verbindung hat nicht geklappt. Bitte gleich noch einmal versuchen.';
 const LOCALK = ['me', 'welcome', 'cloud', 'demo'];
 const J = JSON.stringify,
   jeq = (a, b) => J(a) === J(b),
@@ -577,9 +586,7 @@ XFORM.join = () => {
     e => {
       b.disabled = false;
       b.textContent = 'Beitreten';
-      err.textContent = /unbekannt/i.test(e.message)
-        ? 'Diesen Code gibt es nicht. Bitte noch einmal prüfen.'
-        : 'Verbindung hat nicht geklappt. Bitte gleich noch einmal versuchen.';
+      err.textContent = joinFehlerText(e && e.message);
     }
   );
 };

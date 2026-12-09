@@ -1,7 +1,8 @@
 {
-  "version": "1.4.2",
+  "version": "1.4.3",
   "datum": "2026-12-09",
   "neu": [
-    "Testmodus: Mit dem Test-Link läuft WirHaus auf einem eigenen Testserver, getrennt von echten Daten."
+    "Mehr Sicherheit: Die App lädt nur noch eigene Dateien und spricht nur mit den WirHaus-Servern.",
+    "Besserer Schutz der Beitrittscodes gegen Durchprobieren."
   ]
 }

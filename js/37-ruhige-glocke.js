@@ -86,5 +86,8 @@ I18N.en['Im Testmodus gibt es keine Mitteilungen aufs Handy (der Testserver vers
   'Test mode has no phone notifications (the test server does not send any).';
 I18N.tr['Im Testmodus gibt es keine Mitteilungen aufs Handy (der Testserver verschickt keine).'] =
   'Test modunda telefona bildirim yok (test sunucusu göndermez).';
+// (Text aus 16-gemeinsamer-haushalt.js, Bremse beim Beitreten)
+I18N.en[JOIN_GEBREMST] = 'There are a lot of join attempts right now. Please try again in 10 minutes.';
+I18N.tr[JOIN_GEBREMST] = 'Şu anda çok fazla katılma denemesi var. Lütfen 10 dakika sonra tekrar deneyin.';
 I18P.en.push([/^Benachrichtigungen, (\d+) neu$/, (m, n) => `Notifications, ${n} new`]);
 I18P.tr.push([/^Benachrichtigungen, (\d+) neu$/, (m, n) => `Bildirimler, ${n} yeni`]);

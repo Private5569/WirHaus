@@ -2235,6 +2235,12 @@ function runSelfTest() {
         ? SB_URL.includes('uhcsahcnfpdwesisgrfa') && l.includes('ns=' + NS + '&code=') && document.documentElement.classList.contains('staging')
         : SB_URL.includes('olkuoeowlojhlctvjfdk') && !l.includes('ns=') && !document.documentElement.classList.contains('staging'));
     });
+    step('Beitreten: Server-Meldungen werden verständlich (Code falsch, Bremse, Netz)', () =>
+      joinFehlerText('Code unbekannt').startsWith('Diesen Code gibt es nicht') &&
+      joinFehlerText('Gerade gibt es sehr viele Beitrittsversuche. Bitte in 10 Minuten noch einmal versuchen.') === JOIN_GEBREMST &&
+      joinFehlerText('Failed to fetch').startsWith('Verbindung hat nicht geklappt') &&
+      joinFehlerText(undefined).startsWith('Verbindung') &&
+      !!I18N.en[JOIN_GEBREMST] && !!I18N.tr[JOIN_GEBREMST]);
     step('Ehrliche Leerzustände: leere Einkaufsliste und Tag ohne Aufgaben', () => {
       const shop = h.shop,
         tasks = h.tasks,
