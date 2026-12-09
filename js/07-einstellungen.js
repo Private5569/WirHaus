@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '1.4.5';
+const APP_VERSION = '1.4.6';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -33,6 +33,7 @@ async function checkUpdate(manual) {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
     const v = await r.json();
+    noticeSet(v && v.hinweis); // Hinweis bei Störungen (40-hilfe-und-stoerung.js)
     if (v && v.version && newer(v.version, APP_VERSION)) {
       UPDATE = v;
       if (manual) UPDATE_LATER = false;

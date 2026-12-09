@@ -2348,6 +2348,34 @@ function runSelfTest() {
       go('start');
       return none && shownCal;
     });
+    step('Problem melden: Text zeigt Technik, aber keine Haushaltsdaten', () => {
+      const t = problemText('abgleich'),
+        priv = [h.name, ...h.members.map(m => m.name), ...h.tasks.slice(0, 5).map(x => x.title)].filter(s => s && s.length > 2);
+      const noData = !priv.some(s => t.includes(s)) && !(h.cloud && h.cloud.code && t.includes(h.cloud.code));
+      go('einstellungen');
+      const btn = !!view.querySelector('#feedback-card [data-act="problem"]');
+      A.problem();
+      const types = sheet.querySelectorAll('[data-act="problem"][data-t]').length === PROBLEM_TYPES.length;
+      A.problem({ dataset: { t: 'daten' } });
+      const shown = !!sheet.querySelector('.problem-txt') && /Zeitmaschine/.test(sheet.textContent) && !!sheet.querySelector('a[href="' + FEEDBACK_URL + '"]');
+      closeSheet();
+      return noData && btn && types && shown && t.includes('Version: ' + APP_VERSION) && /Worum geht es: Die anderen/.test(t);
+    });
+    step('Störungshinweis: erscheint auf der Startseite, maskiert, wegtippbar', () => {
+      const old = lsGet(NOTICE_KEY);
+      noticeSet('<b>Abgleich gestört</b> – eure Daten sind sicher.');
+      go('start');
+      const card = view.querySelector('.notice');
+      const fs = view.querySelector('.first-steps');
+      const safe = card && !card.querySelector('b') && /Abgleich gestört/.test(card.textContent) &&
+        (!fs || !!(card.compareDocumentPosition(fs) & Node.DOCUMENT_POSITION_FOLLOWING));
+      A['notice-off']();
+      const gone = !view.querySelector('.notice');
+      noticeSet('');
+      lsSet(NOTICE_KEY, old || '');
+      render();
+      return safe && gone && NOTICE === '';
+    });
     step('Ehrliche Leerzustände: leere Einkaufsliste und Tag ohne Aufgaben', () => {
       const shop = h.shop,
         tasks = h.tasks,

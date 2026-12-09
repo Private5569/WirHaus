@@ -1,11 +1,8 @@
 {
-  "version": "1.4.5",
+  "version": "1.4.6",
   "datum": "2026-12-09",
   "neu": [
-    "Einrichtung kürzer: in 6 Schritten fertig",
-    "Einladen: wer schon im Haushalt ist, wird direkt angetippt",
-    "Kalender zeigt die Aufgaben des Tages",
-    "Startseite ruhiger, ohne doppelte Angaben",
-    "Passt besser für WG und Alleinlebende"
+    "Problem melden: mit den nötigen Angaben, ohne Haushaltsdaten",
+    "Hinweis bei Störungen oben auf der Startseite"
   ]
 }

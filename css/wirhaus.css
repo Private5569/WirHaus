@@ -1001,6 +1001,10 @@ textarea {
   gap: 10px;
   font-weight: 700;
 }
+/* Hinweis vom WirHaus-Team bei Störungen (40-hilfe-und-stoerung.js): ruhig, aber erkennbar */
+.card.notice {
+  border-left: 4px solid var(--amber);
+}
 /* Ausgeblendete Formularfelder (z. B. „reihum verteilen“ bei „Einmalig“, 39-klarer-alltag.js) */
 .fld[hidden] {
   display: none;
