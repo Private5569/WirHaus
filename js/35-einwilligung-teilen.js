@@ -87,9 +87,7 @@ Object.assign(A, {
   },
   'consent-stop': () => {
     closeSheet();
-    go('einstellungen');
-    const card = document.getElementById('sync-card');
-    if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+    settingsShow('sync-card');
   }
 });
 KIDBLOCK.add('consent-yes');

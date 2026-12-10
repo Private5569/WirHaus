@@ -168,7 +168,7 @@ P.zuhause = () => {
   return `${head('Mein Zuhause', 'Alles rund ums Haus an einem Ort.')}
  <section class="card home"><div class="sec"><h2>${esc(S.name)}</h2><button class="btn small" style="background:var(--bandInk);color:var(--band)" data-act="invite">${ic('mail')}Einladen</button></div>
   <div class="mems">${S.members.map(m => `<button data-act="edit-member" data-id="${esc(m.id)}" class="mem">${av(m)}<span><b>${esc(m.name)}</b><small>${esc(m.role)}${m.invited ? ' · eingeladen' : ''}${isAway(m, t) ? ' · unterwegs' : ''}</small></span></button>`).join('')}<button data-act="new-member" class="mem add">+ Person</button></div></section>
- <div class="tiles sm">${keys.map(tile).join('')}<button class="tile sm add" data-nav="einstellungen"><span class="ti">${ic('plus')}</span><span><span class="t">Mehr Bereiche</span><span class="m">Budget, Haustiere, Putzplan …</span></span></button></div>`;
+ <div class="tiles sm">${keys.map(tile).join('')}<button class="tile sm add" data-act="set-jump" data-to="set-ext"><span class="ti">${ic('plus')}</span><span><span class="t">Mehr Bereiche</span><span class="m">Budget, Haustiere, Putzplan …</span></span></button></div>`;
 };
 
 function collPage(k) {

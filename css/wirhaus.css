@@ -1752,6 +1752,13 @@ td.n {
 .face .big {
   font-size: 28px;
 }
+/* Bis zu 3 Kacheln teilen sich auf dem Handy die Breite (vorher war schon die dritte Person angeschnitten).
+   Ab 4 bleibt die Reihe zum Wischen. Browser ohne :has() zeigen einfach die alte Reihe. */
+@media (max-width: 1023px) {
+  .faces:not(:has(> :nth-child(4))) > .face {
+    flex: 1 0 92px;
+  }
+}
 /* ===== 4. Extras – Mikrofon, Essensplan, Im Laden, Belohnungen ===== */
 .mic {
   width: 42px;
@@ -2515,35 +2522,80 @@ label.btn {
   flex: 1 1 auto !important;
   max-width: none !important;
 }
-/* Einstellungen: Gruppen, Sprung-Knöpfe, Feedback, Zuständigkeiten */
-.setlist > .setg {
-  margin: 18px 0 0;
-  padding: 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--muted);
-  scroll-margin-top: 90px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
+/* Einstellungen: Übersicht mit aufklappbaren Bereichen (setGroup in 07), Feedback, Zuständigkeiten */
+.setlist > .betaline {
+  margin: 0;
 }
-.setlist > .setg small {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
+.betaline .link.fbl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  margin: 2px 0 -8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.betaline .link.fbl .i {
+  display: none;
+}
+.setgrp {
+  scroll-margin-top: 90px;
+}
+.setgrp > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.setgrp > summary::-webkit-details-marker {
+  display: none;
+}
+.setgrp > summary .tmain {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.setgrp > summary .m {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.setgrp > summary .chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.setgrp[open] > summary .chev {
+  transform: rotate(90deg);
+}
+.setgrp[open] > summary {
+  box-shadow: none;
+  background: transparent;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.setbody {
+  display: grid;
+  gap: 12px;
+  margin: 2px 0 10px;
+}
+.setbody > .card {
+  margin: 0;
+}
+.setnote {
+  margin: 0 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .setgrp > summary .chev {
+    transition: none;
+  }
 }
 .setlist > details.more {
   margin-top: 18px;
-}
-.setnav {
-  margin: 0;
-}
-.betacard .beta {
-  margin: 0 0 12px;
 }
 .btn.fbk {
   width: 100%;

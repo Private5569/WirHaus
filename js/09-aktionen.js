@@ -369,8 +369,11 @@ const A = {
     const c = COLL[el.dataset.k],
       e = S.coll[el.dataset.k].find(x => x.id === el.dataset.id);
     if (e) {
-      c.action[1](e);
-      toast(c.action[2] ? c.action[2](e) : `${e.name}: ${c.action[0].toLowerCase()}`);
+      const msg = () => (c.action[2] ? c.action[2](e) : `${e.name}: ${c.action[0].toLowerCase()}`);
+      const r = c.action[1](e);
+      if (r && typeof r.then === 'function')
+        r.then(ok => toast(ok === false ? 'Kopieren geht hier nicht – Text bitte markieren' : msg()));
+      else toast(msg());
       commit();
     }
   },
@@ -421,18 +424,10 @@ const A = {
   },
   'resp-open': () => {
     closeSheet();
-    go('einstellungen');
-    setTimeout(() => {
-      const e = document.getElementById('resp-card');
-      if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start' });
-    }, 60);
+    settingsShow('resp-card');
   },
-  // Einstellungen: zu einem Bereich springen
-  'set-jump': el => {
-    const e = document.getElementById(el.dataset.to);
-    const calm = TEST || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (e && e.scrollIntoView) e.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-  },
+  // Einstellungen: zu einem Bereich oder einer Karte springen (klappt den Bereich auf)
+  'set-jump': el => settingsShow(el.dataset.to),
   'bell-go': el => {
     closeSheet();
     go(el.dataset.go);

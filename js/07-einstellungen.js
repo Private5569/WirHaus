@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '1.4.7';
+const APP_VERSION = '1.4.8';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -135,7 +135,9 @@ function installHtml() {
   <p class="note">QR-Code mit einem anderen Handy oder Tablet scannen, um WirHaus dort auch zu installieren.</p>`;
 }
 
-// Einstellungen: eine Spalte, klare Gruppen, oben Sprung-Knöpfe. Ganz oben: Test-Version + Feedback.
+/* ---------- Einstellungen ----------
+   Eine kurze Übersicht: 8 Bereiche zum Aufklappen, jeder mit einer Zeile, wie es gerade steht.
+   Vorher standen alle Karten untereinander (etwa 16 Bildschirme lang). Die Karten selbst sind unverändert. */
 const SET_GROUPS = [
   ['set-hh', 'Haushalt'],
   ['set-zus', 'Gemeinsam'],
@@ -146,6 +148,68 @@ const SET_GROUPS = [
   ['set-app', 'App & Daten'],
   ['set-help', 'Hilfe & Feedback']
 ];
+// Aufgeklappte Bereiche merken, solange die App offen ist (beim Neuzeichnen und beim Zurückkommen bleiben sie offen)
+const SET_OPEN = new Set();
+document.addEventListener(
+  'toggle',
+  e => {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains('setgrp')) return;
+    if (d.open) SET_OPEN.add(d.id);
+    else SET_OPEN.delete(d.id);
+  },
+  true // „toggle“ steigt nicht auf, deshalb in der Einfang-Phase hören
+);
+// Zu einer Karte in den Einstellungen springen (Glocke, Erste Schritte, Zuständigkeiten …):
+// Seite öffnen, den Bereich mit der Karte aufklappen, hinscrollen.
+function settingsShow(id) {
+  if (ROUTE !== 'einstellungen') go('einstellungen');
+  const el = document.getElementById(id);
+  if (!el) return;
+  const grp = el.closest('.setgrp');
+  if (grp && !grp.open) {
+    grp.open = true;
+    SET_OPEN.add(grp.id);
+  }
+  const calm = TEST || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (el.scrollIntoView) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+}
+// Ein Bereich: Kopfzeile (Symbol, Titel, Stand) und darunter die Karten
+const setGroup = (id, icon, title, status, body) =>
+  `<details class="setgrp" id="${id}"${SET_OPEN.has(id) ? ' open' : ''}><summary><span class="ti">${ic(icon)}</span><span class="tmain"><span class="t">${title}</span><span class="m">${status
+    .filter(Boolean)
+    .map(s => `<span>${s}</span>`)
+    .join(
+      ' · '
+    )}</span></span>${ic('right', 'i chev')}</summary><div class="setbody">${body}</div></details>`;
+// Stand je Bereich – nur aus vorhandenen Daten, nichts wird gezählt oder gesendet
+const REM_KEYS = ['remTasks', 'remEvents', 'remBirthdays', 'remHome'];
+const THEME_NAMES = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' };
+function settingsStatus() {
+  const st = S.settings,
+    n = active().length;
+  return {
+    hh: [esc(S.name), n === 1 ? '1 Person' : `${n} Personen`],
+    zus: [cloudOn() ? 'Geteilt' : 'Nur auf diesem Gerät'],
+    ben: [`${REM_KEYS.filter(k => st[k]).length} von ${REM_KEYS.length} an`],
+    fam: [starsOn() ? 'Sterne an' : 'Sterne aus', st.pin ? 'Eltern-PIN gesetzt' : 'ohne Eltern-PIN'],
+    ext: [`${MODS.filter(k => S.modules[k]).length} von ${MODS.length} eingeschaltet`],
+    look: [THEME_NAMES[THEME] || THEME_NAMES.auto, esc((LANGS.find(l => l[0] === LANG) || LANGS[0])[1])],
+    app: [`Version ${APP_VERSION}`, 'Sicherung'],
+    help: ['Feedback, Problem melden']
+  };
+}
+// Liste der 30 Testhaushalte für Tester: einmal berechnen (vorher bei jedem Öffnen der Einstellungen neu erzeugt)
+let TEST_HH_LABELS = null;
+function testHouseholdLabels() {
+  if (!TEST_HH_LABELS)
+    TEST_HH_LABELS = [...Array(30)].map((_, i) => {
+      const h = genHousehold(i, true),
+        kids = h.members.filter(m => m.role === 'Kind').length;
+      return `${h.name} · ${h.type === 'familie' ? kids + ' Kind' + (kids > 1 ? 'er' : '') : 'Paar'} · Tester: ${h.testerLabel}`;
+    });
+  return TEST_HH_LABELS;
+}
 // Wer kümmert sich um welchen Bereich von „Mein Zuhause“? Dorthin gehen die Erinnerungen (Garantie, Fristen, Wartung …).
 function respCard() {
   const ks = Object.keys(COLL).filter(k => COLL[k].alert && (COLL[k].core || S.modules[k])),
@@ -163,17 +227,18 @@ P.einstellungen = () => {
   const st = S.settings,
     sw = (icon, label, desc, checked, attr) =>
       `<label class="sw">${icon ? `<span class="ti" style="width:40px;height:40px">${ic(icon)}</span>` : ''}<span class="tmain" style="min-height:0"><span class="t">${label}</span>${desc ? `<span class="m">${desc}</span>` : ''}</span><input type="checkbox" ${attr} ${checked ? 'checked' : ''} aria-label="${esc(label)}"></label>`;
-  const tests = [...Array(30)].map((_, i) => genHousehold(i, true));
-  const g = (id, title, sub) =>
-    `<h2 class="setg" id="${id}">${title}${sub ? `<small>${sub}</small>` : ''}</h2>`;
-  return `<h1>Einstellungen</h1><p class="sub">Euer Haushalt, eure Leute und was WirHaus für euch macht.</p>
+  const s = settingsStatus();
+  return `<h1>Einstellungen</h1><p class="sub">Tippt auf einen Bereich, um ihn zu öffnen.</p>
  ${isKid() ? `<p class="kidnote">Du bist als ${esc(mName(S.me))} angemeldet. Einstellungen ändern und löschen dürfen nur Erwachsene.</p>` : ''}
  <div class="one setlist">
- <section class="card betacard">${betaNote()}${feedbackBtn('btn fbk')}</section>
- <div class="chips sx setnav" role="navigation" aria-label="Bereiche">${SET_GROUPS.map(([id, l]) => `<button class="chip" data-act="set-jump" data-to="${id}">${l}</button>`).join('')}</div>
+ <p class="beta betaline"><b>Test-Version</b>Name, Aussehen und vieles mehr ändern sich noch. ${feedbackBtn('link fbl')}</p>
 
- ${g('set-hh', 'Haushalt')}
-  <section class="card"><h2>Euer Haushalt</h2><form data-form="hh" style="display:grid;gap:10px;margin-top:12px"><label class="fld">Name<input id="hh-input" value="${esc(S.name)}" required></label><button class="btn small" type="submit" style="justify-self:start">Speichern</button></form>
+ ${setGroup(
+   'set-hh',
+   'house',
+   'Haushalt',
+   s.hh,
+   `<section class="card"><h2>Euer Haushalt</h2><form data-form="hh" style="display:grid;gap:10px;margin-top:12px"><label class="fld">Name<input id="hh-input" value="${esc(S.name)}" required></label><button class="btn small" type="submit" style="justify-self:start">Speichern</button></form>
    <label class="fld" style="margin-top:16px">Wer benutzt gerade WirHaus?<select id="me-select" data-change="me">${active()
      .map(
        m =>
@@ -181,54 +246,86 @@ P.einstellungen = () => {
      )
      .join('')}</select></label></section>
   <section class="card"><div class="sec"><h2>Unsere Leute</h2><button class="link" data-act="new-member">+ Person</button></div><div class="rows">${S.members.map(m => `<div class="row">${av(m)}<button class="tmain" data-act="edit-member" data-id="${esc(m.id)}"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}${m.birthday ? ' · Geburtstag ' + fmtDate(m.birthday) : ''}${m.invited ? ' · Einladung offen' : ''}${m.awayFrom ? ' · unterwegs ' + fmtShort(m.awayFrom) + ' – ' + fmtShort(m.awayTo || m.awayFrom) : ''}</span></button></div>`).join('')}</div>
-   <button class="btn small sec2" data-act="invite" style="margin-top:10px">${ic('mail')}Jemanden einladen</button></section>
+   <button class="btn small sec2" data-act="invite" style="margin-top:10px">${ic('mail')}Jemanden einladen</button></section>`
+ )}
 
- ${STORE.current === 'own' ? g('set-zus', 'Gemeinsam nutzen', 'Alle Handys sehen dasselbe') + syncCard() : `<span id="set-zus"></span>`}
+ ${
+   STORE.current === 'own'
+     ? setGroup(
+         'set-zus',
+         'users',
+         'Gemeinsam nutzen',
+         s.zus,
+         `<p class="note setnote">Alle Handys sehen dasselbe.</p>${syncCard()}`
+       )
+     : `<span id="set-zus"></span>`
+ }
 
- ${g('set-ben', 'Benachrichtigungen', 'Jede Person bekommt nur, was sie betrifft')}
+ ${setGroup(
+   'set-ben',
+   'bell',
+   'Benachrichtigungen',
+   s.ben,
+   `<p class="note setnote">Jede Person bekommt nur, was sie betrifft.</p>
   <section class="card" id="rem-card"><h2>Erinnerungen</h2>
    ${pushBlock()}
    ${sw('', 'Aufgaben', 'Überfällige und heute fällige – nur an die Person, die dran ist', st.remTasks, 'data-set="remTasks"')}
    ${sw('', 'Termine', 'Die nächsten 2 Tage – an alle, die dabei sind', st.remEvents, 'data-set="remEvents"')}
    ${sw('', 'Geburtstage', '2 Wochen vorher', st.remBirthdays, 'data-set="remBirthdays"')}
    ${sw('', 'Rund ums Haus', 'Garantie, Fristen, Wartung – an die zuständige Person', st.remHome, 'data-set="remHome"')}</section>
-  ${respCard()}
+  ${respCard()}`
+ )}
 
- ${g('set-fam', 'Familie & Kinder')}
-  ${familyCard(sw)}
+ ${setGroup('set-fam', 'child', 'Familie & Kinder', s.fam, familyCard(sw))}
 
- ${g('set-ext', 'Extras', 'Nur was ihr braucht')}
-  <section class="card"><h2>Extras einschalten</h2><p class="note" style="margin:4px 0 6px">Eingeschaltetes erscheint unter „Mein Zuhause“.</p>
-   ${MODS.map(k => sw(COLL[k].icon, COLL[k].title, COLL[k].desc, S.modules[k], `data-mod="${k}"`)).join('')}</section>
+ ${setGroup(
+   'set-ext',
+   'plus',
+   'Extras',
+   s.ext,
+   `<section class="card"><h2>Extras einschalten</h2><p class="note" style="margin:4px 0 6px">Nur was ihr braucht. Eingeschaltetes erscheint unter „Mein Zuhause“.</p>
+   ${MODS.map(k => sw(COLL[k].icon, COLL[k].title, COLL[k].desc, S.modules[k], `data-mod="${k}"`)).join('')}</section>`
+ )}
 
- ${g('set-look', 'Aussehen & Sprache', 'Gilt für dieses Gerät')}
+ ${setGroup(
+   'set-look',
+   'device',
+   'Aussehen & Sprache',
+   s.look,
+   `<p class="note setnote">Gilt nur für dieses Gerät.</p>
   <section class="card" id="look-card"><h2>Darstellung</h2>
-   <div class="seg" role="group" aria-label="Darstellung" style="margin-top:10px">${[
-     ['auto', 'Automatisch'],
-     ['light', 'Hell'],
-     ['dark', 'Dunkel']
-   ]
+   <div class="seg" role="group" aria-label="Darstellung" style="margin-top:10px">${Object.entries(
+     THEME_NAMES
+   )
      .map(([v, l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${THEME === v}">${l}</button>`)
      .join('')}</div>
    <p class="grp" style="margin:16px 0 0">Schriftgröße</p>${zoomSeg()}
    <p class="grp" style="margin:16px 0 6px">Startseite</p><button class="btn sec2" data-act="start-sheet">${ic('house')}Startseite gestalten</button>
    <label class="fld" style="margin-top:16px" data-notr>Sprache · Language · Dil<select data-change="lang">${LANGS.map(([k, l]) => `<option value="${k}" ${LANG === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-   <label class="fld" style="margin-top:16px">Feiertage im Kalender<select data-change="land">${LANDS.map(([k, l]) => `<option value="${k}" ${(st.land || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></section>
+   <label class="fld" style="margin-top:16px">Feiertage im Kalender<select data-change="land">${LANDS.map(([k, l]) => `<option value="${k}" ${(st.land || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></section>`
+ )}
 
- ${g('set-app', 'App & Daten')}
-  <section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
+ ${setGroup(
+   'set-app',
+   'save',
+   'App & Daten',
+   s.app,
+   `<section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
    <div class="sec upd-row"><span><span class="t">Version ${APP_VERSION} · Test-Version</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
   ${STORE.current === 'own' ? tmCard() + backupCard() : ''}
-  ${storageCard()}
+  ${storageCard()}`
+ )}
 
- ${g('set-help', 'Hilfe & Feedback')}
-  ${feedbackCard()}
-  ${empfehlenKarte()}
-  ${learnCard()}
+ ${setGroup('set-help', 'mail', 'Hilfe & Feedback', s.help, feedbackCard() + empfehlenKarte() + learnCard())}
 
  <details class="more"><summary>Für Tester: Testhaushalte und Selbsttest</summary>
   <section class="card"><p class="note" style="margin-top:0">30 erfundene Testhaushalte: 24 Familien mit Kindern, 6 Paare ohne Kinder. Euer eigener Haushalt bleibt erhalten.</p>
-   <div class="qa"><label class="fld" style="flex:1 1 260px">Haushalt anzeigen<select id="hh-select" data-change="household"><option value="own" ${STORE.current === 'own' ? 'selected' : ''}>Eigener Haushalt: ${esc(STORE.households.own.name)}</option>${tests.map((h, i) => `<option value="test-${i}" ${STORE.current === 'test-' + i ? 'selected' : ''}>Test ${i + 1}: ${esc(h.name)} · ${h.type === 'familie' ? h.members.filter(m => m.role === 'Kind').length + ' Kind' + (h.members.filter(m => m.role === 'Kind').length > 1 ? 'er' : '') : 'Paar'} · Tester: ${esc(h.testerLabel)}</option>`).join('')}</select></label></div>
+   <div class="qa"><label class="fld" style="flex:1 1 260px">Haushalt anzeigen<select id="hh-select" data-change="household"><option value="own" ${STORE.current === 'own' ? 'selected' : ''}>Eigener Haushalt: ${esc(STORE.households.own.name)}</option>${testHouseholdLabels()
+     .map(
+       (l, i) =>
+         `<option value="test-${i}" ${STORE.current === 'test-' + i ? 'selected' : ''}>Test ${i + 1}: ${esc(l)}</option>`
+     )
+     .join('')}</select></label></div>
    <div class="qa" style="margin-top:10px"><button class="btn" data-act="run-test">${ic('flask')}Selbsttest starten</button><button class="btn sec2" data-act="reset">Eigenen Haushalt zurücksetzen</button></div></section>
  </details>
  </div>`;

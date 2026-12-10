@@ -964,6 +964,53 @@ const I18W = {
   I18N.en[de] = en;
   I18N.tr[de] = trk;
 });
+// Einstellungen als Übersicht (1.4.8): Kopfzeilen der Bereiche und ihr Stand
+[
+  [
+    'Tippt auf einen Bereich, um ihn zu öffnen.',
+    'Tap a section to open it.',
+    'Açmak için bir bölüme dokunun.'
+  ],
+  [
+    'Name, Aussehen und vieles mehr ändern sich noch.',
+    'Name, look and much more will still change.',
+    'Ad, görünüm ve daha fazlası hâlâ değişecek.'
+  ],
+  ['Nur auf diesem Gerät', 'Only on this device', 'Yalnızca bu cihazda'],
+  ['Geteilt', 'Shared', 'Paylaşılıyor'],
+  ['Sterne an', 'Stars on', 'Yıldızlar açık'],
+  ['Sterne aus', 'Stars off', 'Yıldızlar kapalı'],
+  ['Eltern-PIN gesetzt', 'Parent PIN set', 'Ebeveyn PIN’i ayarlı'],
+  ['ohne Eltern-PIN', 'no parent PIN', 'Ebeveyn PIN’i yok'],
+  ['Sicherung', 'Backup', 'Yedek'],
+  ['Feedback, Problem melden', 'Feedback, report a problem', 'Geri bildirim, sorun bildir'],
+  ['Alle Handys sehen dasselbe.', 'All phones see the same.', 'Tüm telefonlar aynı şeyi görür.'],
+  [
+    'Jede Person bekommt nur, was sie betrifft.',
+    'Everyone only gets what concerns them.',
+    'Herkes yalnızca kendisini ilgilendireni alır.'
+  ],
+  ['Gilt nur für dieses Gerät.', 'Applies to this device only.', 'Yalnızca bu cihaz için geçerli.'],
+  [
+    'Nur was ihr braucht. Eingeschaltetes erscheint unter „Mein Zuhause“.',
+    'Only what you need. What you switch on appears under “My home”.',
+    'Yalnızca ihtiyacınız olan. Açtıklarınız „Evim“ altında görünür.'
+  ],
+  ['1 Person', '1 person', '1 kişi']
+].forEach(([de, en, trk]) => {
+  I18N.en[de] = en;
+  I18N.tr[de] = trk;
+});
+I18P.en.push(
+  [/^(\d+) Personen$/, '$1 people'],
+  [/^(\d+) von (\d+) an$/, '$1 of $2 on'],
+  [/^(\d+) von (\d+) eingeschaltet$/, '$1 of $2 switched on']
+);
+I18P.tr.push(
+  [/^(\d+) Personen$/, '$1 kişi'],
+  [/^(\d+) von (\d+) an$/, '$1 / $2 açık'],
+  [/^(\d+) von (\d+) eingeschaltet$/, '$1 / $2 açık']
+);
 // Wiederholungen, auch mit ↻ davor (z. B. „Freizeit · Tom · ↻ Wöchentlich“)
 [
   ['Einmalig', 'Once', 'Bir kez'],

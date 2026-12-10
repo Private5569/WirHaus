@@ -368,11 +368,15 @@ const COLL = {
     sub: e => e.inhalt || '',
     action: [
       'Kopieren',
+      // Gibt ein Promise zurück: true = kopiert, false = Zwischenablage nicht erlaubt
       e => {
         try {
-          navigator.clipboard.writeText(e.inhalt || e.name);
+          return navigator.clipboard.writeText(e.inhalt || e.name).then(
+            () => true,
+            () => false
+          );
         } catch (x) {
-          // Zwischenablage nicht erlaubt: der Inhalt bleibt in der Liste lesbar
+          return Promise.resolve(false); // kein Zugriff auf die Zwischenablage
         }
       },
       e => `„${e.name}“ kopiert`

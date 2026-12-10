@@ -71,9 +71,7 @@ const bellGoBeforeBackup = A['bell-go'];
 A['bell-go'] = el => {
   if (el.dataset.go !== 'backup') return bellGoBeforeBackup(el);
   closeSheet();
-  go('einstellungen');
-  const card = document.getElementById('backup-card');
-  if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+  settingsShow('backup-card');
 };
 
 // ============================================================

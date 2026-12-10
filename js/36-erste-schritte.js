@@ -139,9 +139,7 @@ Object.assign(A, {
     toast('Ausgeblendet – Tipps gibt es jederzeit in den Einstellungen');
   },
   'first-go': el => {
-    go('einstellungen');
-    const card = document.getElementById(el.dataset.to);
-    if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+    settingsShow(el.dataset.to);
   }
 });
 

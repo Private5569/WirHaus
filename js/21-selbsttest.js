@@ -1520,10 +1520,36 @@ function runSelfTest() {
       );
     });
     // --- Einstellungen: Gruppen, Feedback, Zuständigkeiten ---
-    step('Einstellungen: Gruppen, Sprung-Knöpfe und Feedback-Knopf', () => {
+    step('Einstellungen: kurze Übersicht, Bereiche klappen auf, Sprünge öffnen den richtigen Bereich', () => {
+      // von einer anderen Seite kommen: auf derselben Seite bleiben offene Bereiche beim Neuzeichnen absichtlich offen
+      SET_OPEN.clear();
+      go('start');
+      go('einstellungen');
+      const grps = [...view.querySelectorAll('details.setgrp')];
+      // eigener Haushalt: 8 Bereiche; Testhaushalte ohne „Gemeinsam“ (nur Platzhalter)
+      const overview =
+        grps.length === SET_GROUPS.length - (STORE.current === 'own' ? 0 : 1) && grps.every(d => !d.open);
+      const status = settingsStatus();
+      const remOn = ['remTasks', 'remEvents', 'remBirthdays', 'remHome'].filter(k => S.settings[k]).length;
+      const statusOk =
+        status.ben[0] === `${remOn} von 4 an` &&
+        status.ext[0] === `${MODS.filter(k => S.modules[k]).length} von ${MODS.length} eingeschaltet` &&
+        view.querySelector('#set-ben summary').textContent.includes(status.ben[0]);
+      // Sprung aus der Glocke / Erste Schritte: Karte liegt in „App & Daten“ bzw. „Benachrichtigungen“
+      settingsShow('rem-card');
+      const remOpen = view.querySelector('#set-ben').open && SET_OPEN.has('set-ben');
+      // bleibt beim Neuzeichnen offen
+      render();
+      const stays = view.querySelector('#set-ben').open;
+      SET_OPEN.clear();
+      go('start');
+      go('zuhause');
+      click('[data-act="set-jump"][data-to="set-ext"]');
+      const extOpen = ROUTE === 'einstellungen' && view.querySelector('#set-ext').open;
+      SET_OPEN.clear();
       go('einstellungen');
       const ids = SET_GROUPS.every(([id]) => view.querySelector('#' + id)),
-        jumps = view.querySelectorAll('[data-act="set-jump"]').length === SET_GROUPS.length,
+        jumps = overview && statusOk && remOpen && stays && extOpen,
         fb = [...view.querySelectorAll('a[href="' + FEEDBACK_URL + '"]')],
         fbOk = fb.length >= 2 && fb.every(a => a.target === '_blank' && !a.dataset.act),
         keep = [
@@ -1538,8 +1564,10 @@ function runSelfTest() {
           '[data-set="kidsHalf"]',
           '[data-set="remHome"]'
         ].every(s => view.querySelector(s));
-      click('[data-act="set-jump"][data-to="set-help"]');
-      return ids && jumps && fbOk && keep && /forms\.gle/.test(FEEDBACK_URL);
+      settingsShow('feedback-card');
+      const helpOpen = view.querySelector('#set-help').open;
+      SET_OPEN.clear();
+      return ids && jumps && helpOpen && fbOk && keep && /forms\.gle/.test(FEEDBACK_URL);
     });
     step('Formulare: unsinnige Zahlen werden abgelehnt', () => {
       if (i) return true;
