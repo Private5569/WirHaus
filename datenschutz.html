@@ -32,11 +32,12 @@ small{color:var(--muted)}
 <a class="back" href="./">‹ Zurück zu WirHaus</a>
 <h1>Datenschutz</h1>
 <p class="sub">Kurz gesagt: WirHaus braucht kein Konto, zeigt keine Werbung, setzt keine Cookies und verfolgt niemanden. Stand: 10. Dezember 2026.</p>
+<div class="box todo" id="status" role="note"><p><b>Entwurf – noch nicht vollständig.</b> WirHaus ist in der Testphase. In dieser Erklärung fehlen noch die Angaben zur verantwortlichen Person (Abschnitt 1), und eine rechtliche Prüfung durch Fachleute hat noch nicht stattgefunden. Die technischen Beschreibungen sind nach bestem Wissen geprüft.</p></div>
 
 <section>
 <h2>1. Wer ist verantwortlich?</h2>
 <div class="box todo" id="verantwortlich">
-<p><b>Angaben folgen:</b> Name, Anschrift und E-Mail-Adresse der verantwortlichen Person werden vor dem öffentlichen Start ergänzt (siehe auch <a href="impressum.html">Impressum</a>).</p>
+<p><b>Noch nicht eingetragen.</b> Name, Anschrift und E-Mail-Adresse der verantwortlichen Person fehlen und müssen vor dem öffentlichen Start ergänzt werden (siehe auch <a href="impressum.html">Impressum</a>). Bis dahin ist diese Erklärung unvollständig.</p>
 </div>
 </section>
 
@@ -50,16 +51,25 @@ small{color:var(--muted)}
 
 <section>
 <h2>3. Gemeinsamer Haushalt (wenn ihr teilt)</h2>
-<p>Tippt ihr auf „Haushalt teilen“, wird eine Kopie eurer Haushaltsdaten verschlüsselt übertragen und auf Servern von <b>Supabase</b> gespeichert, damit alle Familienmitglieder dasselbe sehen. Der Speicherort ist ein Rechenzentrum in <b>Frankfurt am Main (EU)</b>.</p>
+<p>Tippt ihr auf „Haushalt teilen“, wird eine Kopie eurer Haushaltsdaten über eine verschlüsselte Verbindung (HTTPS/TLS) übertragen und auf Servern von <b>Supabase</b> gespeichert, damit alle Familienmitglieder dasselbe sehen. Der Speicherort ist ein Rechenzentrum in <b>Frankfurt am Main (EU)</b>.</p>
 <ul>
-<li>Es gibt keine Konten, keine E-Mail-Adressen und keine Passwörter. Zugang hat nur, wer den Einladungscode bzw. den daraus erzeugten geheimen Schlüssel auf seinem Gerät hat.</li>
+<li>Es gibt keine Konten, keine E-Mail-Adressen und keine Passwörter. Zugang hat nur, wer den Einladungscode bzw. den daraus erzeugten geheimen Schlüssel auf seinem Gerät hat. Ein neuer Einladungscode verhindert neue Beitritte; wer schon beigetreten ist, behält den Zugang aber, bis ihr die Online-Daten löscht und den Haushalt neu teilt.</li>
 <li>Gespeichert werden die Haushaltsdaten sowie technische Angaben wie Erstellungs- und Änderungszeitpunkt.</li>
 <li><b>Alle, die zum Haushalt gehören, sehen alles</b> – auch Gesundheitsangaben unter „Notfall“. Es gibt keine einzelnen Berechtigungen pro Eintrag. Kinder können in der App manches nicht ändern; das ist eine Bedienhilfe, kein Schutz der Daten vor ihnen. Teilt den Haushalt deshalb nur mit Menschen, die alles sehen dürfen.</li>
 <li>Welches Familienmitglied ein Gerät benutzt („Wer bist du?“), bleibt auf dem Gerät.</li>
-<li>Supabase (Supabase, Inc., USA) verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Datenbank und Sicherungen bleiben laut Vertrag in der gewählten Region Frankfurt; gespeichert wird verschlüsselt (AES-256). Soweit Supabase oder seine Unterauftragnehmer im Einzelfall aus Ländern außerhalb der EU zugreifen (z. B. für Support), gelten die EU-Standardvertragsklauseln (Art. 46 DSGVO).</li>
+<li>Supabase (Supabase, Inc., USA) verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Datenbank und Sicherungen liegen in der gewählten Region Frankfurt (eu-central-1). Soweit Supabase oder seine Unterauftragnehmer im Einzelfall aus Ländern außerhalb der EU zugreifen (z. B. für Support), gelten die EU-Standardvertragsklauseln (Art. 46 DSGVO).</li>
 <li>Beim Betrieb fallen technische Protokolldaten an (z. B. IP-Adressen). Sie werden im derzeitigen Tarif nach einem Tag gelöscht.</li>
 <li>Schutz vor Missbrauch: Wenn ein Haushalt neu angelegt wird, speichern wir beim Haushalt keine IP-Adresse, sondern nur einen daraus berechneten Prüfwert (Hash). Dabei wird ein zufälliger Schlüssel verwendet, der jeden Tag neu erzeugt und der alte überschrieben wird. Damit lässt sich begrenzen, wie viele Haushalte von einem Anschluss aus pro Stunde und Tag angelegt werden. Nach dem Tageswechsel lässt sich der Prüfwert keiner IP-Adresse mehr zuordnen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Schutz des Dienstes).</li>
 </ul>
+<div class="box" id="verschluesselung">
+<p><b>Verschlüsselung – was genau gilt:</b></p>
+<ul>
+<li><b>Auf dem Übertragungsweg:</b> Alle Verbindungen zwischen App, Server und Push-Diensten laufen über HTTPS (TLS).</li>
+<li><b>Beim Speicher-Anbieter:</b> Nach Angaben von Supabase werden die gespeicherten Daten auf den Datenträgern verschlüsselt (Verschlüsselung „im Ruhezustand“). Das ist eine Angabe des Anbieters, die wir nicht selbst überprüfen können.</li>
+<li><b>Keine zusätzliche Verschlüsselung durch die App:</b> WirHaus verschlüsselt eure Haushaltsdaten nicht selbst, bevor sie hochgeladen werden. Es gibt <b>keine Ende-zu-Ende-Verschlüsselung</b>. Der Server-Betreiber könnte die Daten daher technisch lesen.</li>
+<li><b>Auf eurem Gerät</b> liegen die Daten im Speicher des Browsers bzw. der App; geschützt sind sie dort durch die Sperre eures Geräts.</li>
+</ul>
+</div>
 <p><b>Eure Einwilligung:</b> Bevor ein Haushalt zum ersten Mal geteilt wird, fragt WirHaus ausdrücklich, ob ihr einverstanden seid – auch mit der Speicherung von Gesundheitsangaben, falls ihr welche eintragt. Ohne Zustimmung wird nichts hochgeladen. Zeitpunkt und Person der Zustimmung werden im Haushalt vermerkt. Ihr könnt die Einwilligung jederzeit für die Zukunft widerrufen, indem ihr das Teilen beendet und die Online-Daten löscht (Einstellungen → Gemeinsam nutzen).</p>
 <p><b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (ihr nutzt die gemeinsame Funktion bewusst), für Gesundheitsangaben Art. 9 Abs. 2 lit. a DSGVO (eure ausdrückliche Einwilligung), für den sicheren Betrieb Art. 6 Abs. 1 lit. f DSGVO.</p>
 </section>
@@ -67,7 +77,7 @@ small{color:var(--muted)}
 <section>
 <h2>4. Erinnerungen aufs Handy (Push)</h2>
 <p>Wenn ihr Erinnerungen einschaltet, erzeugt euer Browser bzw. Handy eine Push-Adresse beim Mitteilungsdienst des Herstellers (z. B. Google, Apple oder Mozilla). Diese Adresse und die zugehörigen Schlüssel speichern wir zusammen mit eurem Haushalt, damit wir morgens und abends Erinnerungen schicken können.</p>
-<p>Die Texte der Erinnerungen (z. B. „Müll rausbringen“, Termine und Geburtstage der nächsten Tage) berechnet die App und speichert sie mit dem gemeinsamen Haushalt; eine Server-Funktion von Supabase in Frankfurt verschickt sie um 7 und 19 Uhr. Die Inhalte der Mitteilungen werden Ende-zu-Ende verschlüsselt übertragen; der Mitteilungsdienst kann sie nicht lesen. Ausschalten jederzeit unter Einstellungen → Benachrichtigungen – dann wird die Push-Adresse gelöscht.</p>
+<p>Die Texte der Erinnerungen (z. B. „Müll rausbringen“, Termine und Geburtstage der nächsten Tage) berechnet die App und speichert sie mit dem gemeinsamen Haushalt; eine Server-Funktion von Supabase in Frankfurt verschickt sie um 7 und 19 Uhr. Auf dem Weg von dieser Server-Funktion zu eurem Gerät sind die Inhalte nach dem Web-Push-Standard verschlüsselt; der Mitteilungsdienst des Herstellers kann sie nicht lesen. Die Server-Funktion selbst erstellt die Texte und kann sie daher lesen. Ausschalten jederzeit unter Einstellungen → Benachrichtigungen – dann wird die Push-Adresse gelöscht.</p>
 </section>
 
 <section>

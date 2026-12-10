@@ -520,7 +520,7 @@ Object.assign(A, {
   'cloud-rotate': () =>
     openSheet(
       'Neuen Einladungscode erzeugen?',
-      `<p style="margin-top:0">Der alte Code ${esc(fmtCode(S.cloud.code))} funktioniert dann nicht mehr. Wer schon dabei ist, bleibt dabei – nur neue Leute brauchen den neuen Code.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn" data-act="cloud-rotate-yes">Neuer Code</button></div>`
+      `<p style="margin-top:0">Der alte Code ${esc(fmtCode(S.cloud.code))} funktioniert dann nicht mehr. Wer schon dabei ist, bleibt dabei – nur neue Leute brauchen den neuen Code.</p><p class="note">Jemanden ausschließen, der schon beigetreten ist, geht im Moment nur so: „Online-Daten löschen“ und den Haushalt danach neu teilen.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn" data-act="cloud-rotate-yes">Neuer Code</button></div>`
     ),
   'cloud-rotate-yes': el => {
     el.disabled = true;

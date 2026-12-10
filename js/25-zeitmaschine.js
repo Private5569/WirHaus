@@ -21,13 +21,33 @@ const TM_DAYS = 14, // so viele Tage zurück
 // Jeder Haushalt auf dem Gerät hat seine eigene Zeitmaschine
 const tmKey = () => 'wirhaus-zeitmaschine' + (NS ? '-' + NS : '') + '-' + STORE.current;
 
+// Austauschbarer Speicher: Die Zeitmaschine liest und schreibt nur über TM_STORE.
+// Normal ist das der Gerätespeicher; der Selbsttest setzt einen eigenen Speicher im Arbeitsspeicher ein
+// (tmUseStore), damit echte Sicherungen nie berührt werden. set() darf bei vollem Speicher eine Ausnahme werfen.
+const TM_DEVICE_STORE = {
+  get: k => lsGet(k),
+  set: (k, v) => localStorage.setItem(k, v),
+  del: k => lsDel(k)
+};
+let TM_STORE = TM_DEVICE_STORE;
+const tmUseStore = s => (TM_STORE = s || TM_DEVICE_STORE);
+const tmMemStore = () => {
+  const m = new Map();
+  return {
+    get: k => (m.has(k) ? m.get(k) : null),
+    set: (k, v) => void m.set(k, String(v)),
+    del: k => void m.delete(k),
+    m
+  };
+};
+
 // ============================================================
 // 2. Sicherungen lesen und schreiben
 // ============================================================
 // Eine Sicherung: { day: '2030-03-01', at: Zeitpunkt, kind: 'auto' | 'vorher', v: App-Version, sum: Zahlen, data: Haushalt }
 function tmList() {
   try {
-    const a = JSON.parse(lsGet(tmKey()) || '[]');
+    const a = JSON.parse(TM_STORE.get(tmKey()) || '[]');
     return Array.isArray(a) ? a.filter(s => s && s.day && s.data && typeof s.data === 'object') : [];
   } catch (e) {
     return [];
@@ -42,7 +62,7 @@ function tmWrite(list) {
     const tooBig = json.length > TM_MAX_CHARS && list.length > TM_KEEP_MIN;
     if (!tooBig) {
       try {
-        localStorage.setItem(tmKey(), json);
+        TM_STORE.set(tmKey(), json);
         return true;
       } catch (e) {
         if (list.length <= 1) return false; // Speicher voll – dann eben ohne Zeitmaschine

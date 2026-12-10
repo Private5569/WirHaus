@@ -1011,6 +1011,11 @@ const I18W = {
   ['Datenschutzerklärung', 'Privacy policy', 'Gizlilik politikası'],
   ['Impressum', 'Legal notice', 'Künye'],
   [
+    'Jemanden ausschließen, der schon beigetreten ist, geht im Moment nur so: „Online-Daten löschen“ und den Haushalt danach neu teilen.',
+    'To remove someone who has already joined, for now you have to “Delete online data” and share the household again.',
+    'Zaten katılmış birini çıkarmak şimdilik yalnızca şöyle mümkün: “Çevrimiçi verileri sil” ve ardından haneyi yeniden paylaş.'
+  ],
+  [
     'Der jetzige Stand wird vorher in der Zeitmaschine gesichert (Einstellungen → Datenschutz & Daten).',
     'Your current data is saved in the time machine first (Settings → Privacy & data).',
     'Mevcut durum önce zaman makinesine kaydedilir (Ayarlar → Gizlilik ve veriler).'

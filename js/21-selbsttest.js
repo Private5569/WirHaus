@@ -74,12 +74,26 @@ function storageSandbox() {
 }
 
 // n = Anzahl Testhaushalte (normal 30; die Speicher-Prüfseite nimmt weniger, damit sie schnell ist)
+// Doppelt abgesichert:
+//  1. Die Zeitmaschine bekommt einen eigenen Speicher im Arbeitsspeicher (25: tmUseStore).
+//  2. Alle übrigen Speicherzugriffe gehen in eine Kopie (storageSandbox).
+// Der Abgleich mit der Cloud ist im Test aus (cloudOn() prüft !TEST; save() schreibt im Test nicht).
+// try/finally: auch bei einem Fehler mitten im Test ist danach alles wieder wie vorher.
 function runSelfTest(n = 30) {
   const box = storageSandbox();
+  tmUseStore(tmMemStore());
+  const keep = { store: STORE, s: S, test: TEST };
   try {
     return runSelfTestInner(n);
   } finally {
-    box.end(); // auch wenn der Test abbricht: echter Speicher wieder angebunden
+    tmUseStore(null);
+    box.end(); // echter Speicher wieder angebunden
+    if (TEST) {
+      // Abbruch mitten im Test: Haushalt und Testmodus zurücksetzen
+      STORE = keep.store;
+      S = keep.s;
+      TEST = keep.test;
+    }
   }
 }
 
@@ -1202,6 +1216,35 @@ function runSelfTestInner(n = 30) {
       h.coll.pinnwand = h.coll.pinnwand.filter(x => x !== e);
       return a && e && e.inhalt === 'Passwort 1234';
     });
+    step(
+      'Abgleich: gleichzeitige Änderung desselben Felds wird erkannt und nicht unbemerkt überschrieben',
+      () => {
+        const base = { tasks: [{ id: 'k1', title: 'Müll', due: '2030-01-01', prio: 'normal' }] };
+        const mine = { tasks: [{ id: 'k1', title: 'Müll raus', due: '2030-01-01', prio: 'hoch' }] };
+        const theirs = { tasks: [{ id: 'k1', title: 'Müll runter', due: '2030-01-02', prio: 'normal' }] };
+        MERGE_LOG = [];
+        const m = merge3(base, mine, theirs, '');
+        const found = MERGE_LOG.slice();
+        MERGE_LOG = null;
+        // verschiedene Felder: beide bleiben; gleiches Feld (Titel): dieses Gerät gilt, Konflikt notiert
+        const t = m.tasks[0];
+        const merged = t.title === 'Müll raus' && t.prio === 'hoch' && t.due === '2030-01-02';
+        const noted =
+          found.length === 1 &&
+          found[0].field === 'Titel' &&
+          found[0].lost === 'Müll runter' &&
+          found[0].ctx === 'Müll';
+        // ohne Konflikt nichts notiert
+        MERGE_LOG = [];
+        merge3(base, mine, base, '');
+        const quiet = MERGE_LOG.length === 0;
+        MERGE_LOG = null;
+        conflictNote(found);
+        const text = (SY.conflicts || [])[0] || '';
+        SY.conflicts = null;
+        return merged && noted && quiet && /„Müll raus“ gilt, „Müll runter“ wurde überschrieben/.test(text);
+      }
+    );
     step(
       'Essensplan → Einkauf: keine Dopplungen, Mengen zusammengezählt, zweimal tippen zählt nicht doppelt',
       () => {
@@ -3117,14 +3160,14 @@ function runSelfTestInner(n = 30) {
       const oldCur = STORE.current;
       STORE.current = 'own';
       const key = tmKey();
-      lsDel(key);
+      TM_STORE.del(key);
       const n = h.tasks.length;
       A['reset-yes']();
       STORE.current = 'own';
       const l = tmList(),
         saved = l.length === 1 && l[0].kind === 'vorher' && l[0].data.tasks.length === n,
         replaced = STORE.households.own !== h;
-      lsDel(key);
+      TM_STORE.del(key);
       STORE.households.own = STORE.households.t = h;
       STORE.current = oldCur;
       S = h;
@@ -3139,7 +3182,7 @@ function runSelfTestInner(n = 30) {
       STORE.current = 'own'; // die Karte gibt es nur beim eigenen Haushalt
       h.me = adults[0].id;
       const key = tmKey();
-      localStorage.removeItem(key);
+      TM_STORE.del(key);
       tmWrite([tmSnapshot('auto')]);
       const n0 = h.tasks.length;
       h.tasks.push({
@@ -3162,7 +3205,7 @@ function runSelfTestInner(n = 30) {
       tmRestore(list[0].at);
       const forward = S.tasks.some(t => t.title === 'Nach der Sicherung (Test)');
       const cloudKept = JSON.stringify(S.cloud || null) === JSON.stringify(h.cloud || null);
-      localStorage.removeItem(key);
+      TM_STORE.del(key);
       STORE.current = oldCur;
       STORE.households.own = STORE.households.t = h;
       S = h;

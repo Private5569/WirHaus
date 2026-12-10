@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#F2F2F7">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
 <title>Impressum – WirHaus</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="stylesheet" href="fonts/inter.css">
@@ -22,8 +23,11 @@ h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:8px 0 4px}
 .sub{color:var(--muted);margin:0 0 20px}
 section{background:var(--card);border-radius:22px;padding:18px 20px;margin:0 0 12px}
 h2{font-size:19px;letter-spacing:-.01em;margin:0 0 6px}
-p{margin:6px 0}
+p,li{margin:6px 0}
+ul{padding-left:20px;margin:6px 0}
 .todo{border:2px dashed #FF9F0A;border-radius:14px;padding:12px 14px}
+.status{background:#FFF4E0;color:#7A4A00;border-radius:18px;padding:14px 18px;margin:0 0 14px}
+@media(prefers-color-scheme:dark){.status{background:#3A2A0A;color:#FFD38A}}
 small{color:var(--muted)}
 </style>
 </head>
@@ -33,24 +37,35 @@ small{color:var(--muted)}
 <h1>Impressum</h1>
 <p class="sub">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG).</p>
 
+<div class="status" id="status" role="note">
+<p style="margin:0"><b>Noch nicht vollständig.</b> WirHaus ist in der Testphase. Die Pflichtangaben unten sind noch nicht eingetragen – dieses Impressum ist deshalb <b>noch kein gültiges Impressum</b>. Die Angaben werden vor einem öffentlichen Start ergänzt und rechtlich geprüft.</p>
+</div>
+
 <section>
 <h2>Anbieter</h2>
 <div class="todo" id="anbieter">
-<p><b>Angaben folgen:</b> vollständiger Name bzw. Firma und ladungsfähige Anschrift (keine Postfachadresse) werden vor dem öffentlichen Start ergänzt.</p>
+<p><b>Fehlt noch:</b> vollständiger Name bzw. Firma und ladungsfähige Anschrift (keine Postfachadresse).</p>
 </div>
 </section>
 
 <section>
 <h2>Kontakt</h2>
 <div class="todo" id="kontakt">
-<p><b>Angaben folgen:</b> E-Mail-Adresse und ein zweiter schneller Kontaktweg (z. B. Telefon oder Kontaktformular).</p>
+<p><b>Fehlt noch:</b> E-Mail-Adresse und ein zweiter schneller Kontaktweg (z. B. Telefon oder Kontaktformular).</p>
 </div>
 </section>
 
 <section>
 <h2>Weitere Angaben, falls zutreffend</h2>
 <div class="todo" id="weitere">
-<p><b>Noch zu klären (rechtliche Prüfung):</b> Umsatzsteuer-Identifikationsnummer, Handelsregister, verantwortliche Person für journalistisch-redaktionelle Inhalte (§ 18 Abs. 2 MStV) und Hinweise zur Verbraucherstreitbeilegung.</p>
+<p><b>Noch zu klären (rechtliche Prüfung):</b></p>
+<ul>
+<li>Umsatzsteuer-Identifikationsnummer bzw. Wirtschafts-Identifikationsnummer</li>
+<li>Handelsregister, Registergericht und Registernummer</li>
+<li>Vertretungsberechtigte Person (bei einer Firma)</li>
+<li>Verantwortliche Person für journalistisch-redaktionelle Inhalte (§ 18 Abs. 2 MStV)</li>
+<li>Hinweis zur Verbraucherstreitbeilegung (§ 36 VSBG)</li>
+</ul>
 </div>
 </section>
 
@@ -59,7 +74,7 @@ small{color:var(--muted)}
 <p>Wie WirHaus mit euren Daten umgeht, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
 </section>
 
-<p><small>WirHaus · <a href="./">Zur App</a> · <a href="datenschutz.html">Datenschutz</a></small></p>
+<p><small>WirHaus · <a href="./">Zur App</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="ueber.html">Über WirHaus</a></small></p>
 </main>
 </body>
 </html>

@@ -39,6 +39,24 @@ function arrKey(a) {
   if (a.every(x => isObjX(x) && typeof x.title === 'string')) return 'title';
   return null;
 }
+// Echte Konflikte sichtbar machen: Haben zwei Geräte gleichzeitig DASSELBE Feld desselben Eintrags geändert,
+// gilt die Änderung dieses Geräts. Damit die andere nicht unbemerkt verloren geht, wird sie hier gesammelt
+// und landet im Verlauf („Gleichzeitig geändert …“) – alle sehen, was überschrieben wurde.
+// Das Zusammenführen selbst ändert sich dadurch nicht.
+let MERGE_LOG = null,
+  MERGE_CTX = '';
+const MERGE_FIELDS = {
+  title: 'Titel',
+  name: 'Name',
+  due: 'Datum',
+  date: 'Datum',
+  time: 'Uhrzeit',
+  qty: 'Menge',
+  inhalt: 'Inhalt',
+  notiz: 'Notiz',
+  note: 'Notiz',
+  prio: 'Wichtigkeit'
+};
 function merge3(b, l, r, path) {
   if (jeq(l, r)) return jclone(l);
   if (jeq(l, b)) return jclone(r);
@@ -61,7 +79,30 @@ function merge3(b, l, r, path) {
     }
     return o;
   }
+  // Beide Seiten haben denselben Wert verschieden geändert: dieses Gerät gewinnt – aber nicht unbemerkt
+  if (MERGE_LOG && MERGE_CTX && MERGE_FIELDS[path] && b !== undefined && !isObjX(r) && !Array.isArray(r))
+    MERGE_LOG.push({ ctx: MERGE_CTX, field: MERGE_FIELDS[path], kept: l, lost: r });
   return jclone(l);
+}
+const nowLabel = () =>
+  new Date().toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const shortVal = v => {
+  const s = v == null || v === '' ? '(leer)' : String(v);
+  return s.length > 40 ? s.slice(0, 39) + '…' : s;
+};
+// Gesammelte Konflikte merken (höchstens 3 Sätze) und einmal Bescheid geben
+function conflictNote(list) {
+  if (!list || !list.length) return;
+  SY.conflicts = list
+    .slice(0, 3)
+    .map(
+      c =>
+        `Gleichzeitig auf zwei Geräten geändert: „${shortVal(c.ctx)}“ – ${c.field}: „${shortVal(c.kept)}“ gilt, „${shortVal(c.lost)}“ wurde überschrieben`
+    );
+  if (!TEST)
+    toast(
+      'Gleichzeitig geändert – unter der Glocke („Was im Haushalt passiert ist“) steht, was überschrieben wurde'
+    );
 }
 function mergeArr(b, l, r, key, path) {
   const K = x => String(x[key]).toLowerCase(),
@@ -72,8 +113,12 @@ function mergeArr(b, l, r, key, path) {
     add = [];
   for (const x of l) {
     const k = K(x);
-    if (rm.has(k)) out.push(merge3(bm.get(k), x, rm.get(k)));
-    else if (!bm.has(k) || !jeq(bm.get(k), x)) out.push(jclone(x));
+    if (rm.has(k)) {
+      const prev = MERGE_CTX;
+      MERGE_CTX = String((bm.get(k) || x).title || (bm.get(k) || x).name || '');
+      out.push(merge3(bm.get(k), x, rm.get(k)));
+      MERGE_CTX = prev;
+    } else if (!bm.has(k) || !jeq(bm.get(k), x)) out.push(jclone(x));
   }
   for (const x of r) {
     const k = K(x);
@@ -242,11 +287,24 @@ async function syncNow() {
         break;
       }
       const g = await rpc('wh_get', { p_id: c.id, p_secret: c.secret });
-      const mine = shareable(S),
+      const mine = shareable(S);
+      MERGE_LOG = base ? [] : null; // ohne gemeinsamen Stand lässt sich kein echter Konflikt erkennen
+      let merged;
+      try {
         merged = merge3(base || {}, mine, g.data, '');
+      } finally {
+        conflictNote(MERGE_LOG);
+        MERGE_LOG = null;
+      }
       c.rev = g.rev;
       c.code = g.code;
       setBase(g.data);
+      if (SY.conflicts) {
+        // Konflikte in den Verlauf: der zusammengeführte Stand weicht dann sicher von beiden ab und wird hochgeladen
+        for (const t of SY.conflicts)
+          merged.notes = [{ id: uid(), text: t, at: nowLabel(), read: false }, ...(merged.notes || [])];
+        SY.conflicts = null;
+      }
       if (!jeq(merged, mine)) {
         applyRemote(merged);
         changed = true;

@@ -1,6 +1,6 @@
 // WirHaus Offline-Speicher. Bei jeder neuen Version die Nummer erhöhen
 // (gleiche Nummer wie APP_VERSION in index.html und "version" in version.json).
-const CACHE = "wirhaus-1.5.2";
+const CACHE = "wirhaus-1.5.3";
 const FILES = [
   "./",
   "./index.html",
@@ -61,8 +61,16 @@ const FILES = [
   "./impressum.html"
 ];
 
+// Neue Version: alle Dateien vollständig laden, erst dann übernehmen.
+// Klappt das nicht (Netz weg, Datei fehlt), bleibt die alte Version aktiv; ein dabei NEU angelegter,
+// halb gefüllter Speicher wird wieder entfernt. Ein schon vorher vorhandener Speicher wird nie gelöscht.
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.has(CACHE).then((existed) =>
+    caches.open(CACHE)
+      .then((c) => c.addAll(FILES))
+      .then(() => self.skipWaiting())
+      .catch((err) => (existed ? Promise.reject(err) : caches.delete(CACHE).then(() => Promise.reject(err))))
+  ));
 });
 
 // Alte Versionen aufräumen – NUR WirHaus-eigene Speicher („wirhaus-…“). Unter private5569.github.io

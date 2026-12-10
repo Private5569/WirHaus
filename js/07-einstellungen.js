@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '1.5.2';
+const APP_VERSION = '1.5.3';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {

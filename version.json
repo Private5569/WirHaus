@@ -1,10 +1,9 @@
 {
-  "version": "1.5.2",
+  "version": "1.5.3",
   "datum": "2026-12-10",
   "neu": [
-    "Leere Bereiche unter Mein Zuhause zeigen Beispiele, was hineingehört",
-    "Zutaten aus dem Essensplan: gleiche Mengen werden zusammengezählt, nichts doppelt",
-    "Mehr Schutz für eure Daten: Selbsttest und Updates lassen eure Sicherungen in Ruhe",
-    "Neue Impressum-Seite und aktualisierte Datenschutzerklärung"
+    "Gleichzeitig auf zwei Geräten geändert? Unter der Glocke steht jetzt, was überschrieben wurde",
+    "Impressum und Datenschutz zeigen ehrlich, was noch fehlt; Verschlüsselung genau beschrieben",
+    "Updates räumen nur noch eigene Speicher auf und brechen sauber ab, wenn das Netz wegbricht"
   ]
 }
