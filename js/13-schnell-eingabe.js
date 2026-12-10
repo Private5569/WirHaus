@@ -265,7 +265,7 @@ Object.assign(A, {
       menu([
         ['familienrat', 'users', 'Familienrat', 'Gemeinsam abstimmen: Was machen wir – was nicht?'],
         ['new-task', 'plus', 'Ausführlich anlegen', 'Mit Person, Datum und Wiederholung'],
-        !isKid() && ['distribute', 'users', 'Gerecht aufteilen', 'Wer weniger zu tun hat, bekommt mehr'],
+        !isKid() && ['distribute', 'check', 'Gerecht aufteilen', 'Wer weniger zu tun hat, bekommt mehr'],
         !isKid() && [
           'fix-absent',
           'plane',
@@ -315,7 +315,7 @@ Object.assign(A, {
           'Liste teilen',
           'Per WhatsApp, SMS oder Mail – z. B. an Oma'
         ],
-        ['cat-order', 'repeat', 'Reihenfolge im Laden', 'So sortiert „Im Laden“ die Liste'],
+        ['cat-order', 'pin', 'Reihenfolge im Laden', 'So sortiert „Im Laden“ die Liste'],
         ['paste-list', 'doc', 'Rezept oder Liste einfügen', 'Jede Zeile wird ein Artikel'],
         [
           'repeat-shop',

@@ -2,7 +2,88 @@
 // Prüft alle Funktionen mit den 30 Testhaushalten (Adresse …#selbsttest).
 
 let LASTTEST = null;
-function runSelfTest() {
+
+// Abgeschotteter Gerätespeicher für den Selbsttest.
+// Solange der Test läuft, lesen und schreiben alle Programmteile nur in eine Kopie im Arbeitsspeicher.
+// Der echte Gerätespeicher (Haushalt, Zeitmaschine, Einstellungen) wird nie verändert – auch nicht,
+// wenn ein Test „Speicher voll“ nachstellt und dabei Sicherungen kürzt. Danach ist alles wie vorher.
+function storageSandbox() {
+  const P = Storage.prototype,
+    real = {
+      get: P.getItem,
+      set: P.setItem,
+      del: P.removeItem,
+      key: P.key,
+      clear: P.clear,
+      len: Object.getOwnPropertyDescriptor(P, 'length')
+    };
+  let ls = null;
+  try {
+    ls = window.localStorage;
+  } catch (e) {
+    return { writes: 0, end() {} }; // gesperrter Speicher: dann gibt es nichts zu schützen
+  }
+  const mem = new Map();
+  for (let i = 0; i < real.len.get.call(ls); i++) {
+    const k = real.key.call(ls, i);
+    mem.set(k, real.get.call(ls, k));
+  }
+  const box = { writes: 0 };
+  P.getItem = function (k) {
+    if (this !== ls) return real.get.call(this, k);
+    k = String(k);
+    return mem.has(k) ? mem.get(k) : null;
+  };
+  P.setItem = function (k, v) {
+    if (this !== ls) return real.set.call(this, k, v);
+    box.writes++;
+    mem.set(String(k), String(v));
+  };
+  P.removeItem = function (k) {
+    if (this !== ls) return real.del.call(this, k);
+    box.writes++;
+    mem.delete(String(k));
+  };
+  P.key = function (i) {
+    if (this !== ls) return real.key.call(this, i);
+    const a = [...mem.keys()];
+    return i >= 0 && i < a.length ? a[i] : null;
+  };
+  P.clear = function () {
+    if (this !== ls) return real.clear.call(this);
+    box.writes++;
+    mem.clear();
+  };
+  Object.defineProperty(P, 'length', {
+    configurable: true,
+    get() {
+      return this === ls ? mem.size : real.len.get.call(this);
+    }
+  });
+  box.end = () => {
+    Object.assign(P, {
+      getItem: real.get,
+      setItem: real.set,
+      removeItem: real.del,
+      key: real.key,
+      clear: real.clear
+    });
+    Object.defineProperty(P, 'length', real.len);
+  };
+  return box;
+}
+
+// n = Anzahl Testhaushalte (normal 30; die Speicher-Prüfseite nimmt weniger, damit sie schnell ist)
+function runSelfTest(n = 30) {
+  const box = storageSandbox();
+  try {
+    return runSelfTestInner(n);
+  } finally {
+    box.end(); // auch wenn der Test abbricht: echter Speicher wieder angebunden
+  }
+}
+
+function runSelfTestInner(n = 30) {
   const t0 = performance.now(),
     bk = {
       store: STORE,
@@ -26,7 +107,7 @@ function runSelfTest() {
     el.click();
     return el;
   };
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < n; i++) {
     const h = genHousehold(i);
     STORE = { v: 2, current: 't', households: { own: h, t: h } };
     S = h;
@@ -1120,6 +1201,48 @@ function runSelfTest() {
       const e = h.coll.pinnwand.find(x => x.name === 'WLAN X9');
       h.coll.pinnwand = h.coll.pinnwand.filter(x => x !== e);
       return a && e && e.inhalt === 'Passwort 1234';
+    });
+    step(
+      'Essensplan → Einkauf: keine Dopplungen, Mengen zusammengezählt, zweimal tippen zählt nicht doppelt',
+      () => {
+        const oldShop = h.shop,
+          oldRoute = ROUTE;
+        h.shop = [];
+        ROUTE = 'start';
+        const q =
+          mergeQty('2', '4') === '6' &&
+          mergeQty('500 g', '250 g') === '750 g' &&
+          mergeQty('1,5 l', '0,5 l') === '2 l' &&
+          mergeQty('2 Pck.', '300 g') === null &&
+          mergeQty('', '2') === null;
+        const r1 = pasteItems('2 Eier\nMehl', 'meal:a');
+        const r2 = pasteItems('4 Eier\nMehl', 'meal:b'); // anderes Gericht: Eier addieren, Mehl ohne Menge bleibt einmal
+        const r3 = pasteItems('4 Eier', 'meal:b'); // dasselbe Gericht nochmal: nichts ändern
+        const eggs = h.shop.filter(x => x.title === 'Eier'),
+          flour = h.shop.filter(x => x.title === 'Mehl');
+        const ok1 = r1.n === 2 && r2.merged === 1 && r2.dup === 1 && r3.dup === 1 && r3.merged === 0;
+        const ok2 = eggs.length === 1 && eggs[0].qty === '6' && flour.length === 1;
+        // Abgehakte Artikel zählen nicht: neue Zutat kommt dann wieder auf die Liste
+        eggs[0].done = true;
+        const r4 = pasteItems('2 Eier', 'meal:c');
+        const ok3 = r4.n === 1 && h.shop.filter(x => x.title === 'Eier' && !x.done).length === 1;
+        h.shop = oldShop;
+        ROUTE = oldRoute;
+        return q && ok1 && ok2 && ok3;
+      }
+    );
+    step('Leere Sammlung zeigt Beispiele, volle nicht', () => {
+      const old = h.coll.pinnwand;
+      h.coll.pinnwand = [];
+      go('c-pinnwand');
+      const leer = !!view.querySelector('.coll-empty .coll-bsp') && /WLAN-Passwort/.test(view.textContent);
+      h.coll.pinnwand = [{ id: 'bsp-test', name: 'Testzettel', inhalt: 'x' }];
+      go('c-pinnwand');
+      const voll = !view.querySelector('.coll-empty');
+      h.coll.pinnwand = old;
+      go('zuhause');
+      const alle = Object.keys(COLL).every(k => COLL_BSP[k]);
+      return leer && voll && alle;
     });
     // Grenzfälle: Monatsende, Schaltjahr, unmögliche Daten, Abhaken rückgängig, Aufräumen
     step(
@@ -2989,6 +3112,24 @@ function runSelfTest() {
       CAL = null;
       go('start');
       return empty1 && grid && wk;
+    });
+    step('Zurücksetzen sichert den eigenen Haushalt vorher in der Zeitmaschine', () => {
+      const oldCur = STORE.current;
+      STORE.current = 'own';
+      const key = tmKey();
+      lsDel(key);
+      const n = h.tasks.length;
+      A['reset-yes']();
+      STORE.current = 'own';
+      const l = tmList(),
+        saved = l.length === 1 && l[0].kind === 'vorher' && l[0].data.tasks.length === n,
+        replaced = STORE.households.own !== h;
+      lsDel(key);
+      STORE.households.own = STORE.households.t = h;
+      STORE.current = oldCur;
+      S = h;
+      go('start');
+      return saved && replaced;
     });
     // --- Zeitmaschine (25-zeitmaschine.js) – zuletzt, weil Zurückspringen den Haushalt austauscht ---
     step('Zeitmaschine: sichern, zurückspringen, wieder vorspringen', () => {

@@ -1,6 +1,6 @@
 // WirHaus Offline-Speicher. Bei jeder neuen Version die Nummer erhöhen
 // (gleiche Nummer wie APP_VERSION in index.html und "version" in version.json).
-const CACHE = "wirhaus-1.5.1";
+const CACHE = "wirhaus-1.5.2";
 const FILES = [
   "./",
   "./index.html",
@@ -57,16 +57,20 @@ const FILES = [
   "./fonts/inter.css",
   "./fonts/inter-latin.woff2",
   "./fonts/inter-latin-ext.woff2",
-  "./datenschutz.html"
+  "./datenschutz.html",
+  "./impressum.html"
 ];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
+// Alte Versionen aufräumen – NUR WirHaus-eigene Speicher („wirhaus-…“). Unter private5569.github.io
+// können weitere Projekte liegen; deren Offline-Speicher bleiben unberührt.
+const OWN_CACHE = (k) => /^wirhaus-/.test(k);
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => OWN_CACHE(k) && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

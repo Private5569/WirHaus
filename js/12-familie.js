@@ -240,20 +240,48 @@ function parseItem(l) {
   if (!title || title.length > 60) return null;
   return { qty, title: title[0].toUpperCase() + title.slice(1) };
 }
-function pasteItems(txt) {
+// Mengen zusammenzählen, wenn das sicher geht: gleiche Einheit („2“ + „4“ = „6“, „500 g“ + „250 g“ = „750 g“).
+// Sonst null – dann bleibt der Eintrag, wie er ist (lieber nichts erfinden).
+function mergeQty(a, b) {
+  const num = q => {
+    const m = String(q || '')
+      .trim()
+      .match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+    return m ? [parseFloat(m[1].replace(',', '.')), m[2].trim().toLowerCase(), m[2].trim()] : null;
+  };
+  const x = num(a),
+    y = num(b);
+  if (!x || !y || x[1] !== y[1]) return null;
+  const sum = Math.round((x[0] + y[0]) * 100) / 100;
+  return (String(sum).replace('.', ',') + (x[2] ? ' ' + x[2] : '')).trim();
+}
+// Mehrere Zeilen auf die Einkaufsliste (Liste einfügen, Zutaten eines Gerichts).
+// Steht etwas schon auf DERSELBEN Liste: nicht doppelt anlegen, Mengen wenn möglich zusammenzählen.
+// src (z. B. „meal:<id>“): kommt dieselbe Zutat erneut aus derselben Quelle, wird nichts doppelt gezählt.
+function pasteItems(txt, src) {
   let n = 0,
-    dup = 0;
+    dup = 0,
+    merged = 0;
+  const target = typeof shopTarget === 'function' ? shopTarget() : '';
+  const sameList = x => (typeof listOf === 'function' ? listOf(x) === target : true);
   for (const l of String(txt).split(/\r?\n/).slice(0, 80)) {
     const it = parseItem(l);
     if (!it) continue;
-    if (S.shop.some(x => !x.done && x.title.toLowerCase() === it.title.toLowerCase())) {
-      dup++;
+    const old = S.shop.find(x => !x.done && sameList(x) && x.title.toLowerCase() === it.title.toLowerCase());
+    if (old) {
+      const q = src && (old.src || []).includes(src) ? null : mergeQty(old.qty, it.qty);
+      if (q) {
+        old.qty = q;
+        if (src) old.src = [...(old.src || []), src];
+        merged++;
+      } else dup++;
       continue;
     }
-    addShop(it.title, it.qty, 'auto');
+    const added = addShop(it.title, it.qty, 'auto');
+    if (src && added) added.src = [src];
     n++;
   }
-  return { n, dup };
+  return { n, dup, merged };
 }
 
 Object.assign(A, {
@@ -334,14 +362,16 @@ const XFORM = {
   },
   paste: () => {
     const r = pasteItems($('#paste-txt').value);
-    if (!r.n) {
+    if (!r.n && !r.merged) {
       $('#paste-err').textContent = r.dup
         ? 'Das steht alles schon auf der Liste.'
         : 'Bitte mindestens eine Zutat einfügen.';
       return;
     }
     closeSheet();
-    toast(`${r.n} Artikel hinzugefügt${r.dup ? ` · ${r.dup} standen schon drauf` : ''}`);
+    toast(
+      `${r.n} Artikel hinzugefügt${r.merged ? ` · ${r.merged} Mengen zusammengezählt` : ''}${r.dup ? ` · ${r.dup} standen schon drauf` : ''}`
+    );
     commit();
   }
 };

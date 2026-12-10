@@ -81,6 +81,12 @@ let FRESH = false,
 const h0 = (location.hash || '').slice(1);
 try {
   FRESH = load();
+  // Auf der echten Website gibt es keine Testhaushalte zum Umschalten (07: SHOW_TESTER).
+  // Wer früher einen geöffnet hatte, landet wieder im eigenen Haushalt. Gelöscht wird dabei nichts.
+  if (!SHOW_TESTER && STORE.current !== 'own' && STORE.households.own) {
+    STORE.current = 'own';
+    S = STORE.households.own;
+  }
   autoRepeatShop();
   pruneDone();
   if (h0 === 'selbsttest') {

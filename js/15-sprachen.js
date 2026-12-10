@@ -1009,6 +1009,12 @@ const I18W = {
   ],
   ['Infoseite', 'Info page', 'Bilgi sayfası'],
   ['Datenschutzerklärung', 'Privacy policy', 'Gizlilik politikası'],
+  ['Impressum', 'Legal notice', 'Künye'],
+  [
+    'Der jetzige Stand wird vorher in der Zeitmaschine gesichert (Einstellungen → Datenschutz & Daten).',
+    'Your current data is saved in the time machine first (Settings → Privacy & data).',
+    'Mevcut durum önce zaman makinesine kaydedilir (Ayarlar → Gizlilik ve veriler).'
+  ],
   ['Vorsicht', 'Careful', 'Dikkat'],
   [
     'Geändert – aber dieses Gerät erlaubt kein Speichern. Nach dem Schließen gilt wieder die alte Einstellung.',
@@ -1029,7 +1035,82 @@ const I18W = {
     'Only what you need. What you switch on appears under “My home”.',
     'Yalnızca ihtiyacınız olan. Açtıklarınız „Evim“ altında görünür.'
   ],
-  ['1 Person', '1 person', '1 kişi']
+  ['1 Person', '1 person', '1 kişi'],
+  ['Noch keine Einträge.', 'No entries yet.', 'Henüz kayıt yok.'],
+  [
+    'Noch keine Einträge. Lege den ersten an.',
+    'No entries yet. Add the first one.',
+    'Henüz kayıt yok. İlkini ekle.'
+  ],
+  ['Zum Beispiel:', 'For example:', 'Örneğin:'],
+  [
+    'WLAN-Passwort, Müllabfuhr, Abholzeiten der Kita',
+    'Wi-Fi password, bin collection, daycare pick-up times',
+    'Wi-Fi şifresi, çöp toplama, kreş alma saatleri'
+  ],
+  [
+    'Waschmaschine, Kühlschrank, Fernseher',
+    'Washing machine, fridge, TV',
+    'Çamaşır makinesi, buzdolabı, televizyon'
+  ],
+  ['Wohnzimmer, Kinderzimmer, Bad', 'Living room, kids’ room, bathroom', 'Oturma odası, çocuk odası, banyo'],
+  [
+    'Haftpflicht, Hausrat, Autoversicherung',
+    'Liability, home contents, car insurance',
+    'Sorumluluk, ev eşyası, araç sigortası'
+  ],
+  [
+    'Reisepässe, Impfpässe, Ersatzschlüssel',
+    'Passports, vaccination cards, spare keys',
+    'Pasaportlar, aşı kartları, yedek anahtarlar'
+  ],
+  [
+    'Heizung warten, Rauchmelder testen, Filter wechseln',
+    'Service the heating, test smoke alarms, change filters',
+    'Kombi bakımı, duman dedektörü testi, filtre değişimi'
+  ],
+  [
+    'Hausmeister, Elektriker, Kinderarzt',
+    'Caretaker, electrician, paediatrician',
+    'Kapıcı, elektrikçi, çocuk doktoru'
+  ],
+  ['Lebensmittel, Tanken, Kita-Beitrag', 'Groceries, fuel, daycare fees', 'Market, yakıt, kreş ücreti'],
+  [
+    'Handyvertrag, Strom, Streaming-Abo',
+    'Phone contract, electricity, streaming',
+    'Telefon sözleşmesi, elektrik, dijital yayın aboneliği'
+  ],
+  [
+    'Mietvertrag, Zeugnisse, Kaufbelege',
+    'Rental contract, certificates, receipts',
+    'Kira sözleşmesi, karneler, faturalar'
+  ],
+  [
+    'Omas Geburtstag, Weihnachten, Hochzeitstag',
+    'Grandma’s birthday, Christmas, anniversary',
+    'Büyükannenin doğum günü, yılbaşı, evlilik yıl dönümü'
+  ],
+  [
+    'Schwimmkurs, Elternabend, Fußballtraining',
+    'Swimming lessons, parents’ evening, football practice',
+    'Yüzme kursu, veli toplantısı, futbol antrenmanı'
+  ],
+  ['Impfung, Futter, Wurmkur', 'Vaccination, food, deworming', 'Aşı, mama, parazit ilacı'],
+  [
+    'Bad putzen, Staubsaugen, Fenster putzen',
+    'Clean the bathroom, vacuum, clean windows',
+    'Banyo temizliği, süpürge, cam silme'
+  ],
+  [
+    'Hausarzt, Giftnotruf, Nachbarn mit Ersatzschlüssel',
+    'GP, poison control, neighbours with a spare key',
+    'Aile hekimi, zehir danışma hattı, yedek anahtarı olan komşular'
+  ],
+  [
+    'Packliste, Reisepässe prüfen, Blumen gießen lassen',
+    'Packing list, check passports, arrange plant watering',
+    'Bavul listesi, pasaport kontrolü, çiçekleri sulatmak'
+  ]
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;

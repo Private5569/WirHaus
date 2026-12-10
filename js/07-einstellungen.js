@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.2';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -62,7 +62,8 @@ async function doUpdate() {
   }
   try {
     if (window.caches) {
-      for (const k of await caches.keys()) await caches.delete(k);
+      // nur WirHaus-eigene Speicher – andere Projekte unter derselben Adresse (github.io) bleiben unberührt
+      for (const k of await caches.keys()) if (/^wirhaus-/.test(k)) await caches.delete(k);
     }
   } catch (e) {
     // alter Zwischenspeicher bleibt notfalls; der Service Worker ersetzt ihn beim nächsten Start
@@ -106,6 +107,9 @@ const IN_FRAME = (() => {
   }
 })();
 const IS_ONLINE_SITE = location.protocol === 'https:' && !IN_FRAME;
+// Testhaushalte, Selbsttest und „Zurücksetzen“ nur für Tester: im Testmodus (?ns=…) oder in der lokalen Vorschau.
+// Familien auf der echten Website sehen das nicht – so landen weder Testdaten noch ein Zurücksetzen aus Versehen bei ihnen.
+const SHOW_TESTER = !!NS || !IS_ONLINE_SITE;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   INSTALL_EVT = e;
@@ -400,10 +404,12 @@ P.einstellungen = () => {
    `<section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
    <div class="sec upd-row"><span><span class="t">Version ${APP_VERSION} · Test-Version</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
   <section class="card" id="about-card"><h2>WirHaus</h2><p class="note" style="margin:4px 0 6px">Der gemeinsame Kalender, die Aufgaben und die Einkaufsliste für euer Zuhause. Ohne Werbung, ohne Tracking.</p>
-   <div class="set-links"><a href="ueber.html" target="_blank" rel="noopener">${ic('globe')}Infoseite</a><a href="datenschutz.html" target="_blank" rel="noopener">${ic('shield')}Datenschutzerklärung</a></div></section>`
+   <div class="set-links"><a href="ueber.html" target="_blank" rel="noopener">${ic('globe')}Infoseite</a><a href="datenschutz.html" target="_blank" rel="noopener">${ic('shield')}Datenschutzerklärung</a><a href="impressum.html" target="_blank" rel="noopener">${ic('doc')}Impressum</a></div></section>`
  )}
 
- <details class="more"><summary>Für Tester: Testhaushalte und Selbsttest</summary>
+ ${
+   SHOW_TESTER
+     ? `<details class="more"><summary>Für Tester: Testhaushalte und Selbsttest</summary>
   <section class="card"><p class="note" style="margin-top:0">30 erfundene Testhaushalte: 24 Familien mit Kindern, 6 Paare ohne Kinder. Euer eigener Haushalt bleibt erhalten.</p>
    <div class="qa"><label class="fld" style="flex:1 1 260px">Haushalt anzeigen<select id="hh-select" data-change="household"><option value="own" ${STORE.current === 'own' ? 'selected' : ''}>Eigener Haushalt: ${esc(STORE.households.own.name)}</option>${testHouseholdLabels()
      .map(
@@ -412,7 +418,9 @@ P.einstellungen = () => {
      )
      .join('')}</select></label></div>
    <div class="qa" style="margin-top:10px"><button class="btn" data-act="run-test">${ic('flask')}Selbsttest starten</button><button class="btn sec2" data-act="reset">Eigenen Haushalt zurücksetzen</button></div></section>
- </details>
+ </details>`
+     : ''
+ }
  </div>`;
 };
 

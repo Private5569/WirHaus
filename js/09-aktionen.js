@@ -458,10 +458,16 @@ const A = {
   reset: () => {
     openSheet(
       'Eigenen Haushalt zurücksetzen?',
-      `<p>Alle Einträge im eigenen Haushalt werden durch die Beispieldaten ersetzt.</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn danger" data-act="reset-yes">Zurücksetzen</button></div>`
+      `<p>Alle Einträge im eigenen Haushalt werden durch die Beispieldaten ersetzt.</p><p class="note">Der jetzige Stand wird vorher in der Zeitmaschine gesichert (Einstellungen → Datenschutz & Daten).</p><div class="acts"><button class="btn sec2" data-act="close">Abbrechen</button><button class="btn danger" data-act="reset-yes">Zurücksetzen</button></div>`
     );
   },
   'reset-yes': () => {
+    // Sicherheitsnetz: jetzigen Stand des eigenen Haushalts vorher in die Zeitmaschine (25-zeitmaschine.js)
+    const cur = STORE.current;
+    STORE.current = 'own';
+    S = STORE.households.own;
+    if (!S.demo) tmWrite([tmSnapshot('vorher'), ...tmList()]);
+    STORE.current = cur;
     STORE.households.own = seedOwn();
     STORE.current = 'own';
     S = STORE.households.own;

@@ -164,8 +164,8 @@ Object.assign(A, {
     SHOPTAB = 'liste';
     goPlain('einkauf');
     toast(
-      r.n
-        ? `${r.n} ${r.n > 1 ? 'Sachen' : 'Sache'} auf der Liste${r.dup ? ` · ${r.dup} schon drauf` : ''}`
+      r.n || r.merged
+        ? `${r.n} ${r.n === 1 ? 'Sache' : 'Sachen'} auf der Liste${r.merged ? ` · ${r.merged} Mengen zusammengezählt` : ''}${r.dup ? ` · ${r.dup} schon drauf` : ''}`
         : 'Nichts Neues – alles schon auf der Liste'
     );
     save();

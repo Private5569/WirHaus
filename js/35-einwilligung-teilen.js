@@ -43,7 +43,7 @@ function consentSheet(mode) {
   <ul class="consent-list">
    <li>Dazu gehören alle Einträge – auch sensible Angaben, wenn ihr sie eintragt: zum Beispiel Arzttermine, Allergien oder Blutgruppe unter „Notfall“ und Fotos von Dokumenten. Solche Gesundheitsdaten sind besonders geschützt.</li>
    <li>Zugriff hat nur, wer euren Einladungscode hat.</li>
-   <li>Ihr könnt das Teilen jederzeit beenden und die Online-Daten löschen (Einstellungen → Gemeinsamer Haushalt).</li>
+   <li>Ihr könnt das Teilen jederzeit beenden und die Online-Daten löschen (Einstellungen → Gemeinsam nutzen).</li>
    <li>Angaben über andere Personen, etwa eure Kinder, bitte nur eintragen, wenn das für euren Alltag nötig ist.</li>
   </ul>
   <label class="sw"><span class="tmain" style="min-height:0"><span class="t">Ich bin einverstanden</span><span class="m">Unsere Haushaltsdaten – auch Gesundheitsangaben, falls wir welche eintragen – dürfen dafür in Frankfurt gespeichert werden.</span></span><input type="checkbox" id="consent-box" aria-label="Ich bin einverstanden"></label>

@@ -1,8 +1,10 @@
 {
-  "version": "1.5.1",
+  "version": "1.5.2",
   "datum": "2026-12-10",
   "neu": [
-    "Tagesansicht ohne leeres Stundenraster, die Aufgaben stehen direkt darunter",
-    "Wochenansicht zeigt keine Termine statt frei, wenn Aufgaben anstehen"
+    "Leere Bereiche unter Mein Zuhause zeigen Beispiele, was hineingehört",
+    "Zutaten aus dem Essensplan: gleiche Mengen werden zusammengezählt, nichts doppelt",
+    "Mehr Schutz für eure Daten: Selbsttest und Updates lassen eure Sicherungen in Ruhe",
+    "Neue Impressum-Seite und aktualisierte Datenschutzerklärung"
   ]
 }

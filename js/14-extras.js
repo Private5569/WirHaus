@@ -183,8 +183,9 @@ function mealSave(toShop) {
   S.meals = S.meals.filter(x => x.date >= addDays(TODAY(), -60));
   let msg = `${dayLabel(d)}: ${title}`;
   if (toShop && ingr.length) {
-    const r = pasteItems(ingr.join('\n'));
-    msg += ` · ${r.n} Zutaten auf der Liste`;
+    const r = pasteItems(ingr.join('\n'), 'meal:' + m.id);
+    msg += r.n ? ` · ${r.n} Zutaten auf der Liste` : ' · alle Zutaten standen schon drauf';
+    if (r.merged) msg += ` · ${r.merged} Mengen zusammengezählt`;
   }
   closeSheet();
   toast(msg);
@@ -422,14 +423,18 @@ Object.assign(A, {
   },
   'meal-week-shop': () => {
     const s = addDays(TODAY(), MEALW * 7),
-      l = [...Array(7)]
-        .map((_, i) => mealOn(addDays(s, i)))
-        .filter(Boolean)
-        .flatMap(m => m.ingr || []);
-    const r = pasteItems(l.join('\n'));
+      meals = [...Array(7)].map((_, i) => mealOn(addDays(s, i))).filter(Boolean);
+    // pro Gericht mit Herkunft: zweimal tippen zählt nichts doppelt, gleiche Zutaten verschiedener Gerichte werden addiert
+    const r = { n: 0, dup: 0, merged: 0 };
+    for (const m of meals) {
+      const x = pasteItems((m.ingr || []).join('\n'), 'meal:' + m.id);
+      r.n += x.n;
+      r.dup += x.dup;
+      r.merged += x.merged;
+    }
     toast(
-      r.n
-        ? `${r.n} Zutaten auf der Liste${r.dup ? ` · ${r.dup} standen schon drauf` : ''}`
+      r.n || r.merged
+        ? `${r.n} Zutaten auf der Liste${r.merged ? ` · ${r.merged} Mengen zusammengezählt` : ''}${r.dup ? ` · ${r.dup} standen schon drauf` : ''}`
         : 'Das steht alles schon auf der Liste'
     );
     commit();

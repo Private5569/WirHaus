@@ -591,17 +591,17 @@ h2 {
 }
 .face {
   --c: #0071e3;
-  flex: 0 0 136px;
+  flex: 0 0 116px;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
   text-align: left;
-  gap: 8px;
-  min-height: 164px;
-  padding: 14px;
-  border-radius: 26px;
+  gap: 6px;
+  min-height: 108px;
+  padding: 12px;
+  border-radius: 22px;
   color: #fff;
   background: linear-gradient(160deg, color-mix(in srgb, var(--c) 62%, #fff), var(--c));
   box-shadow: 0 12px 24px -14px var(--c);
@@ -622,7 +622,7 @@ h2 {
   transform: scale(0.97);
 }
 .face .big {
-  font-size: 42px;
+  font-size: 28px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -836,6 +836,14 @@ h2 {
   font-size: 15px;
   padding: 8px 0;
   margin: 0;
+}
+.coll-empty .m {
+  margin: 4px 0 2px;
+  color: var(--muted);
+}
+.coll-empty .coll-bsp {
+  margin: 0 0 6px;
+  font-weight: 600;
 }
 .btn {
   background: var(--btn);
@@ -1752,16 +1760,6 @@ td.n {
     margin: 4px 0 0;
     padding: 4px 0;
   }
-}
-.face {
-  flex: 0 0 116px;
-  min-height: 108px;
-  padding: 12px;
-  border-radius: 22px;
-  gap: 6px;
-}
-.face .big {
-  font-size: 28px;
 }
 /* Bis zu 3 Kacheln teilen sich auf dem Handy die Breite (vorher war schon die dritte Person angeschnitten).
    Ab 4 bleibt die Reihe zum Wischen. Browser ohne :has() zeigen einfach die alte Reihe. */
@@ -2860,17 +2858,12 @@ label,
   display: flex;
   align-items: center;
   gap: 8px;
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + 8px);
-  z-index: 20;
-  margin: 0 0 14px;
   padding: 8px 8px 8px 16px;
   border-radius: 20px;
   background: var(--glass);
   border: 1px solid var(--glassB);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  box-shadow: var(--shadow);
   font-weight: 700;
 }
 .start-bar span {
@@ -3005,8 +2998,8 @@ label,
   gap: 4px;
 }
 .start-move .ib {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   font-size: 17px;
   font-weight: 800;
 }
@@ -3040,7 +3033,7 @@ label,
 }
 .eb b,
 .eb small {
-  display: block;
+  display: block; /* nötig: eine Regel weiter oben setzt small sonst anders */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3473,7 +3466,7 @@ label,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 4px 12px;
   border-radius: 99px;
   font-size: 13px;
@@ -3612,7 +3605,7 @@ label,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 40px;
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);
@@ -4019,19 +4012,9 @@ label,
 
 /* ===== Designsystem-Feinschliff (Prüfung Phase 2) =====
    Tippflächen mindestens 40 px (Apple empfiehlt 44 pt): Sortieren, Wochen-Termine, Pfeile im Startseiten-Fenster */
-.sortb {
-  min-height: 40px;
-}
-.wk-tasks {
-  min-height: 40px;
-}
 .cev {
   min-height: 44px;
   align-content: center;
-}
-.start-move .ib {
-  width: 44px;
-  height: 44px;
 }
 /* Ältere erledigte Aufgaben nachladen */
 .more-btn {

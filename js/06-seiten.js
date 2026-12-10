@@ -191,6 +191,30 @@ function collPage(k) {
   <button class="tmain" data-act="edit-entry" data-k="${k}" data-id="${esc(e.id)}"><span class="t">${esc(e.name)}</span><span class="m">${esc(c.sub(e))}</span>${al ? `<span class="pill warn" style="display:inline-block;margin-top:4px;white-space:normal;line-height:1.35;border-radius:12px">${esc(al)}</span>` : ''}${/^data:image\//.test(e.datei || '') ? `<img src="${esc(e.datei)}" alt="" style="display:block;max-width:160px;max-height:120px;border-radius:10px;margin-top:6px">` : ''}</button>
   ${c.action ? `<button class="btn small sec2" data-act="entry-action" data-k="${k}" data-id="${esc(e.id)}">${c.action[0]}</button>` : ''}</div>`;
      })
-     .join('') || empty('Noch keine Einträge. Lege den ersten an.')
+     .join('') || collEmpty(k)
  }</div></div>`;
 }
+
+// Leere Sammlung: statt nur „nichts da“ ein paar Beispiele, damit klar ist, was hineingehört
+const COLL_BSP = {
+  pinnwand: 'WLAN-Passwort, Müllabfuhr, Abholzeiten der Kita',
+  geraete: 'Waschmaschine, Kühlschrank, Fernseher',
+  raeume: 'Wohnzimmer, Kinderzimmer, Bad',
+  versicherungen: 'Haftpflicht, Hausrat, Autoversicherung',
+  dokumente: 'Reisepässe, Impfpässe, Ersatzschlüssel',
+  wartung: 'Heizung warten, Rauchmelder testen, Filter wechseln',
+  kontakte: 'Hausmeister, Elektriker, Kinderarzt',
+  budget: 'Lebensmittel, Tanken, Kita-Beitrag',
+  vertraege: 'Handyvertrag, Strom, Streaming-Abo',
+  ablage: 'Mietvertrag, Zeugnisse, Kaufbelege',
+  geschenke: 'Omas Geburtstag, Weihnachten, Hochzeitstag',
+  kinder: 'Schwimmkurs, Elternabend, Fußballtraining',
+  haustiere: 'Impfung, Futter, Wurmkur',
+  putzplan: 'Bad putzen, Staubsaugen, Fenster putzen',
+  notfall: 'Hausarzt, Giftnotruf, Nachbarn mit Ersatzschlüssel',
+  urlaub: 'Packliste, Reisepässe prüfen, Blumen gießen lassen'
+};
+const collEmpty = k =>
+  COLL_BSP[k]
+    ? `<div class="coll-empty">${empty('Noch keine Einträge.')}<p class="m">Zum Beispiel:</p><p class="coll-bsp">${COLL_BSP[k]}</p></div>`
+    : empty('Noch keine Einträge. Lege den ersten an.');
