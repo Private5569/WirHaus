@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '1.4.8';
+const APP_VERSION = '1.5.0';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -136,18 +136,65 @@ function installHtml() {
 }
 
 /* ---------- Einstellungen ----------
-   Eine kurze Übersicht: 8 Bereiche zum Aufklappen, jeder mit einer Zeile, wie es gerade steht.
-   Vorher standen alle Karten untereinander (etwa 16 Bildschirme lang). Die Karten selbst sind unverändert. */
+   Eine kurze Übersicht: 10 Bereiche zum Aufklappen, jeder mit einer Zeile, wie es gerade steht.
+   Reihenfolge: ich → unser Haushalt → was die App tut → wie sie aussieht → Daten → Hilfe → über die App.
+   Konto, E-Mail und Passwort gibt es (noch) nicht – deshalb auch keine solchen Schalter. */
 const SET_GROUPS = [
-  ['set-hh', 'Haushalt'],
-  ['set-zus', 'Gemeinsam'],
+  ['set-me', 'Mein Profil'],
+  ['set-hh', 'Haushalt & Mitglieder'],
+  ['set-zus', 'Gemeinsam nutzen'],
   ['set-ben', 'Benachrichtigungen'],
-  ['set-fam', 'Familie'],
+  ['set-fam', 'Familie & Kinder'],
   ['set-ext', 'Extras'],
-  ['set-look', 'Aussehen'],
-  ['set-app', 'App & Daten'],
-  ['set-help', 'Hilfe & Feedback']
+  ['set-look', 'Aussehen & Sprache'],
+  ['set-priv', 'Datenschutz & Daten'],
+  ['set-help', 'Hilfe & Feedback'],
+  ['set-about', 'Über WirHaus']
 ];
+// Zusätzliche Suchwörter je Bereich (was man sucht, steht nicht immer wörtlich da)
+const SET_KEYS = {
+  'set-me': 'ich profil name farbe rolle geburtstag konto person',
+  'set-hh': 'haushalt name mitglieder personen leute einladen familie rolle',
+  'set-zus': 'teilen code abgleich sync geräte handys partner online trennen löschen',
+  'set-ben': 'erinnerung erinnerungen push mitteilung glocke zuständig',
+  'set-fam': 'kinder kind sterne belohnung pin eltern',
+  'set-ext': 'extras funktionen module budget haustiere putzplan',
+  'set-look':
+    'dunkel hell nacht modus design farbe schrift größe zoom sprache english türkçe feiertage bundesland startseite',
+  'set-priv':
+    'datenschutz sicherung backup export datei speicher zeitmaschine wiederherstellen daten löschen',
+  'set-help': 'hilfe feedback problem fehler melden kontakt anleitung weiterempfehlen',
+  'set-about': 'version update aktualisieren installieren app info über datenschutzerklärung infoseite'
+};
+// Suche in den Einstellungen: filtert die Bereiche schon beim Tippen und klappt Treffer auf
+let SET_Q = '';
+const setNorm = s =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/&amp;/g, '&')
+    .replace(/&[a-z#0-9]+;/g, ' ')
+    .replace(/\s+/g, ' ');
+const setHit = (text, q) =>
+  setNorm(q)
+    .trim()
+    .split(' ')
+    .every(w => setNorm(text).includes(w));
+function setFilter() {
+  const q = SET_Q.trim();
+  view.querySelectorAll('details.setgrp').forEach(d => {
+    const hit = !q || setHit(d.textContent + ' ' + (SET_KEYS[d.id] || ''), q);
+    d.hidden = !hit;
+    if (q) d.open = hit;
+    else d.open = SET_OPEN.has(d.id);
+  });
+  const none = view.querySelector('#set-none');
+  if (none) none.hidden = !q; // ob es Treffer gibt, entscheidet das CSS (:has), auch nach dem Neuzeichnen
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'set-q') return;
+  SET_Q = e.target.value;
+  setFilter();
+});
 // Aufgeklappte Bereiche merken, solange die App offen ist (beim Neuzeichnen und beim Zurückkommen bleiben sie offen)
 const SET_OPEN = new Set();
 document.addEventListener(
@@ -155,6 +202,7 @@ document.addEventListener(
   e => {
     const d = e.target;
     if (!d.classList || !d.classList.contains('setgrp')) return;
+    if (SET_Q.trim()) return; // beim Suchen klappt die Suche auf und zu, nicht der Mensch
     if (d.open) SET_OPEN.add(d.id);
     else SET_OPEN.delete(d.id);
   },
@@ -163,6 +211,12 @@ document.addEventListener(
 // Zu einer Karte in den Einstellungen springen (Glocke, Erste Schritte, Zuständigkeiten …):
 // Seite öffnen, den Bereich mit der Karte aufklappen, hinscrollen.
 function settingsShow(id) {
+  if (SET_Q) {
+    SET_Q = ''; // ein Sprung soll nie in einem leer gefilterten Bereich landen
+    const q = document.getElementById('set-q');
+    if (q) q.value = '';
+    if (ROUTE === 'einstellungen') setFilter();
+  }
   if (ROUTE !== 'einstellungen') go('einstellungen');
   const el = document.getElementById(id);
   if (!el) return;
@@ -174,29 +228,39 @@ function settingsShow(id) {
   const calm = TEST || matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (el.scrollIntoView) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
 }
-// Ein Bereich: Kopfzeile (Symbol, Titel, Stand) und darunter die Karten
-const setGroup = (id, icon, title, status, body) =>
-  `<details class="setgrp" id="${id}"${SET_OPEN.has(id) ? ' open' : ''}><summary><span class="ti">${ic(icon)}</span><span class="tmain"><span class="t">${title}</span><span class="m">${status
+// Ein Bereich: Kopfzeile (Symbol, Titel, Stand) und darunter die Karten.
+// icon ist ein Symbolname oder fertiges HTML (z. B. das eigene Profilbild).
+// Beim Suchen werden Bereiche ohne Treffer gleich beim Zeichnen ausgeblendet (sonst blitzen sie kurz auf).
+function setGroup(id, icon, title, status, body) {
+  const q = SET_Q.trim(),
+    hit =
+      !q || setHit(`${title} ${status.join(' ')} ${body.replace(/<[^>]+>/g, ' ')} ${SET_KEYS[id] || ''}`, q),
+    open = q ? hit : SET_OPEN.has(id);
+  return `<details class="setgrp" id="${id}"${open ? ' open' : ''}${hit ? '' : ' hidden'}><summary>${icon[0] === '<' ? icon : `<span class="ti">${ic(icon)}</span>`}<span class="tmain"><span class="t">${title}</span><span class="m">${status
     .filter(Boolean)
     .map(s => `<span>${s}</span>`)
     .join(
       ' · '
     )}</span></span>${ic('right', 'i chev')}</summary><div class="setbody">${body}</div></details>`;
+}
 // Stand je Bereich – nur aus vorhandenen Daten, nichts wird gezählt oder gesendet
 const REM_KEYS = ['remTasks', 'remEvents', 'remBirthdays', 'remHome'];
 const THEME_NAMES = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' };
 function settingsStatus() {
   const st = S.settings,
-    n = active().length;
+    n = active().length,
+    me = member(S.me);
   return {
+    me: me ? [esc(me.name), esc(me.role)] : ['Noch nicht gewählt'],
     hh: [esc(S.name), n === 1 ? '1 Person' : `${n} Personen`],
     zus: [cloudOn() ? 'Geteilt' : 'Nur auf diesem Gerät'],
     ben: [`${REM_KEYS.filter(k => st[k]).length} von ${REM_KEYS.length} an`],
     fam: [starsOn() ? 'Sterne an' : 'Sterne aus', st.pin ? 'Eltern-PIN gesetzt' : 'ohne Eltern-PIN'],
     ext: [`${MODS.filter(k => S.modules[k]).length} von ${MODS.length} eingeschaltet`],
     look: [THEME_NAMES[THEME] || THEME_NAMES.auto, esc((LANGS.find(l => l[0] === LANG) || LANGS[0])[1])],
-    app: [`Version ${APP_VERSION}`, 'Sicherung'],
-    help: ['Feedback, Problem melden']
+    priv: [cloudOn() ? 'Kopie in Frankfurt (EU)' : 'Alles auf diesem Gerät', 'Sicherung'],
+    help: ['Feedback, Problem melden'],
+    about: [`Version ${APP_VERSION}`, IS_STANDALONE() ? 'installiert' : 'Updates']
   };
 }
 // Liste der 30 Testhaushalte für Tester: einmal berechnen (vorher bei jedem Öffnen der Einstellungen neu erzeugt)
@@ -228,23 +292,35 @@ P.einstellungen = () => {
     sw = (icon, label, desc, checked, attr) =>
       `<label class="sw">${icon ? `<span class="ti" style="width:40px;height:40px">${ic(icon)}</span>` : ''}<span class="tmain" style="min-height:0"><span class="t">${label}</span>${desc ? `<span class="m">${desc}</span>` : ''}</span><input type="checkbox" ${attr} ${checked ? 'checked' : ''} aria-label="${esc(label)}"></label>`;
   const s = settingsStatus();
+  const me = member(S.me);
   return `<h1>Einstellungen</h1><p class="sub">Tippt auf einen Bereich, um ihn zu öffnen.</p>
  ${isKid() ? `<p class="kidnote">Du bist als ${esc(mName(S.me))} angemeldet. Einstellungen ändern und löschen dürfen nur Erwachsene.</p>` : ''}
  <div class="one setlist">
  <p class="beta betaline"><b>Test-Version</b>Name, Aussehen und vieles mehr ändern sich noch. ${feedbackBtn('link fbl')}</p>
+ <label class="set-search">${ic('search')}<input id="set-q" type="search" placeholder="Einstellung suchen …" value="${esc(SET_Q)}" autocomplete="off" aria-label="Einstellung suchen"></label>
+ <p class="note set-none" id="set-none"${SET_Q.trim() ? '' : ' hidden'}>Nichts gefunden. Probiert ein anderes Wort, z. B. „Sprache“ oder „Sicherung“.</p>
 
  ${setGroup(
-   'set-hh',
-   'house',
-   'Haushalt',
-   s.hh,
-   `<section class="card"><h2>Euer Haushalt</h2><form data-form="hh" style="display:grid;gap:10px;margin-top:12px"><label class="fld">Name<input id="hh-input" value="${esc(S.name)}" required></label><button class="btn small" type="submit" style="justify-self:start">Speichern</button></form>
-   <label class="fld" style="margin-top:16px">Wer benutzt gerade WirHaus?<select id="me-select" data-change="me">${active()
+   'set-me',
+   me ? `<span class="set-av">${av(me)}</span>` : 'users',
+   'Mein Profil',
+   s.me,
+   `<p class="note setnote">Ohne Konto: Ihr braucht weder E-Mail-Adresse noch Passwort.</p>
+   <section class="card" id="me-card"><label class="fld">Wer benutzt gerade WirHaus?<select id="me-select" data-change="me">${active()
      .map(
        m =>
          `<option value="${esc(m.id)}" ${m.id === S.me ? 'selected' : ''}>${esc(m.name)} (${esc(m.role)})</option>`
      )
-     .join('')}</select></label></section>
+     .join('')}</select></label>
+   ${me ? `<button class="btn small sec2" data-act="edit-member" data-id="${esc(me.id)}" style="margin-top:12px">${ic('gear')}Profil bearbeiten</button>` : ''}</section>`
+ )}
+
+ ${setGroup(
+   'set-hh',
+   'house',
+   'Haushalt & Mitglieder',
+   s.hh,
+   `<section class="card"><h2>Euer Haushalt</h2><form data-form="hh" style="display:grid;gap:10px;margin-top:12px"><label class="fld">Name<input id="hh-input" value="${esc(S.name)}" required></label><button class="btn small" type="submit" style="justify-self:start">Speichern</button></form></section>
   <section class="card"><div class="sec"><h2>Unsere Leute</h2><button class="link" data-act="new-member">+ Person</button></div><div class="rows">${S.members.map(m => `<div class="row">${av(m)}<button class="tmain" data-act="edit-member" data-id="${esc(m.id)}"><span class="t">${esc(m.name)}</span><span class="m">${esc(m.role)}${m.birthday ? ' · Geburtstag ' + fmtDate(m.birthday) : ''}${m.invited ? ' · Einladung offen' : ''}${m.awayFrom ? ' · unterwegs ' + fmtShort(m.awayFrom) + ' – ' + fmtShort(m.awayTo || m.awayFrom) : ''}</span></button></div>`).join('')}</div>
    <button class="btn small sec2" data-act="invite" style="margin-top:10px">${ic('mail')}Jemanden einladen</button></section>`
  )}
@@ -306,17 +382,26 @@ P.einstellungen = () => {
  )}
 
  ${setGroup(
-   'set-app',
-   'save',
-   'App & Daten',
-   s.app,
-   `<section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
-   <div class="sec upd-row"><span><span class="t">Version ${APP_VERSION} · Test-Version</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
-  ${STORE.current === 'own' ? tmCard() + backupCard() : ''}
+   'set-priv',
+   'shield',
+   'Datenschutz & Daten',
+   s.priv,
+   `${STORE.current === 'own' ? backupCard() + tmCard() : ''}
   ${storageCard()}`
  )}
 
- ${setGroup('set-help', 'mail', 'Hilfe & Feedback', s.help, feedbackCard() + empfehlenKarte() + learnCard())}
+ ${setGroup('set-help', 'mail', 'Hilfe & Feedback', s.help, feedbackCard() + learnCard() + empfehlenKarte())}
+
+ ${setGroup(
+   'set-about',
+   'home',
+   'Über WirHaus',
+   s.about,
+   `<section class="card" id="install-card"><h2>App & Updates</h2>${installHtml()}
+   <div class="sec upd-row"><span><span class="t">Version ${APP_VERSION} · Test-Version</span><span class="m">${IS_ONLINE_SITE ? 'Neue Versionen werden automatisch gemeldet.' : 'In der Vorschau kannst du dir den Hinweis ansehen.'}</span></span><button class="btn small sec2" data-act="${IS_ONLINE_SITE ? 'check-update' : 'demo-update'}">${ic('repeat')}${IS_ONLINE_SITE ? 'Nach Updates suchen' : 'Update-Hinweis zeigen'}</button></div></section>
+  <section class="card" id="about-card"><h2>WirHaus</h2><p class="note" style="margin:4px 0 6px">Der gemeinsame Kalender, die Aufgaben und die Einkaufsliste für euer Zuhause. Ohne Werbung, ohne Tracking.</p>
+   <div class="set-links"><a href="ueber.html" target="_blank" rel="noopener">${ic('globe')}Infoseite</a><a href="datenschutz.html" target="_blank" rel="noopener">${ic('shield')}Datenschutzerklärung</a></div></section>`
+ )}
 
  <details class="more"><summary>Für Tester: Testhaushalte und Selbsttest</summary>
   <section class="card"><p class="note" style="margin-top:0">30 erfundene Testhaushalte: 24 Familien mit Kindern, 6 Paare ohne Kinder. Euer eigener Haushalt bleibt erhalten.</p>

@@ -10,7 +10,9 @@ function render() {
     html = r.startsWith('c-') ? collPage(r.slice(2)) : (P[r] || P.start)();
   } catch (err) {
     console.error(err);
-    html = `<div class="card"><h1>Hoppla</h1><p>Diese Seite konnte nicht angezeigt werden: ${esc(err.message)}</p><button class="btn" data-nav="start">Zur Startseite</button></div>`;
+    // Verständlich statt technisch; die genaue Meldung landet still in „Problem melden“
+    softError('Seite ' + r + ': ' + (err && err.message), true);
+    html = `<div class="card"><h1>Hoppla</h1><p>Diese Seite ließ sich gerade nicht anzeigen. Eure Daten sind sicher.</p><p class="note">Wenn das öfter passiert, bitte unter Einstellungen → Hilfe & Feedback „Problem melden“ tippen.</p><button class="btn" data-nav="start">Zur Startseite</button></div>`;
   }
   // Nur Geändertes austauschen, damit nichts flackert (32-fluessig.js); beim Start noch der einfache Weg
   if (typeof paintView === 'function') paintView(html, r);
@@ -22,8 +24,9 @@ function render() {
       : r === 'laden'
         ? 'einkauf'
         : r;
+  // Hauptleiste und Zahnrad oben: der aktuelle Bereich ist immer markiert
   document
-    .querySelectorAll('.nb')
+    .querySelectorAll('.nb, .top .ib[data-nav]')
     .forEach(b =>
       b.dataset.nav === navR ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')
     );
@@ -43,7 +46,7 @@ function go(r) {
   ROUTE = r;
   if (!TEST) {
     try {
-      history.replaceState(null, '', '#' + r);
+      history.replaceState(history.state, '', '#' + r); // Zustand behalten: daran hängt die Zurück-Taste (41)
     } catch (e) {
       // Adresszeile nicht änderbar (z. B. eingebettet oder Datei-Vorschau): unwichtig
     }
@@ -51,6 +54,7 @@ function go(r) {
     wakeFor(r);
   }
   render();
+  if (r !== 'start') backPush(); // 41-zurueck.js: Zurück führt erst zur Startseite
 }
 function commit() {
   save();
@@ -68,12 +72,15 @@ function openSheet(title, body) {
   sheet.scrollTop = 0;
   const f = sheet.querySelector('input:not([type=checkbox]),select,textarea');
   if (f && !TEST) f.focus();
+  backPush(); // 41-zurueck.js: Zurück schließt erst das Fenster
 }
 function closeSheet() {
+  const was = !ovl.hidden;
   ovl.hidden = true;
   sheet.innerHTML = '';
   ONSAVE = null;
   scrollLock();
+  if (was) backAfterClose();
 }
 function scrollLock() {
   if (TEST) return;
@@ -155,7 +162,7 @@ function fieldHTML(f, v) {
   else if (f.t === 'file')
     inp = `<input type="file" id="${id}" name="${f.k}" accept="image/*">${val ? '<span class="note">Bild vorhanden – neues wählen, um es zu ersetzen.</span>' : ''}`;
   else
-    inp = `<input id="${id}" name="${f.k}" type="${f.t === 'money' || f.t === 'number' ? 'number' : f.t === 'text' ? 'text' : f.t}" ${f.t === 'money' ? 'step="0.01" min="0" inputmode="decimal"' : ''}${f.t === 'number' ? 'step="1" min="0" inputmode="numeric"' : ''} value="${esc(val)}" ${f.req ? 'required' : ''}>`;
+    inp = `<input id="${id}" name="${f.k}" type="${f.t === 'money' || f.t === 'number' ? 'number' : f.t === 'text' ? 'text' : f.t}" ${f.t === 'money' ? 'step="0.01" min="0" inputmode="decimal"' : ''}${f.t === 'number' ? 'step="1" min="0" inputmode="numeric"' : ''} value="${esc(val)}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ''} ${f.req ? 'required' : ''}>`;
   return `<label class="fld ${f.half ? 'half' : ''}" for="${id}">${f.l}${f.req ? ' *' : ''}${inp}</label>`;
 }
 const H = f => Object.assign(f, { half: 1 });
@@ -184,7 +191,7 @@ function readForm(form, fields) {
 }
 
 const TF = [
-  F('title', 'Aufgabe', 'text', 1),
+  Object.assign(F('title', 'Aufgabe', 'text', 1), { ph: 'z. B. Bad putzen' }),
   H(Object.assign(F('who', 'Wer?', 'member'), { auto: 1 })),
   H(F('due', 'Fällig am', 'date')),
   H(F('prio', 'Priorität', 'select', 0, PRIO)),
@@ -198,7 +205,7 @@ const HOLOPT = [
   ['skip', 'Fällt aus']
 ];
 const EF = [
-  F('title', 'Termin', 'text', 1),
+  Object.assign(F('title', 'Termin', 'text', 1), { ph: 'z. B. Elternabend' }),
   H(F('date', 'Datum', 'date', 1)),
   H(F('time', 'Uhrzeit', 'time')),
   H(
@@ -457,8 +464,19 @@ function toast(text, undo) {
   tr(t);
   t.hidden = false;
   clearTimeout(TOASTT);
-  TOASTT = setTimeout(() => (t.hidden = true), undo ? 6000 : 2500);
+  TOASTT = setTimeout(() => (t.hidden = true), toastMs(text, undo));
 }
+// Anzeigedauer nach Lesezeit: kurze Bestätigungen 2,5 s, längere Hinweise bis 7 s, mit „Rückgängig“ 6 s
+const toastMs = (text, undo) =>
+  undo ? 6000 : Math.min(7000, Math.max(2500, 1000 + String(text || '').length * 50));
+// Antippen schließt den Hinweis sofort (außer man tippt auf „Rückgängig“)
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#toast');
+  if (t && !e.target.closest('button')) {
+    clearTimeout(TOASTT);
+    t.hidden = true;
+  }
+});
 function removeWithUndo(list, item, label) {
   const i = list.indexOf(item);
   if (i < 0) return;

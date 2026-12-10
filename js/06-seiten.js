@@ -62,10 +62,13 @@ P.aufgaben = () => {
  }
  ${areaChips(allOpen)}
  <section class="card">
-  <div class="sorthead">${sortBtn()}</div>
+  <div class="sorthead">${g.length ? `<p class="grp">${esc(g[0][0])}</p>` : ''}${sortBtn()}</div>
   ${
     g
-      .map(([k, l]) => `<p class="grp">${esc(k)}</p><div class="rows">${l.map(taskRow).join('')}</div>`)
+      .map(
+        ([k, l], i) =>
+          `${i ? `<p class="grp">${esc(k)}</p>` : ''}<div class="rows">${l.map(taskRow).join('')}</div>`
+      )
       .join('') || empty(TAREA ? 'In diesem Bereich ist nichts offen.' : 'Keine offenen Aufgaben. Stark!')
   }
   ${done.length ? `<details class="more"><summary>Erledigt (${done.length})</summary><div class="rows">${done.slice(0, DONE_SHOW).map(taskRow).join('')}</div>${done.length > DONE_SHOW ? `<button class="btn small sec2 more-btn" data-act="task-done-more">Ältere zeigen (${Math.min(DONE_STEP, done.length - DONE_SHOW)} von ${done.length - DONE_SHOW})</button>` : ''}</details>` : ''}

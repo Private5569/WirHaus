@@ -1,6 +1,6 @@
 // WirHaus · Zeitmaschine
 // WirHaus sichert sich jeden Tag einmal von selbst (beim ersten Öffnen des Tages) auf diesem Gerät.
-// Unter Einstellungen → App & Daten kann man zu jedem der letzten 14 Tage zurückspringen.
+// Unter Einstellungen → Datenschutz & Daten kann man zu jedem der letzten 14 Tage zurückspringen.
 // Vor dem Zurückspringen wird der aktuelle Stand gesichert – man kann es also auch wieder rückgängig machen.
 //
 // Inhalt dieser Datei

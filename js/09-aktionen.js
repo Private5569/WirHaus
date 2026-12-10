@@ -122,9 +122,10 @@ const A = {
   },
   theme: el => {
     THEME = el.dataset.v;
-    lsSet('wirhaus-theme', THEME);
+    const kept = lsSet('wirhaus-theme', THEME);
     applyTheme();
     render();
+    if (!kept) toast(DEVICE_NOT_KEPT);
   },
   'edit-event': el => eventSheet(S.events.find(x => x.id === el.dataset.id)),
   'del-event': () => {
@@ -505,6 +506,9 @@ document.addEventListener('change', e => {
     commit();
   } else if (el.dataset.set) {
     S.settings[el.dataset.set] = el.checked;
+    // kurze Bestätigung mit dem Namen des Schalters, damit klar ist, dass es gespeichert ist
+    const lbl = el.closest('.sw') && el.closest('.sw').querySelector('.t');
+    if (lbl) toast(`${lbl.textContent}: ${el.checked ? 'an' : 'aus'}`);
     commit();
   } else if (el.dataset.change === 'resp') {
     // Zuständig für einen Bereich von „Mein Zuhause“ (leer = alle Erwachsenen)

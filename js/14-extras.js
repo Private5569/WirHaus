@@ -585,10 +585,18 @@ xChange = function (el) {
   }
   if (el.dataset.change === 'lang') {
     LANG = el.value;
-    lsSet('wirhaus-lang', LANG);
+    const kept = lsSet('wirhaus-lang', LANG);
     document.documentElement.lang = LANG;
     render();
-    toast(LANG === 'en' ? 'Language: English' : LANG === 'tr' ? 'Dil: Türkçe' : 'Sprache: Deutsch');
+    toast(
+      !kept
+        ? DEVICE_NOT_KEPT
+        : LANG === 'en'
+          ? 'Language: English'
+          : LANG === 'tr'
+            ? 'Dil: Türkçe'
+            : 'Sprache: Deutsch'
+    );
     return true;
   }
   return xChangeBasis(el);

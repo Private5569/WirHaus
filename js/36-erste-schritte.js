@@ -11,7 +11,7 @@
 //      Ob ein Schritt erledigt ist, liest die App nur aus den eigenen Daten – nichts wird gezählt oder verschickt.
 //   2. Die Karte drängt nicht: ein Tipp auf × blendet sie aus, nach FIRST_DAYS Tagen verschwindet sie von selbst,
 //      keine roten Zahlen, keine Mitteilungen.
-//   3. Einstellungen → „App & Daten“: Karte „So gehen wir mit euren Daten um“ mit nachprüfbaren Aussagen.
+//   3. Einstellungen → „Datenschutz & Daten“: Karte „So gehen wir mit euren Daten um“ mit nachprüfbaren Aussagen.
 //      Bewusst kein Satz wie „DSGVO-konform“ – das wäre ohne rechtliche Prüfung nicht ehrlich.
 //
 // Inhalt:

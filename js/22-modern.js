@@ -147,10 +147,10 @@ KIDBLOCK.add('shared-note');
 Object.assign(A, {
   zoom: el => {
     ZOOM = el.dataset.v;
-    lsSet('wirhaus-zoom', ZOOM);
+    const kept = lsSet('wirhaus-zoom', ZOOM);
     applyZoom();
     render();
-    toast('Schriftgröße: ' + ZOOMS.find(z => z[0] === ZOOM)[1]);
+    toast(kept ? 'Schriftgröße: ' + ZOOMS.find(z => z[0] === ZOOM)[1] : DEVICE_NOT_KEPT);
   },
   'shop-share': async () => {
     const t = shopText();

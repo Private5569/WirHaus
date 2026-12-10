@@ -20,6 +20,12 @@
    LAYOUT Handy: eine Spalte, schwebende Glas-Leiste unten. Tablet: zwei Spalten. PC: Glas-Seitenleiste links. */
 :root {
   color-scheme: light;
+  /* Bewegung: überall dieselben Zeiten und Kurven (sanft abbremsen; federnd nur bei kleinen Bestätigungen) */
+  --dur-fast: 0.15s;
+  --dur: 0.22s;
+  --dur-slow: 0.33s;
+  --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   --bg: #f2f2f7;
   --surface: #ffffff;
   --ink: #1c1c1e;
@@ -222,7 +228,7 @@ nav .side {
   transition:
     background 0.25s,
     color 0.25s,
-    transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 0.25s var(--ease-spring);
 }
 .nb:active {
   transform: scale(0.92);
@@ -234,6 +240,11 @@ nav .side {
 }
 .nb[aria-current='page'] svg.i {
   stroke-width: 2.3;
+}
+/* Zahnrad oben, solange die Einstellungen offen sind */
+.top .ib[data-nav][aria-current='page'] {
+  color: var(--terraD);
+  background: var(--terraL);
 }
 :focus-visible {
   outline: 2px solid var(--terra);
@@ -504,7 +515,7 @@ h2 {
   height: 100%;
   background: var(--live);
   border-radius: 3px;
-  animation: grow 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: grow 1.6s var(--ease-out) both;
 }
 @keyframes grow {
   from {
@@ -594,7 +605,7 @@ h2 {
   color: #fff;
   background: linear-gradient(160deg, color-mix(in srgb, var(--c) 62%, #fff), var(--c));
   box-shadow: 0 12px 24px -14px var(--c);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.3s var(--ease-out);
 }
 @media (max-width: 480px) {
   .me > span:not(.av) {
@@ -745,7 +756,7 @@ h2 {
   transition:
     background 0.2s,
     border-color 0.2s,
-    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+    transform 0.25s var(--ease-spring);
 }
 .chk:active span {
   transform: scale(0.8);
@@ -2010,14 +2021,14 @@ td.n {
   height: 100%;
   background: var(--terra);
   border-radius: 3px;
-  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: width 0.45s var(--ease-out);
 }
 .ob-top .link {
   justify-self: end;
 }
 .ob-body {
   flex: 1;
-  animation: obin 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: obin 0.35s var(--ease-out);
 }
 @keyframes obin {
   from {
@@ -2054,7 +2065,7 @@ td.n {
   height: 96px;
   border-radius: 28px;
   box-shadow: 0 18px 40px -14px rgba(188, 94, 60, 0.7);
-  animation: pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: pop 0.6s var(--ease-spring);
 }
 @keyframes pop {
   from {
@@ -2184,7 +2195,7 @@ td.n {
   color: #fff;
   background: linear-gradient(160deg, color-mix(in srgb, var(--c) 60%, #fff), var(--c));
   box-shadow: 0 18px 36px -16px var(--c);
-  animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: pop 0.5s var(--ease-spring);
 }
 .ob-tut .big svg.i {
   width: 54px;
@@ -2589,6 +2600,95 @@ label.btn {
 .setnote {
   margin: 0 4px;
 }
+/* Suche in den Einstellungen */
+.set-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  min-height: 50px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+.set-search:focus-within {
+  box-shadow:
+    var(--shadow),
+    0 0 0 2px var(--terra);
+}
+.set-search .i {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.set-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 16px;
+  color: var(--ink);
+}
+.set-none {
+  margin: 0 4px;
+}
+/* Gibt es sichtbare Treffer, bleibt der Hinweis „Nichts gefunden“ weg */
+.setlist:has(> details.setgrp:not([hidden])) > .set-none {
+  display: none;
+}
+.setgrp[hidden] {
+  display: none;
+}
+/* Profilbild statt Symbol bei „Mein Profil“ */
+.set-av {
+  display: grid;
+  flex: none;
+}
+.set-av .av {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+}
+/* Links unter „Über WirHaus“ */
+.set-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.set-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.set-links .i {
+  width: 18px;
+  height: 18px;
+}
+/* Gefährliche Knöpfe klar abgesetzt */
+.danger-zone {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.danger-zone .grp {
+  margin: 0;
+  color: var(--red);
+}
 @media (prefers-reduced-motion: reduce) {
   .setgrp > summary .chev {
     transition: none;
@@ -2834,7 +2934,7 @@ label,
   pointer-events: none;
   cursor: grabbing;
   will-change: transform; /* eigene Ebene: der Grafikchip schiebt sie, ohne neu zu malen */
-  transition: scale 0.22s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: scale 0.22s var(--ease-out);
 }
 /* Schatten nur auf dem Inhalt (schnell) statt „filter: drop-shadow“ über alles (langsam, ruckelte) */
 .wg.wg-drag > :not(.wg-minus) {
@@ -2845,7 +2945,7 @@ label,
 }
 /* Beim Gedrückthalten gibt die Kachel nach – man sieht, dass gleich etwas passiert */
 #start-dash .wg {
-  transition: scale 0.33s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: scale 0.33s var(--ease-out);
 }
 #start-dash .wg.wg-hold {
   scale: 0.97;
@@ -2933,8 +3033,9 @@ label,
   overflow-wrap: anywhere;
 }
 /* Uhrzeit-Feld in Terminzeilen: zu langer Text (z. B. beschädigte Daten) wird abgeschnitten statt überzustehen */
+/* Gleich breite Datumsfelder: die Titel daneben stehen bündig */
 .eb {
-  max-width: 96px;
+  width: 96px;
   overflow: hidden;
 }
 .eb b,
@@ -3340,7 +3441,7 @@ label,
   height: 100%;
   border-radius: 5px;
   background: linear-gradient(90deg, var(--teal), color-mix(in srgb, var(--teal) 70%, #7fe3a0));
-  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: width 0.5s var(--ease-out);
 }
 .prog.all .prog-n::before {
   content: '✓ ';
@@ -3355,8 +3456,18 @@ label,
 }
 .sorthead {
   display: flex;
-  justify-content: flex-end;
-  margin: -6px -6px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -6px -6px 0 0;
+}
+.sorthead > .grp {
+  margin: 0;
+  min-width: 0;
+}
+.sorthead > .sortb {
+  margin-left: auto;
+  flex: none;
 }
 .sortb {
   display: inline-flex;
@@ -3429,7 +3540,7 @@ label,
 .ring-fg {
   stroke: var(--teal);
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: stroke-dashoffset 0.8s var(--ease-out);
 }
 
 /* ===== Kalender: Woche und Tag (js/30-kalender-ansichten.js) ===== */
@@ -3631,18 +3742,41 @@ label,
   .cev,
   .tile,
   .qb,
-  .btn {
+  .btn,
+  .seg button,
+  .set-links a,
+  .setgrp > summary {
     transition:
-      background-color 0.18s,
-      color 0.18s,
-      border-color 0.18s,
-      transform 0.12s;
+      background-color var(--dur-fast),
+      color var(--dur-fast),
+      border-color var(--dur-fast),
+      box-shadow var(--dur),
+      transform var(--dur-fast) var(--ease-out);
   }
   .cev:active,
   .wk-head:active,
   .tile:active,
-  .qb:active {
+  .qb:active,
+  .setgrp > summary:active {
     transform: scale(0.98);
+  }
+  /* Knöpfe geben beim Drücken leicht nach – sofortige Rückmeldung, ohne die Bedienung zu bremsen */
+  .btn:active,
+  .chip:active,
+  .sortb:active,
+  .seg button:active,
+  .set-links a:active {
+    transform: scale(0.96);
+  }
+  /* Einstellungsbereich: Inhalt gleitet beim Aufklappen sanft herein */
+  .setgrp[open] > .setbody {
+    animation: set-in var(--dur) var(--ease-out);
+  }
+  @keyframes set-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
   }
 }
 /* Zahlen in Listen gleich breit – nichts springt beim Hochzählen */
@@ -3683,15 +3817,15 @@ label,
   animation: ovl-in 0.28s ease-out;
 }
 .ovl:not([hidden]) .sheet {
-  animation: sheet-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation: sheet-in 0.42s var(--ease-out);
 }
 @media (min-width: 700px) {
   .ovl:not([hidden]) .sheet {
-    animation: sheet-pop 0.26s cubic-bezier(0.2, 0.9, 0.25, 1);
+    animation: sheet-pop 0.26s var(--ease-out);
   }
 }
 .sheet {
-  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: transform 0.3s var(--ease-out);
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12);
 }
 .sheet-ghost {
@@ -3747,7 +3881,7 @@ label,
   overflow: hidden;
 }
 .toast.t-in {
-  animation: toast-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation: toast-in 0.32s var(--ease-out);
 }
 .toast.has-undo::after {
   content: '';
@@ -3774,7 +3908,7 @@ label,
   }
 }
 .chk[aria-pressed='true'] > span {
-  animation: chk-pop 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: chk-pop 0.34s var(--ease-spring);
 }
 .row-checking .tmain .t {
   text-decoration: line-through;
@@ -3869,7 +4003,7 @@ label,
   margin: 0 auto;
   z-index: 40;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-  animation: bar-in 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation: bar-in 0.3s var(--ease-out);
 }
 @keyframes bar-in {
   from {

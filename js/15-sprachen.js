@@ -984,6 +984,39 @@ const I18W = {
   ['ohne Eltern-PIN', 'no parent PIN', 'Ebeveyn PIN’i yok'],
   ['Sicherung', 'Backup', 'Yedek'],
   ['Feedback, Problem melden', 'Feedback, report a problem', 'Geri bildirim, sorun bildir'],
+  ['z. B. Bad putzen', 'e.g. clean the bathroom', 'örn. banyoyu temizle'],
+  ['Mein Profil', 'My profile', 'Profilim'],
+  ['Haushalt & Mitglieder', 'Household & members', 'Hane ve üyeler'],
+  ['Datenschutz & Daten', 'Privacy & data', 'Gizlilik ve veriler'],
+  ['Über WirHaus', 'About WirHaus', 'WirHaus hakkında'],
+  ['Einstellung suchen …', 'Search settings …', 'Ayar ara …'],
+  ['Einstellung suchen', 'Search settings', 'Ayar ara'],
+  [
+    'Nichts gefunden. Probiert ein anderes Wort, z. B. „Sprache“ oder „Sicherung“.',
+    'Nothing found. Try another word, e.g. “language” or “backup”.',
+    'Bir şey bulunamadı. Başka bir kelime deneyin, örn. “dil” veya “yedek”.'
+  ],
+  ['Profil bearbeiten', 'Edit profile', 'Profili düzenle'],
+  ['Noch nicht gewählt', 'Not chosen yet', 'Henüz seçilmedi'],
+  ['Kopie in Frankfurt (EU)', 'Copy in Frankfurt (EU)', 'Kopyası Frankfurt’ta (AB)'],
+  ['Alles auf diesem Gerät', 'Everything on this device', 'Her şey bu cihazda'],
+  ['installiert', 'installed', 'yüklü'],
+  ['Updates', 'Updates', 'Güncellemeler'],
+  [
+    'Der gemeinsame Kalender, die Aufgaben und die Einkaufsliste für euer Zuhause. Ohne Werbung, ohne Tracking.',
+    'The shared calendar, tasks and shopping list for your home. No ads, no tracking.',
+    'Eviniz için ortak takvim, görevler ve alışveriş listesi. Reklamsız, takipsiz.'
+  ],
+  ['Infoseite', 'Info page', 'Bilgi sayfası'],
+  ['Datenschutzerklärung', 'Privacy policy', 'Gizlilik politikası'],
+  ['Vorsicht', 'Careful', 'Dikkat'],
+  [
+    'Geändert – aber dieses Gerät erlaubt kein Speichern. Nach dem Schließen gilt wieder die alte Einstellung.',
+    'Changed – but this device does not allow saving. After closing, the old setting applies again.',
+    'Değiştirildi – ancak bu cihaz kaydetmeye izin vermiyor. Kapattıktan sonra eski ayar geçerli olur.'
+  ],
+  ['Dieses Gerät trennen', 'Disconnect this device', 'Bu cihazın bağlantısını kes'],
+  ['z. B. Elternabend', 'e.g. parents’ evening', 'örn. veli toplantısı'],
   ['Alle Handys sehen dasselbe.', 'All phones see the same.', 'Tüm telefonlar aynı şeyi görür.'],
   [
     'Jede Person bekommt nur, was sie betrifft.',
@@ -1002,11 +1035,15 @@ const I18W = {
   I18N.tr[de] = trk;
 });
 I18P.en.push(
+  [/^(.+): an$/, '$1: on'],
+  [/^(.+): aus$/, '$1: off'],
   [/^(\d+) Personen$/, '$1 people'],
   [/^(\d+) von (\d+) an$/, '$1 of $2 on'],
   [/^(\d+) von (\d+) eingeschaltet$/, '$1 of $2 switched on']
 );
 I18P.tr.push(
+  [/^(.+): an$/, '$1: açık'],
+  [/^(.+): aus$/, '$1: kapalı'],
   [/^(\d+) Personen$/, '$1 kişi'],
   [/^(\d+) von (\d+) an$/, '$1 / $2 açık'],
   [/^(\d+) von (\d+) eingeschaltet$/, '$1 / $2 açık']

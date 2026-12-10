@@ -62,7 +62,7 @@ function rescue(err) {
   <h1 style="margin-top:0">WirHaus konnte nicht richtig starten</h1>
   <p>Eure Daten sind noch auf diesem Gerät. Ladet zur Sicherheit eine Kopie herunter und versucht es dann noch einmal.</p>
   <div class="acts stack" style="margin-top:14px"><button class="btn" id="rescue-dl">${ic('save')}Sicherung herunterladen</button><button class="btn sec2" id="rescue-reload">${ic('repeat')}Neu laden</button></div>
-  <p class="note" style="margin-top:14px">Die Sicherung lässt sich später unter Einstellungen → App & Daten wieder einspielen. Bitte meldet den Fehler über den Feedback-Knopf.</p>
+  <p class="note" style="margin-top:14px">Die Sicherung lässt sich später unter Einstellungen → Datenschutz & Daten wieder einspielen. Bitte meldet den Fehler über den Feedback-Knopf.</p>
   <p class="note" style="font-size:13px">Fehler: ${esc((err && err.message) || String(err))} · Version ${APP_VERSION}</p>
   ${typeof feedbackBtn === 'function' ? feedbackBtn('btn sec2') : ''}</section>`;
   $('#rescue-dl').onclick = () => {

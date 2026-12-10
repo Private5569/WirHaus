@@ -71,6 +71,9 @@ const dayLabel = s => {
   return n === 0 ? 'Heute' : n === 1 ? 'Morgen' : n === -1 ? 'Gestern' : fmtShort(s);
 };
 const eur = n => (+n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+// Hinweis, wenn eine Geräte-Einstellung (Hell/Dunkel, Schrift, Sprache) nicht gespeichert werden konnte
+const DEVICE_NOT_KEPT =
+  'Geändert – aber dieses Gerät erlaubt kein Speichern. Nach dem Schließen gilt wieder die alte Einstellung.';
 const ic = (n, c = 'i') => `<svg class="${c}"><use href="#i-${n}"/></svg>`;
 const nextDate = (s, r, day) =>
   r === 'daily'
