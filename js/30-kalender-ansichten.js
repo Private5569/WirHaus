@@ -88,7 +88,7 @@ function calWeekHtml() {
       hn = holName(d);
     return `<div class="wk-day ${d === t ? 'is-today' : ''} ${d === c.sel ? 'is-sel' : ''}">
    <button class="wk-head" data-act="cal-open-day" data-d="${d}" aria-label="${esc(WD[parse(d).getDay()])}, ${fmtDate(d)} öffnen"><span class="wk-wd">${WD[parse(d).getDay()].slice(0, 2)}</span><span class="wk-n">${parse(d).getDate()}</span></button>
-   <div class="wk-body">${hn ? `<span class="hl">${esc(hn)}</span>` : ''}${os.map(calEvBtn).join('')}${!os.length && !hn ? '<span class="wk-free">frei</span>' : ''}${nt ? `<button class="wk-tasks" data-act="cal-open-day" data-d="${d}">${ic('check')}${nt} ${nt > 1 ? 'Aufgaben' : 'Aufgabe'}</button>` : ''}</div>
+   <div class="wk-body">${hn ? `<span class="hl">${esc(hn)}</span>` : ''}${os.map(calEvBtn).join('')}${!os.length && !hn ? `<span class="wk-free">${nt ? 'keine Termine' : 'frei'}</span>` : ''}${nt ? `<button class="wk-tasks" data-act="cal-open-day" data-d="${d}">${ic('check')}${nt} ${nt > 1 ? 'Aufgaben' : 'Aufgabe'}</button>` : ''}</div>
    <button class="ib wk-add" data-act="new-event" data-d="${d}" aria-label="Termin am ${fmtDate(d)} eintragen">${ic('plus')}</button></div>`;
   };
   // Gleicher Monat: „7.–13. Dez.“, sonst „30. Nov. – 6. Dez.“
@@ -115,7 +115,7 @@ function calDayHtml() {
     hn = holName(d),
     dl = dayLabel(d);
   // Stunden von 7 bis 21 Uhr – früher oder später, wenn ein Termin es braucht
-  const hours = timed.map(o => +o.ev.time.slice(0, 2)),
+  const hours = timed.map(o => +o.ev.time.slice(0, 2)).filter(x => Number.isInteger(x) && x >= 0 && x <= 23),
     from = Math.min(7, ...hours),
     to = Math.max(21, ...hours),
     nowH = d === t ? new Date().getHours() : -1;
@@ -129,7 +129,12 @@ function calDayHtml() {
   ${d !== t ? `<button class="link calback" data-act="cal-today">Zu heute</button>` : ''}
   ${addBar('quick-event', 'quick-event', `${dl.length < 10 ? dl : fmtShort(d)}: z. B. Arzt 15 Uhr`, 'qe-err', 'Neuer Termin')}
   ${allDay.length ? `<p class="grp">Ganztags</p><div class="dh-all">${allDay.map(calEvBtn).join('')}</div>` : ''}
-  <div class="dday">${[...Array(to - from + 1)].map((_, i) => hourRow(from + i)).join('')}</div></section>
+  ${
+    // Ohne Termin mit Uhrzeit kein leeres Stundenraster über den ganzen Bildschirm – die Aufgaben rücken nach oben
+    timed.length
+      ? `<div class="dday">${[...Array(to - from + 1)].map((_, i) => hourRow(from + i)).join('')}</div>`
+      : `<p class="empty dday-empty">${allDay.length ? 'Sonst keine Termine.' : 'Keine Termine an diesem Tag.'}</p>`
+  }</section>
   <section class="card"><div class="sec"><h2>Aufgaben an diesem Tag</h2></div>${tasks.length ? `<div class="rows">${tasks.map(taskRow).join('')}</div>` : empty('Keine Aufgaben fällig.')}</section>`;
 }
 
@@ -215,6 +220,9 @@ function calSwipe(dir) {
   ['Monat', 'Month', 'Ay'],
   ['Woche', 'Week', 'Hafta'],
   ['frei', 'free', 'boş'],
+  ['keine Termine', 'no appointments', 'randevu yok'],
+  ['Sonst keine Termine.', 'No other appointments.', 'Başka randevu yok.'],
+  ['Keine Termine an diesem Tag.', 'No appointments on this day.', 'Bu gün randevu yok.'],
   ['Ganztags', 'All day', 'Tüm gün'],
   ['Zur aktuellen Woche', 'To this week', 'Bu haftaya'],
   ['Zu heute', 'To today', 'Bugüne'],

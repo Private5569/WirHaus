@@ -2228,7 +2228,11 @@ function runSelfTest() {
       click('[data-act="cal-today"]');
       const d = addDays(T, 1);
       click(`[data-act="cal-open-day"][data-d="${d}"]`);
-      const day = CALV === 'tag' && CAL.sel === d && view.querySelectorAll('.dh').length >= 15;
+      // volles Stundenraster nur, wenn es Termine mit Uhrzeit gibt; sonst ein kurzer Hinweis
+      const day =
+        CALV === 'tag' &&
+        CAL.sel === d &&
+        (view.querySelectorAll('.dh').length >= 15 || !!view.querySelector('.dday-empty'));
       const inp = view.querySelector('#quick-event');
       inp.value = 'Tagesansicht-Test 16 Uhr';
       inp.form.requestSubmit();
@@ -2945,6 +2949,46 @@ function runSelfTest() {
       CALV = 'monat';
       CAL = null;
       return CAL === null && month && week && day;
+    });
+    step('Kalender: Tag ohne Uhrzeit-Termine ohne leeres Raster, Woche ohne „frei“ neben Aufgaben', () => {
+      const d = addDays(T, 40);
+      CAL = null;
+      CALV = 'tag';
+      go('kalender');
+      CAL.sel = d;
+      render();
+      const timed = calOcc(d, d).filter(o => o.ev.time).length;
+      const empty1 = timed
+        ? !!view.querySelector('.dday')
+        : !view.querySelector('.dday') && !!view.querySelector('.dday-empty');
+      const ev = {
+        id: uid(),
+        title: 'Rastertest',
+        date: d,
+        time: '15:00',
+        type: 'familie',
+        members: [],
+        repeat: 'none',
+        hol: 'keep',
+        remind: false,
+        note: ''
+      };
+      h.events.push(ev);
+      render();
+      const grid =
+        !!view.querySelector('.dday') && view.querySelector('.dday').textContent.includes('Rastertest');
+      h.events = h.events.filter(e => e !== ev);
+      CALV = 'woche';
+      CAL.sel = T;
+      render();
+      const wk = [...view.querySelectorAll('.wk-day')].every(x => {
+        const free = x.querySelector('.wk-free');
+        return !(free && x.querySelector('.wk-tasks') && free.textContent === 'frei');
+      });
+      CALV = 'monat';
+      CAL = null;
+      go('start');
+      return empty1 && grid && wk;
     });
     // --- Zeitmaschine (25-zeitmaschine.js) – zuletzt, weil Zurückspringen den Haushalt austauscht ---
     step('Zeitmaschine: sichern, zurückspringen, wieder vorspringen', () => {
