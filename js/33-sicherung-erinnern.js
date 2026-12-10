@@ -90,4 +90,7 @@ A['bell-go'] = el => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;
 });
-I18P.en.push([/^Letzte Sicherung vor (\d+) Tagen – jetzt eine neue speichern$/, 'Last backup $1 days ago – save a new one now']);
+I18P.en.push([
+  /^Letzte Sicherung vor (\d+) Tagen – jetzt eine neue speichern$/,
+  'Last backup $1 days ago – save a new one now'
+]);

@@ -30,8 +30,24 @@ const PROBLEM_ERR_MAX = 3, // so viele technische Fehlermeldungen höchstens
   PROBLEM_ERR_LEN = 80; // und so lang jeweils höchstens
 
 function deviceText() {
-  const os = IS_IOS ? 'iPhone/iPad' : IS_ANDROID ? 'Android' : /Windows/.test(UA) ? 'Windows' : /Mac/.test(UA) ? 'Mac' : 'anderes Gerät';
-  const br = /Edg\//.test(UA) ? 'Edge' : /CriOS|Chrome\//.test(UA) ? 'Chrome' : /FxiOS|Firefox\//.test(UA) ? 'Firefox' : /Safari\//.test(UA) ? 'Safari' : 'anderer Browser';
+  const os = IS_IOS
+    ? 'iPhone/iPad'
+    : IS_ANDROID
+      ? 'Android'
+      : /Windows/.test(UA)
+        ? 'Windows'
+        : /Mac/.test(UA)
+          ? 'Mac'
+          : 'anderes Gerät';
+  const br = /Edg\//.test(UA)
+    ? 'Edge'
+    : /CriOS|Chrome\//.test(UA)
+      ? 'Chrome'
+      : /FxiOS|Firefox\//.test(UA)
+        ? 'Firefox'
+        : /Safari\//.test(UA)
+          ? 'Safari'
+          : 'anderer Browser';
   return `${os} · ${br}${IS_STANDALONE() ? ' · installiert' : ''}`;
 }
 
@@ -39,7 +55,10 @@ function deviceText() {
 function problemText(type) {
   const t = PROBLEM_TYPES.find(x => x[0] === type) || PROBLEM_TYPES[2];
   const shared = cloudOn(),
-    errs = ERRS.slice(-PROBLEM_ERR_MAX).map(e => `- ${String(e.at).slice(0, 16).replace('T', ' ')} · ${e.r || ''} · ${String(e.msg).slice(0, PROBLEM_ERR_LEN)}`);
+    errs = ERRS.slice(-PROBLEM_ERR_MAX).map(
+      e =>
+        `- ${String(e.at).slice(0, 16).replace('T', ' ')} · ${e.r || ''} · ${String(e.msg).slice(0, PROBLEM_ERR_LEN)}`
+    );
   return [
     'WirHaus – Problem melden',
     `Worum geht es: ${t[1]}`,
@@ -100,7 +119,9 @@ P.start = () => {
   if (!card) return html;
   // Ganz oben, noch vor „Erste Schritte“: bei einer Störung ist das gerade das Wichtigste
   const at = html.indexOf('<section class="card first-steps"');
-  return at >= 0 ? html.slice(0, at) + card + html.slice(at) : html.replace('<div id="start-dash"', card + '<div id="start-dash"');
+  return at >= 0
+    ? html.slice(0, at) + card + html.slice(at)
+    : html.replace('<div id="start-dash"', card + '<div id="start-dash"');
 };
 A['notice-off'] = () => {
   lsSet(NOTICE_KEY, NOTICE);
@@ -114,19 +135,39 @@ A['notice-off'] = () => {
   ['Problem melden', 'Report a problem', 'Sorun bildir'],
   ['Worum geht es?', 'What is it about?', 'Konu nedir?'],
   ['Etwas ist verschwunden oder falsch', 'Something is missing or wrong', 'Bir şey kayboldu veya yanlış'],
-  ['Die anderen sehen meine Änderungen nicht', 'The others don’t see my changes', 'Diğerleri değişikliklerimi görmüyor'],
+  [
+    'Die anderen sehen meine Änderungen nicht',
+    'The others don’t see my changes',
+    'Diğerleri değişikliklerimi görmüyor'
+  ],
   ['Etwas funktioniert nicht', 'Something doesn’t work', 'Bir şey çalışmıyor'],
   ['Frage zu meinen Daten', 'Question about my data', 'Verilerimle ilgili soru'],
   ['Idee oder Wunsch', 'Idea or wish', 'Fikir veya istek'],
-  ['Das wird mitgeschickt – sonst nichts. Keine Namen, keine Aufgaben, nichts aus eurem Haushalt.', 'This is what gets sent – nothing else. No names, no tasks, nothing from your household.', 'Gönderilen sadece bu – başka bir şey değil. İsim yok, görev yok, hanenizden hiçbir şey yok.'],
+  [
+    'Das wird mitgeschickt – sonst nichts. Keine Namen, keine Aufgaben, nichts aus eurem Haushalt.',
+    'This is what gets sent – nothing else. No names, no tasks, nothing from your household.',
+    'Gönderilen sadece bu – başka bir şey değil. İsim yok, görev yok, hanenizden hiçbir şey yok.'
+  ],
   ['Text kopieren', 'Copy text', 'Metni kopyala'],
   ['Text teilen oder kopieren', 'Share or copy text', 'Metni paylaş veya kopyala'],
   ['Formular öffnen', 'Open form', 'Formu aç'],
-  ['Formular öffnen, einfügen und beschreiben, was passiert ist', 'Open the form, paste and describe what happened', 'Formu aç, yapıştır ve ne olduğunu anlat'],
-  ['Tipp: In den Einstellungen unter „Zeitmaschine“ gibt es frühere Stände der letzten 14 Tage. Bitte nichts neu eingeben, bis wir geantwortet haben.', 'Tip: Settings → “Time machine” has earlier versions from the last 14 days. Please don’t re-enter anything until we have replied.', 'İpucu: Ayarlar → “Zaman makinesi” altında son 14 günün önceki halleri var. Biz yanıt verene kadar lütfen hiçbir şeyi yeniden girmeyin.'],
+  [
+    'Formular öffnen, einfügen und beschreiben, was passiert ist',
+    'Open the form, paste and describe what happened',
+    'Formu aç, yapıştır ve ne olduğunu anlat'
+  ],
+  [
+    'Tipp: In den Einstellungen unter „Zeitmaschine“ gibt es frühere Stände der letzten 14 Tage. Bitte nichts neu eingeben, bis wir geantwortet haben.',
+    'Tip: Settings → “Time machine” has earlier versions from the last 14 days. Please don’t re-enter anything until we have replied.',
+    'İpucu: Ayarlar → “Zaman makinesi” altında son 14 günün önceki halleri var. Biz yanıt verene kadar lütfen hiçbir şeyi yeniden girmeyin.'
+  ],
   ['Hinweis vom WirHaus-Team', 'Notice from the WirHaus team', 'WirHaus ekibinden duyuru'],
   ['Hinweis ausblenden', 'Hide notice', 'Duyuruyu gizle'],
-  ['Probleme? Hier melden – mit den Angaben, die wir zur Hilfe brauchen.', 'Problems? Report them here – with the details we need to help.', 'Sorun mu var? Buradan bildirin – yardım için gereken bilgilerle.']
+  [
+    'Probleme? Hier melden – mit den Angaben, die wir zur Hilfe brauchen.',
+    'Problems? Report them here – with the details we need to help.',
+    'Sorun mu var? Buradan bildirin – yardım için gereken bilgilerle.'
+  ]
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = I18N.en[de] || en;
   I18N.tr[de] = I18N.tr[de] || trk;

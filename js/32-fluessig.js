@@ -29,7 +29,15 @@ const CHECK_MS = 360; // so lange sieht man den Haken, bevor die Zeile wegrutsch
 function morphKey(el) {
   if (el.nodeType !== 1) return '';
   const d = el.dataset;
-  return el.id ? '#' + el.id : d.swipe ? 's:' + d.swipe : d.wg ? 'w:' + d.wg : d.act && d.id ? d.act + ':' + d.id : '';
+  return el.id
+    ? '#' + el.id
+    : d.swipe
+      ? 's:' + d.swipe
+      : d.wg
+        ? 'w:' + d.wg
+        : d.act && d.id
+          ? d.act + ':' + d.id
+          : '';
 }
 
 // ============================================================
@@ -40,10 +48,11 @@ let LAST_SUBMIT = 0;
 document.addEventListener('submit', () => (LAST_SUBMIT = Date.now()), true);
 
 function morphAttrs(a, b) {
-  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) {
-    if (name === 'open' && a.tagName === 'DETAILS') continue; // aufgeklappt lassen, was man selbst geöffnet hat
-    a.removeAttribute(name);
-  }
+  for (const { name } of [...a.attributes])
+    if (!b.hasAttribute(name)) {
+      if (name === 'open' && a.tagName === 'DETAILS') continue; // aufgeklappt lassen, was man selbst geöffnet hat
+      a.removeAttribute(name);
+    }
   for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
 }
 // Eingabefelder: Wert und Haken wie in der neuen Seite – außer man tippt gerade darin
@@ -52,7 +61,8 @@ function morphFormState(a, b) {
   if (tag === 'INPUT' || tag === 'TEXTAREA') {
     const typing = a === document.activeElement && Date.now() - LAST_SUBMIT > 500;
     if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked');
-    else if (!typing && a.type !== 'file') a.value = tag === 'TEXTAREA' ? b.textContent : b.getAttribute('value') || '';
+    else if (!typing && a.type !== 'file')
+      a.value = tag === 'TEXTAREA' ? b.textContent : b.getAttribute('value') || '';
   } else if (tag === 'OPTION') a.selected = b.hasAttribute('selected');
 }
 function morphNode(a, b) {
@@ -64,7 +74,9 @@ function morphNode(a, b) {
   morphFormState(a, b);
   if (a.tagName !== 'TEXTAREA') morphChildren(a, b);
 }
-const sameKind = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || (a.tagName === b.tagName && !morphKey(a) && !morphKey(b)));
+const sameKind = (a, b) =>
+  a.nodeType === b.nodeType &&
+  (a.nodeType !== 1 || (a.tagName === b.tagName && !morphKey(a) && !morphKey(b)));
 
 // Kinder abgleichen: erst über den Schlüssel, sonst über die Stelle
 function morphChildren(from, to) {
@@ -115,13 +127,23 @@ function flipPlay(before) {
     if (now.bottom < 0 || now.top > vh || !now.width) continue; // nicht sichtbar: nichts zu tun
     const was = before.get(k);
     if (!was) {
-      if (before.size) el.animate([{ opacity: 0, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE_OUT });
+      if (before.size)
+        el.animate(
+          [
+            { opacity: 0, transform: 'scale(0.97)' },
+            { opacity: 1, transform: 'none' }
+          ],
+          { duration: 240, easing: EASE_OUT }
+        );
       continue;
     }
     const dx = was.left - now.left,
       dy = was.top - now.top;
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1)
-      el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: EASE_OUT });
+      el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], {
+        duration: MOVE_MS,
+        easing: EASE_OUT
+      });
   }
 }
 
@@ -231,13 +253,21 @@ closeSheet = function () {
     ghost.className = 'sheet sheet-ghost';
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
-    Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    Object.assign(ghost.style, {
+      left: r.left + 'px',
+      top: r.top + 'px',
+      width: r.width + 'px',
+      height: r.height + 'px'
+    });
     shade = document.createElement('div');
     shade.className = 'ovl-ghost';
     document.body.append(shade, ghost);
     ghost.scrollTop = sheet.scrollTop;
     const out = wide
-      ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }]
+      ? [
+          { opacity: 1, transform: 'none' },
+          { opacity: 0, transform: 'scale(0.96)' }
+        ]
       : [{ transform: 'none' }, { transform: `translateY(${Math.max(80, innerHeight - r.top)}px)` }];
     ghost.animate(out, { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
     shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' });
@@ -265,7 +295,9 @@ sheet.addEventListener('pointerdown', e => {
   SHEET_DRAG = { y: e.clientY, id: e.pointerId, dy: 0 };
   try {
     sheet.setPointerCapture(e.pointerId);
-  } catch (x) {}
+  } catch (x) {
+    // Zeiger schon losgelassen: Wischen funktioniert auch ohne
+  }
 });
 sheet.addEventListener('pointermove', e => {
   if (!SHEET_DRAG || e.pointerId !== SHEET_DRAG.id) return;
@@ -325,7 +357,8 @@ function sinceSentence(c, prev = PREV_VISIT) {
   const since = diff(c.t, prev) < 7 ? 'Seit ' + WD[parse(prev).getDay()] : 'Seit dem ' + fmtDate(prev),
     parts = [];
   if (done.length) parts.push(`${done.length} ${done.length > 1 ? 'Aufgaben' : 'Aufgabe'} erledigt`);
-  if (added.length) parts.push(`${added.length} ${added.length > 1 ? 'Sachen' : 'Sache'} auf die Einkaufsliste gesetzt`);
+  if (added.length)
+    parts.push(`${added.length} ${added.length > 1 ? 'Sachen' : 'Sache'} auf die Einkaufsliste gesetzt`);
   return ['repeat', `${since} ${who.length > 1 ? 'haben' : 'hat'} ${listWords(who)} ${listWords(parts)}.`];
 }
 
@@ -340,21 +373,36 @@ function daySentences(c) {
   // Tagesfortschritt gehört hierher (früher doppelt in der eigenen Kachel „Haushalt heute“)
   const doneToday = dayProgress().done;
   if (c.today.length)
-    out.push(['check', `${c.today.length} ${c.today.length > 1 ? 'Aufgaben stehen' : 'Aufgabe steht'} heute an${overdue ? `, ${overdue} davon ${overdue > 1 ? 'sind' : 'ist'} schon überfällig` : ''}.`]);
+    out.push([
+      'check',
+      `${c.today.length} ${c.today.length > 1 ? 'Aufgaben stehen' : 'Aufgabe steht'} heute an${overdue ? `, ${overdue} davon ${overdue > 1 ? 'sind' : 'ist'} schon überfällig` : ''}.`
+    ]);
   else if (doneToday) out.push(['check', 'Heute sind alle Aufgaben erledigt.']);
   else out.push(['check', 'Heute steht keine Aufgabe an.']);
-  if (doneToday && c.today.length) out.push(['star', `Schon geschafft: ${doneToday} ${doneToday > 1 ? 'Aufgaben' : 'Aufgabe'}.`]);
+  if (doneToday && c.today.length)
+    out.push(['star', `Schon geschafft: ${doneToday} ${doneToday > 1 ? 'Aufgaben' : 'Aufgabe'}.`]);
   if (evs.length)
-    out.push(['cal', `${evs.length > 1 ? evs.length + ' Termine' : 'Ein Termin'}: ${listWords(evs.slice(0, 3).map(o => (o.ev.time ? o.ev.time + ' ' : '') + o.ev.title))}.`]);
+    out.push([
+      'cal',
+      `${evs.length > 1 ? evs.length + ' Termine' : 'Ein Termin'}: ${listWords(evs.slice(0, 3).map(o => (o.ev.time ? o.ev.time + ' ' : '') + o.ev.title))}.`
+    ]);
   const meal = mealOn(t);
   if (meal) out.push(['food', `Zum Essen gibt’s ${meal.title}.`]);
-  if (c.shop.length) out.push(['cart', `${c.shop.length} ${c.shop.length > 1 ? 'Sachen stehen' : 'Sache steht'} auf der Einkaufsliste.`]);
+  if (c.shop.length)
+    out.push([
+      'cart',
+      `${c.shop.length} ${c.shop.length > 1 ? 'Sachen stehen' : 'Sache steht'} auf der Einkaufsliste.`
+    ]);
   const bdays = active().filter(m => m.birthday && m.birthday.slice(5) === t.slice(5));
   if (bdays.length) out.push(['star', `Heute hat ${listWords(bdays.map(m => m.name))} Geburtstag! 🎉`]);
   if (late) {
     const tm = addDays(t, 1),
       ev2 = c.occ.filter(o => o.date === tm && o.ev.type !== 'feiertag');
-    if (ev2.length) out.push(['right', `Morgen: ${listWords(ev2.slice(0, 2).map(o => (o.ev.time ? o.ev.time + ' ' : '') + o.ev.title))}.`]);
+    if (ev2.length)
+      out.push([
+        'right',
+        `Morgen: ${listWords(ev2.slice(0, 2).map(o => (o.ev.time ? o.ev.time + ' ' : '') + o.ev.title))}.`
+      ]);
   }
   return out;
 }
@@ -394,7 +442,11 @@ addWidget({
 // ============================================================
 [
   ['Euer Tag', 'Your day', 'Gününüz'],
-  ['Der Tag in ganzen Sätzen – abends mit Blick auf morgen', 'Your day in plain sentences – in the evening with a look at tomorrow', 'Gün tam cümlelerle – akşam yarına bakışla'],
+  [
+    'Der Tag in ganzen Sätzen – abends mit Blick auf morgen',
+    'Your day in plain sentences – in the evening with a look at tomorrow',
+    'Gün tam cümlelerle – akşam yarına bakışla'
+  ],
   ['Heute sind alle Aufgaben erledigt.', 'All tasks are done today.', 'Bugün tüm görevler bitti.'],
   ['Heute steht keine Aufgabe an.', 'No tasks due today.', 'Bugün görev yok.'],
   ['Schon geschafft: 1 Aufgabe.', 'Already done: 1 task.', 'Tamamlanan: 1 görev.']
@@ -406,7 +458,10 @@ addWidget({
 const enList = s => s.replace(/ und /g, ' and ');
 I18P.en.push(
   // zuerst die genaueren Sätze (mit Überfälligen), sonst bliebe der Nebensatz deutsch
-  [/^(\d+) Aufgaben? (?:stehen|steht) heute an, (\d+) davon (?:sind|ist) schon überfällig\.$/, (m, n, o) => `${n} ${n === '1' ? 'task' : 'tasks'} due today, ${o} already overdue.`],
+  [
+    /^(\d+) Aufgaben? (?:stehen|steht) heute an, (\d+) davon (?:sind|ist) schon überfällig\.$/,
+    (m, n, o) => `${n} ${n === '1' ? 'task' : 'tasks'} due today, ${o} already overdue.`
+  ],
   [/^(\d+) Termine: (.+)\.$/, (m, n, l) => `${n} events: ${enList(l)}.`],
   [/^Ein Termin: (.+)\.$/, (m, l) => `One event: ${l}.`],
   [/^Morgen: (.+)\.$/, (m, l) => `Tomorrow: ${enList(l)}.`],

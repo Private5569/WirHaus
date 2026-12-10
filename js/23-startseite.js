@@ -27,7 +27,9 @@
 // Daten, die mehrere Kacheln brauchen – einmal pro Anzeige berechnet
 function startData() {
   const t = TODAY();
-  const today = S.tasks.filter(x => !x.done && x.due && x.due <= t).sort((a, b) => a.due.localeCompare(b.due));
+  const today = S.tasks
+    .filter(x => !x.done && x.due && x.due <= t)
+    .sort((a, b) => a.due.localeCompare(b.due));
   const occ = occurrences(t, addDays(t, 60));
   const now = new Date(),
     nowHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -74,7 +76,9 @@ function nextEventHtml(c) {
       : esc((ET[e.type] || ET.familie)[0]);
   const act = e.auto ? 'data-act="noop"' : `data-act="edit-event" data-id="${esc(e.id)}"`;
   const bar =
-    mins != null ? `<span class="lb"><i style="width:${Math.max(6, Math.min(96, 100 - mins / 7.2))}%"></i></span>` : '';
+    mins != null
+      ? `<span class="lb"><i style="width:${Math.max(6, Math.min(96, 100 - mins / 7.2))}%"></i></span>`
+      : '';
   return `<button class="live" ${act} aria-label="Nächster Termin: ${esc(e.title)} ${esc(countdown)}"><span class="li" style="background:${evColor(e)}">${ic('cal')}</span><span class="lt"><b>${esc(e.title)}</b><span>${who} · ${esc(e.time)}</span></span><span class="lc">${esc(countdown)}</span>${bar}</button>`;
 }
 
@@ -120,8 +124,13 @@ const WIDGETS = [
     html: c => {
       const meal = mealOn(c.t);
       // Die Essens-Zeile nur, wenn der Haushalt den Essensplan nutzt – sonst ist „Noch nichts geplant“ nur Lärm
-      const mealRow = !meal && !S.meals.length ? '' : `<button class="mealrow" data-act="meal" data-d="${c.t}"><span class="ti t2">${ic('food')}</span><span class="tmain"><span class="m">Heute gibt’s</span><span class="t">${meal ? esc(meal.title) : 'Noch nichts geplant – antippen'}</span></span>${ic('right')}</button>`;
-      const tasks = c.today.slice(0, 6).map(taskRow).join('') || (c.evToday.length ? '' : empty('Alles erledigt. Schön!'));
+      const mealRow =
+        !meal && !S.meals.length
+          ? ''
+          : `<button class="mealrow" data-act="meal" data-d="${c.t}"><span class="ti t2">${ic('food')}</span><span class="tmain"><span class="m">Heute gibt’s</span><span class="t">${meal ? esc(meal.title) : 'Noch nichts geplant – antippen'}</span></span>${ic('right')}</button>`;
+      const tasks =
+        c.today.slice(0, 6).map(taskRow).join('') ||
+        (c.evToday.length ? '' : empty('Alles erledigt. Schön!'));
       const more = c.today.length > 6 ? navLink('aufgaben', `+ ${c.today.length - 6} weitere`) : '';
       return `<section class="card" id="start-today">${cardHead('Heute', navLink('aufgaben', 'Alle Aufgaben'))}
    ${mealRow}${c.evToday.map(evRow).join('')}<div class="rows">${tasks}</div>${more}</section>`;
@@ -141,7 +150,9 @@ const WIDGETS = [
           ? `<button class="link" data-act="rewards">⭐ Belohnungen</button>`
           : `<button class="link" data-act="invite">+ Einladen</button>`;
       return `<section class="fam card" aria-label="Wir heute">${cardHead('Wir heute', link)}
-   <div class="faces" id="who-today">${active().map(m => faceBtn(m, c.t)).join('')}</div></section>`;
+   <div class="faces" id="who-today">${active()
+     .map(m => faceBtn(m, c.t))
+     .join('')}</div></section>`;
     }
   },
   {
@@ -154,7 +165,10 @@ const WIDGETS = [
     html: c => {
       const n = c.shop.length,
         txt = n
-          ? c.shop.slice(0, 3).map(x => esc(x.title)).join(', ') + (n > 3 ? ` und ${n - 3} weitere` : '')
+          ? c.shop
+              .slice(0, 3)
+              .map(x => esc(x.title))
+              .join(', ') + (n > 3 ? ` und ${n - 3} weitere` : '')
           : 'Alles da – nichts fehlt.';
       return `<button class="card shopsum" data-nav="einkauf"><span class="ti t2">${ic('cart')}</span><span class="tmain"><span class="t">Einkaufsliste${n ? ` · ${n}` : ''}</span><span class="m">${txt}</span></span>${ic('right')}</button>`;
     }
@@ -168,7 +182,9 @@ const WIDGETS = [
     size: 'klein',
     on: false,
     html: c => {
-      const soon = c.occ.filter(o => o.date > c.t && o.date <= addDays(c.t, 14) && o.ev.type !== 'feiertag').slice(0, 4);
+      const soon = c.occ
+        .filter(o => o.date > c.t && o.date <= addDays(c.t, 14) && o.ev.type !== 'feiertag')
+        .slice(0, 4);
       return `<section class="card">${cardHead('Demnächst', navLink('kalender', 'Kalender'))}
    ${soon.map(evRow).join('') || empty('Keine Termine in den nächsten 14 Tagen.')}</section>`;
     }
@@ -271,7 +287,9 @@ function widgetBox(w, c) {
     softError('Kachel ' + w.id + ': ' + e.message, true);
   }
   if (!inner && !START_EDIT) return '';
-  const body = inner || `<div class="card wg-leer">${ic(w.icon)}<span>${w.name}<small>gerade nichts zu zeigen</small></span></div>`;
+  const body =
+    inner ||
+    `<div class="card wg-leer">${ic(w.icon)}<span>${w.name}<small>gerade nichts zu zeigen</small></span></div>`;
   return `<div class="wg wg-${w.size}" data-wg="${w.id}">
   <button class="wg-minus" data-act="start-hide" data-id="${w.id}" aria-label="${w.name} ausblenden">−</button>
   ${body}</div>`;
@@ -389,7 +407,8 @@ window.addEventListener(
   true
 );
 window.addEventListener('pointermove', e => {
-  if (HOLD && e.pointerId === HOLD.id && Math.hypot(e.clientX - HOLD.x, e.clientY - HOLD.y) > HOLD_MOVE) holdCancel();
+  if (HOLD && e.pointerId === HOLD.id && Math.hypot(e.clientX - HOLD.x, e.clientY - HOLD.y) > HOLD_MOVE)
+    holdCancel();
 });
 window.addEventListener('pointerup', holdCancel);
 window.addEventListener('pointercancel', holdCancel);
@@ -433,7 +452,18 @@ let DRAG = null;
 const dashEl = () => document.querySelector('#start-dash .dash');
 
 function dragArm(e, w) {
-  DRAG = { w, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, raf: 0, tx: 0, ty: 0 };
+  DRAG = {
+    w,
+    id: e.pointerId,
+    x0: e.clientX,
+    y0: e.clientY,
+    x: e.clientX,
+    y: e.clientY,
+    on: false,
+    raf: 0,
+    tx: 0,
+    ty: 0
+  };
 }
 
 // Ziehen beginnt: Abstand Finger ↔ Kachelecke merken, Kachel anheben
@@ -500,7 +530,13 @@ function dragTarget() {
     cy = w.offsetTop + DRAG.ty + w.offsetHeight / 2;
   for (const x of w.parentNode.children) {
     if (x === w || !x.classList.contains('wg')) continue;
-    if (cx > x.offsetLeft && cx < x.offsetLeft + x.offsetWidth && cy > x.offsetTop && cy < x.offsetTop + x.offsetHeight) return x;
+    if (
+      cx > x.offsetLeft &&
+      cx < x.offsetLeft + x.offsetWidth &&
+      cy > x.offsetTop &&
+      cy < x.offsetTop + x.offsetHeight
+    )
+      return x;
   }
   return null;
 }

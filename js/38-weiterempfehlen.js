@@ -21,7 +21,8 @@
 const EMPFEHLEN_URL = 'https://private5569.github.io/WirHaus/ueber.html';
 const empfehlenText = () =>
   'Wir organisieren unseren Haushalt mit WirHaus: Aufgaben fair verteilt, Termine und Einkauf an einem Ort. ' +
-  'Kostenlos, ohne Konto, ohne Werbung. Schau mal: ' + EMPFEHLEN_URL;
+  'Kostenlos, ohne Konto, ohne Werbung. Schau mal: ' +
+  EMPFEHLEN_URL;
 
 // ============================================================
 // 2. Karte in den Einstellungen

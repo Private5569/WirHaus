@@ -41,27 +41,32 @@ P.aufgaben = () => {
  ${addBar('quick-task', 'quick-task', who ? `Neue Aufgabe für ${who} …` : 'z. B. Bad putzen Samstag', 'qt-err', 'Neue Aufgabe')}
  ${taskProgressCard(list)}
  ${ratHint()}
- ${active().length < 2 && FILTER === 'alle' ? '' : `<div class="chips sx">${[
-   ['alle', 'Alle'],
-   ['meine', 'Meine']
- ]
-   .map(
-     ([k, l]) =>
-       `<button class="chip" data-act="filter" data-f="${k}" aria-pressed="${FILTER === k}">${l}</button>`
-   )
-   .join('')}${active()
-   .filter(m => m.id !== S.me)
-   .map(
-     m =>
-       `<button class="chip pchip" data-act="filter" data-f="m:${esc(m.id)}" aria-pressed="${FILTER === 'm:' + m.id}">${av(m, 's')}${esc(m.name)}${isAway(m, t) ? ' ✈︎' : ''}</button>`
-   )
-   .join('')}</div>`}
+ ${
+   active().length < 2 && FILTER === 'alle'
+     ? ''
+     : `<div class="chips sx">${[
+         ['alle', 'Alle'],
+         ['meine', 'Meine']
+       ]
+         .map(
+           ([k, l]) =>
+             `<button class="chip" data-act="filter" data-f="${k}" aria-pressed="${FILTER === k}">${l}</button>`
+         )
+         .join('')}${active()
+         .filter(m => m.id !== S.me)
+         .map(
+           m =>
+             `<button class="chip pchip" data-act="filter" data-f="m:${esc(m.id)}" aria-pressed="${FILTER === 'm:' + m.id}">${av(m, 's')}${esc(m.name)}${isAway(m, t) ? ' ✈︎' : ''}</button>`
+         )
+         .join('')}</div>`
+ }
  ${areaChips(allOpen)}
  <section class="card">
   <div class="sorthead">${sortBtn()}</div>
   ${
-    g.map(([k, l]) => `<p class="grp">${esc(k)}</p><div class="rows">${l.map(taskRow).join('')}</div>`).join('') ||
-    empty(TAREA ? 'In diesem Bereich ist nichts offen.' : 'Keine offenen Aufgaben. Stark!')
+    g
+      .map(([k, l]) => `<p class="grp">${esc(k)}</p><div class="rows">${l.map(taskRow).join('')}</div>`)
+      .join('') || empty(TAREA ? 'In diesem Bereich ist nichts offen.' : 'Keine offenen Aufgaben. Stark!')
   }
   ${done.length ? `<details class="more"><summary>Erledigt (${done.length})</summary><div class="rows">${done.slice(0, DONE_SHOW).map(taskRow).join('')}</div>${done.length > DONE_SHOW ? `<button class="btn small sec2 more-btn" data-act="task-done-more">Ältere zeigen (${Math.min(DONE_STEP, done.length - DONE_SHOW)} von ${done.length - DONE_SHOW})</button>` : ''}</details>` : ''}
  </section>
@@ -141,7 +146,10 @@ P.einkauf = () => {
         const l = open.filter(x => catOf(x) === c);
         return l.length ? `<p class="grp">${c}</p><div class="rows">${l.map(shopRow).join('')}</div>` : '';
       })
-      .join('') || empty(blank ? 'Noch nichts auf der Liste. Schreibt oben, was fehlt – z. B. „2 l Milch“.' : 'Alles eingekauft!')
+      .join('') ||
+    empty(
+      blank ? 'Noch nichts auf der Liste. Schreibt oben, was fehlt – z. B. „2 l Milch“.' : 'Alles eingekauft!'
+    )
   }
   ${done.length ? `<details class="more"${open.length ? '' : ' open'}><summary>Im Wagen (${done.length})</summary><div class="rows">${done.map(shopRow).join('')}</div><button class="btn small sec2" style="margin-top:10px" data-act="clear-shop">${ic('trash')}Aus der Liste entfernen</button></details>` : ''}
  </section>

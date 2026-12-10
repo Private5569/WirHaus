@@ -44,7 +44,9 @@ function go(r) {
   if (!TEST) {
     try {
       history.replaceState(null, '', '#' + r);
-    } catch (e) {}
+    } catch (e) {
+      // Adresszeile nicht änderbar (z. B. eingebettet oder Datei-Vorschau): unwichtig
+    }
     window.scrollTo(0, 0);
     wakeFor(r);
   }

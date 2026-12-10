@@ -64,7 +64,14 @@ function tmSummary(h) {
 }
 
 function tmSnapshot(kind) {
-  return { day: TODAY(), at: new Date().toISOString(), kind, v: APP_VERSION, sum: tmSummary(S), data: shareable(S) };
+  return {
+    day: TODAY(),
+    at: new Date().toISOString(),
+    kind,
+    v: APP_VERSION,
+    sum: tmSummary(S),
+    data: shareable(S)
+  };
 }
 
 // ============================================================
@@ -85,7 +92,12 @@ function tmDaily() {
 function tmDayLabel(s) {
   const d = s.day,
     t = TODAY();
-  const day = d === t ? 'Heute' : d === addDays(t, -1) ? 'Gestern' : `${WD[new Date(d + 'T12:00').getDay()]}, ${fmtDate(d)}`;
+  const day =
+    d === t
+      ? 'Heute'
+      : d === addDays(t, -1)
+        ? 'Gestern'
+        : `${WD[new Date(d + 'T12:00').getDay()]}, ${fmtDate(d)}`;
   const time = new Date(s.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   return s.kind === 'vorher' ? `${day}, ${time} – vor dem Zurückspringen` : `${day} früh`;
 }
@@ -96,7 +108,10 @@ function tmCard() {
   const list = tmList();
   const rows = list
     .map(
-      (s, i) => `<div class="row tm-row"><span class="tmain" style="min-height:0"><span class="t">${tmDayLabel(s)}</span><span class="m">${tmSumText(s)}</span></span>
+      (
+        s,
+        i
+      ) => `<div class="row tm-row"><span class="tmain" style="min-height:0"><span class="t">${tmDayLabel(s)}</span><span class="m">${tmSumText(s)}</span></span>
     <button class="btn small sec2" data-act="tm-ask" data-i="${i}">Zurückspringen</button></div>`
     )
     .join('');

@@ -26,7 +26,8 @@
 // ============================================================
 const consentGiven = (h = S) => !!(h && h.settings && h.settings.cloudConsent && h.settings.cloudConsent.at);
 // Braucht dieser (schon geteilte) Haushalt noch eine Bestätigung?
-const consentMissing = (h = S) => !!(h && h.cloud && h.cloud.id) && STORE.current === 'own' && !consentGiven(h);
+const consentMissing = (h = S) =>
+  !!(h && h.cloud && h.cloud.id) && STORE.current === 'own' && !consentGiven(h);
 let CONSENT_WAIT = null; // { ok, no } solange das Fenster beim Teilen offen ist
 
 // ============================================================
@@ -134,7 +135,13 @@ const remindersBeforeConsent = reminders;
 reminders = function () {
   const r = remindersBeforeConsent();
   if (consentMissing())
-    r.push({ k: 'warn', cat: 'daten', who: 'adults', text: 'Bitte bestätigt den Datenschutz-Hinweis zum gemeinsamen Haushalt', go: 'consent' });
+    r.push({
+      k: 'warn',
+      cat: 'daten',
+      who: 'adults',
+      text: 'Bitte bestätigt den Datenschutz-Hinweis zum gemeinsamen Haushalt',
+      go: 'consent'
+    });
   return r;
 };
 const bellGoBeforeConsent = A['bell-go'];
@@ -156,11 +163,27 @@ A['bell-go'] = el => {
   ['Bestätigen', 'Confirm', 'Onayla'],
   ['Teilen beenden …', 'Stop sharing …', 'Paylaşımı bitir …'],
   ['Datenschutzerklärung lesen', 'Read the privacy policy', 'Gizlilik politikasını oku'],
-  ['Bitte zuerst „Ich bin einverstanden“ einschalten.', 'Please switch on “I agree” first.', 'Lütfen önce “Kabul ediyorum”u açın.'],
+  [
+    'Bitte zuerst „Ich bin einverstanden“ einschalten.',
+    'Please switch on “I agree” first.',
+    'Lütfen önce “Kabul ediyorum”u açın.'
+  ],
   ['Danke – bestätigt', 'Thanks – confirmed', 'Teşekkürler – onaylandı'],
-  ['Bitte bestätigt den Datenschutz-Hinweis zum gemeinsamen Haushalt', 'Please confirm the privacy notice for your shared household', 'Lütfen ortak hane gizlilik bildirimini onaylayın'],
-  ['Einladung ohne gemeinsamen Haushalt – teilen könnt ihr später in den Einstellungen', 'Invitation without a shared household – you can share later in Settings', 'Ortak hane olmadan davet – daha sonra ayarlardan paylaşabilirsiniz'],
-  ['Zugriff hat nur, wer euren Einladungscode hat.', 'Only people with your invitation code have access.', 'Yalnızca davet kodunuza sahip olanlar erişebilir.'],
+  [
+    'Bitte bestätigt den Datenschutz-Hinweis zum gemeinsamen Haushalt',
+    'Please confirm the privacy notice for your shared household',
+    'Lütfen ortak hane gizlilik bildirimini onaylayın'
+  ],
+  [
+    'Einladung ohne gemeinsamen Haushalt – teilen könnt ihr später in den Einstellungen',
+    'Invitation without a shared household – you can share later in Settings',
+    'Ortak hane olmadan davet – daha sonra ayarlardan paylaşabilirsiniz'
+  ],
+  [
+    'Zugriff hat nur, wer euren Einladungscode hat.',
+    'Only people with your invitation code have access.',
+    'Yalnızca davet kodunuza sahip olanlar erişebilir.'
+  ],
   [
     'Unsere Haushaltsdaten – auch Gesundheitsangaben, falls wir welche eintragen – dürfen dafür in Frankfurt gespeichert werden.',
     'Our household data – including health information, if we enter any – may be stored in Frankfurt for this.',

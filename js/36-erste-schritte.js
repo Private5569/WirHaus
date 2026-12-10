@@ -177,12 +177,28 @@ storageCard = function () {
 [
   ['Eine Aufgabe abhaken', 'Tick off a task', 'Bir görevi tamamla'],
   ['Kreis antippen = erledigt', 'Tap the circle = done', 'Daireye dokun = bitti'],
-  ['Etwas auf die Einkaufsliste schreiben', 'Add something to the shopping list', 'Alışveriş listesine bir şey ekle'],
+  [
+    'Etwas auf die Einkaufsliste schreiben',
+    'Add something to the shopping list',
+    'Alışveriş listesine bir şey ekle'
+  ],
   ['Zum Beispiel „2 l Milch“', 'For example “2 l milk”', 'Örneğin “2 l süt”'],
   ['Einen Termin eintragen', 'Add an event', 'Bir etkinlik ekle'],
-  ['Zum Beispiel „Zahnarzt Freitag 15 Uhr“', 'For example “Dentist Friday 3 pm”', 'Örneğin “Dişçi cuma 15:00”'],
-  ['Den Haushalt mit euren Leuten teilen', 'Share the household with your people', 'Haneyi ev halkınla paylaş'],
-  ['Dann sehen alle Handys dasselbe', 'Then every phone shows the same', 'Böylece tüm telefonlar aynısını görür'],
+  [
+    'Zum Beispiel „Zahnarzt Freitag 15 Uhr“',
+    'For example “Dentist Friday 3 pm”',
+    'Örneğin “Dişçi cuma 15:00”'
+  ],
+  [
+    'Den Haushalt mit euren Leuten teilen',
+    'Share the household with your people',
+    'Haneyi ev halkınla paylaş'
+  ],
+  [
+    'Dann sehen alle Handys dasselbe',
+    'Then every phone shows the same',
+    'Böylece tüm telefonlar aynısını görür'
+  ],
   ['Erinnerungen aufs Handy holen', 'Get reminders on your phone', 'Hatırlatmaları telefona al'],
   ['Morgens um 7 und abends um 19 Uhr', 'At 7 am and 7 pm', 'Sabah 7’de ve akşam 19’da'],
   ['Geschafft', 'Done', 'Tamam'],
@@ -194,18 +210,42 @@ storageCard = function () {
     'Artık en önemlisini biliyorsunuz. Daha fazla ipucu Ayarlar’da “Yardım ve geri bildirim” altında.'
   ],
   ['Erste Schritte ausblenden', 'Hide first steps', 'İlk adımları gizle'],
-  ['Ausgeblendet – Tipps gibt es jederzeit in den Einstellungen', 'Hidden – tips are always in Settings', 'Gizlendi – ipuçları her zaman Ayarlar’da'],
+  [
+    'Ausgeblendet – Tipps gibt es jederzeit in den Einstellungen',
+    'Hidden – tips are always in Settings',
+    'Gizlendi – ipuçları her zaman Ayarlar’da'
+  ],
   ['So gehen wir mit euren Daten um', 'How we handle your data', 'Verilerinizi nasıl ele alıyoruz'],
-  ['Ohne Konto: Ihr braucht weder E-Mail-Adresse noch Passwort.', 'No account: you need neither an email address nor a password.', 'Hesap yok: e-posta adresi veya şifre gerekmez.'],
+  [
+    'Ohne Konto: Ihr braucht weder E-Mail-Adresse noch Passwort.',
+    'No account: you need neither an email address nor a password.',
+    'Hesap yok: e-posta adresi veya şifre gerekmez.'
+  ],
   [
     'Euer Haushalt ist geteilt. Eure Daten liegen auf diesem Gerät und als Kopie bei Supabase in Frankfurt (EU), damit alle dasselbe sehen.',
     'Your household is shared. Your data is on this device and, as a copy, with Supabase in Frankfurt (EU), so everyone sees the same.',
     'Haneniz paylaşılıyor. Verileriniz bu cihazda ve herkes aynısını görsün diye bir kopyası Frankfurt’ta (AB) Supabase’de.'
   ],
-  ['Euer Haushalt ist nicht geteilt. Alles bleibt auf diesem Gerät.', 'Your household is not shared. Everything stays on this device.', 'Haneniz paylaşılmıyor. Her şey bu cihazda kalır.'],
-  ['Ihr könnt jederzeit alles als Datei sichern.', 'You can back up everything as a file at any time.', 'İstediğiniz zaman her şeyi dosya olarak yedekleyebilirsiniz.'],
-  ['Keine Werbung, kein Tracking, keine Analyse-Dienste.', 'No ads, no tracking, no analytics services.', 'Reklam yok, izleme yok, analiz hizmeti yok.'],
-  ['Ihr könnt jederzeit alles als Datei sichern und das Teilen beenden.', 'You can back up everything as a file and stop sharing at any time.', 'İstediğiniz zaman her şeyi dosya olarak yedekleyebilir ve paylaşımı bitirebilirsiniz.']
+  [
+    'Euer Haushalt ist nicht geteilt. Alles bleibt auf diesem Gerät.',
+    'Your household is not shared. Everything stays on this device.',
+    'Haneniz paylaşılmıyor. Her şey bu cihazda kalır.'
+  ],
+  [
+    'Ihr könnt jederzeit alles als Datei sichern.',
+    'You can back up everything as a file at any time.',
+    'İstediğiniz zaman her şeyi dosya olarak yedekleyebilirsiniz.'
+  ],
+  [
+    'Keine Werbung, kein Tracking, keine Analyse-Dienste.',
+    'No ads, no tracking, no analytics services.',
+    'Reklam yok, izleme yok, analiz hizmeti yok.'
+  ],
+  [
+    'Ihr könnt jederzeit alles als Datei sichern und das Teilen beenden.',
+    'You can back up everything as a file and stop sharing at any time.',
+    'İstediğiniz zaman her şeyi dosya olarak yedekleyebilir ve paylaşımı bitirebilirsiniz.'
+  ]
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = en;
   I18N.tr[de] = trk;
@@ -213,11 +253,23 @@ storageCard = function () {
 KIDBLOCK.add('first-off');
 I18P.en.push(
   [/^Erste Schritte, (.+)$/, (m, n) => `First steps, ${n}`],
-  [/^(\d+) von (\d+) erledigt · so lernt ihr WirHaus in ein paar Minuten kennen\.$/, (m, a, b) => `${a} of ${b} done · get to know WirHaus in a few minutes.`],
-  [/^Zustimmung zum Teilen erteilt am (.+?)( von (.+))?\.$/, (m, d, x, who) => `Consent to share given on ${d}${who ? ' by ' + who : ''}.`]
+  [
+    /^(\d+) von (\d+) erledigt · so lernt ihr WirHaus in ein paar Minuten kennen\.$/,
+    (m, a, b) => `${a} of ${b} done · get to know WirHaus in a few minutes.`
+  ],
+  [
+    /^Zustimmung zum Teilen erteilt am (.+?)( von (.+))?\.$/,
+    (m, d, x, who) => `Consent to share given on ${d}${who ? ' by ' + who : ''}.`
+  ]
 );
 I18P.tr.push(
   [/^Erste Schritte, (.+)$/, (m, n) => `İlk adımlar, ${n}`],
-  [/^(\d+) von (\d+) erledigt · so lernt ihr WirHaus in ein paar Minuten kennen\.$/, (m, a, b) => `${b} adımdan ${a} tamam · WirHaus’u birkaç dakikada tanıyın.`],
-  [/^Zustimmung zum Teilen erteilt am (.+?)( von (.+))?\.$/, (m, d, x, who) => `Paylaşım onayı: ${d}${who ? ' (' + who + ')' : ''}.`]
+  [
+    /^(\d+) von (\d+) erledigt · so lernt ihr WirHaus in ein paar Minuten kennen\.$/,
+    (m, a, b) => `${b} adımdan ${a} tamam · WirHaus’u birkaç dakikada tanıyın.`
+  ],
+  [
+    /^Zustimmung zum Teilen erteilt am (.+?)( von (.+))?\.$/,
+    (m, d, x, who) => `Paylaşım onayı: ${d}${who ? ' (' + who + ')' : ''}.`
+  ]
 );

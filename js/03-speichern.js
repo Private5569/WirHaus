@@ -230,7 +230,9 @@ function load() {
       const s = JSON.parse(raw);
       if (s && s.households && s.households[s.current]) STORE = s;
     }
-  } catch (e) {}
+  } catch (e) {
+    // unlesbare Daten: direkt darunter gesichert und erklärt (keepBrokenData)
+  }
   // Daten da, aber nicht lesbar: Kopie aufheben, bevor irgendetwas überschrieben wird (27-speicherschutz.js)
   if (raw && !STORE && typeof keepBrokenData === 'function') keepBrokenData(raw);
   let fresh = false;
@@ -285,7 +287,8 @@ function migrate(h) {
   h.proposals = arr(h.proposals); // Familienrat: Vorschläge für neue Aufgaben
   for (const k in COLL) if (!Array.isArray(h.coll[k])) h.coll[k] = [];
   // Auch hier: kaputte Einträge (null, Text) fallen weg, fehlende Kennungen werden ergänzt – sonst stürzt jede Seite ab
-  const objs = list => list.filter(x => x && typeof x === 'object').map(x => (x.id ? x : Object.assign(x, { id: uid() })));
+  const objs = list =>
+    list.filter(x => x && typeof x === 'object').map(x => (x.id ? x : Object.assign(x, { id: uid() })));
   for (const k in COLL) h.coll[k] = objs(h.coll[k]);
   for (const k of ['notes', 'meals', 'rewards', 'proposals']) h[k] = objs(h[k]);
   h.settings = Object.assign(
@@ -305,7 +308,10 @@ function save(noSync) {
   if (!noSync && typeof scheduleSync === 'function')
     try {
       scheduleSync();
-    } catch (e) {}
+    } catch (e) {
+      // Lokal ist gespeichert; der Abgleich holt es beim nächsten Mal nach
+      softError('Abgleich planen: ' + e.message, true);
+    }
 }
 function log(text) {
   S.notes.unshift({

@@ -40,7 +40,9 @@ function yearStats(year) {
     .map(title => [title, done.filter(t => t.title === title).length])
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
-  const events = S.events.filter(e => (e.date || '').startsWith(y) && e.type !== 'feiertag' && e.type !== 'muell');
+  const events = S.events.filter(
+    e => (e.date || '').startsWith(y) && e.type !== 'feiertag' && e.type !== 'muell'
+  );
   const meal = mostCommon(S.meals.filter(m => (m.date || '').startsWith(y)).map(m => m.title));
   return { year, done, perPerson, perMonth, bestMonth, weekday, topTasks, events, meal };
 }
@@ -78,7 +80,8 @@ function personBars(st) {
 function yearThanks(st) {
   const helpers = st.perPerson.filter(p => p.n > 0).length;
   if (!st.done.length) return 'Das Jahr hat gerade erst angefangen – das erste Häkchen wartet schon!';
-  if (helpers > 1) return `${helpers} Leute haben mit angepackt. Danke an alle – so wird aus einem Haus ein Zuhause. 💛`;
+  if (helpers > 1)
+    return `${helpers} Leute haben mit angepackt. Danke an alle – so wird aus einem Haus ein Zuhause. 💛`;
   return 'Ein guter Anfang! Holt die anderen dazu – gemeinsam geht’s leichter. 💛';
 }
 
@@ -91,7 +94,10 @@ function yearSheet() {
   const st = yearStats(YEAR_VIEW),
     thisYear = new Date().getFullYear();
   const facts = [
-    st.bestMonth >= 0 && ['Fleißigster Monat', new Date(2000, st.bestMonth, 1).toLocaleDateString('de-DE', { month: 'long' })],
+    st.bestMonth >= 0 && [
+      'Fleißigster Monat',
+      new Date(2000, st.bestMonth, 1).toLocaleDateString('de-DE', { month: 'long' })
+    ],
     st.weekday && ['Fleißigster Tag', WD_LONG[st.weekday[0]]],
     st.meal && ['Lieblingsessen', `${st.meal[0]} (${st.meal[1]}×)`]
   ].filter(Boolean);

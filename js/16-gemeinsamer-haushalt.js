@@ -7,10 +7,15 @@
 // eigenen Speicherbereich UND spricht mit dem getrennten Supabase-Projekt „wirhaus-test“. So können sich Test- und
 // echte Daten nie vermischen. Beide Schlüssel sind öffentliche „publishable“ Schlüssel (kein Geheimnis).
 const SB_STAGING = /^beta/.test(NS);
-const SB_URL = SB_STAGING ? 'https://uhcsahcnfpdwesisgrfa.supabase.co' : 'https://olkuoeowlojhlctvjfdk.supabase.co',
-  SB_KEY = SB_STAGING ? 'sb_publishable_VMUJQPjCLpJgfN_YkgN6Ig_2m6ythC1' : 'sb_publishable_C3TyBh8Cqqt0mqQD8DKMng_LElQBq6n';
+const SB_URL = SB_STAGING
+    ? 'https://uhcsahcnfpdwesisgrfa.supabase.co'
+    : 'https://olkuoeowlojhlctvjfdk.supabase.co',
+  SB_KEY = SB_STAGING
+    ? 'sb_publishable_VMUJQPjCLpJgfN_YkgN6Ig_2m6ythC1'
+    : 'sb_publishable_C3TyBh8Cqqt0mqQD8DKMng_LElQBq6n';
 // Server-Bremse gegen Code-Raten (Phase 9, wh_join): nach zu vielen Fehlversuchen weltweit 10 Minuten Pause
-const JOIN_GEBREMST = 'Gerade gibt es sehr viele Beitrittsversuche. Bitte in 10 Minuten noch einmal versuchen.';
+const JOIN_GEBREMST =
+  'Gerade gibt es sehr viele Beitrittsversuche. Bitte in 10 Minuten noch einmal versuchen.';
 // Server-Fehler beim Beitreten → verständlicher Satz (Code falsch / Bremse aktiv / Netz)
 const joinFehlerText = msg =>
   /unbekannt/i.test(msg || '')
@@ -100,11 +105,9 @@ const getBase = () => {
     return null;
   }
 };
-const setBase = (d, id) => {
-  try {
-    localStorage.setItem(baseKey(id || S.cloud.id), J(d));
-  } catch (e) {}
-};
+// Stand beim letzten Abgleich (Basis für die Drei-Wege-Zusammenführung). Geht das Merken schief,
+// wird beim nächsten Abgleich ohne Basis zusammengeführt: Es geht nichts verloren, nur Gelöschtes kann wieder auftauchen.
+const setBase = (d, id) => lsSet(baseKey(id || S.cloud.id), J(d));
 // Bei schwachem Netz (Zug, Aufzug) nicht ewig hängen: nach 20 Sekunden abbrechen, später neu versuchen
 const RPC_TIMEOUT = 20000;
 async function rpc(fn, args) {
@@ -130,7 +133,9 @@ async function rpc(fn, args) {
   let j = null;
   try {
     j = t ? JSON.parse(t) : null;
-  } catch (e) {}
+  } catch (e) {
+    // Antwort ohne JSON (z. B. Fehlerseite): Fehler wird direkt darunter über den HTTP-Status gemeldet
+  }
   if (!r.ok) {
     const e = new Error((j && j.message) || 'Fehler ' + r.status);
     e.http = r.status;
@@ -168,10 +173,13 @@ function setSync(st) {
 function scheduleSync(ms) {
   if (!cloudOn()) return;
   clearTimeout(SY.timer);
-  SY.timer = setTimeout(() => {
-    SY.timer = null;
-    syncNow();
-  }, ms == null ? 800 : ms);
+  SY.timer = setTimeout(
+    () => {
+      SY.timer = null;
+      syncNow();
+    },
+    ms == null ? 800 : ms
+  );
 }
 function applyRemote(m) {
   if (TEST) return;
@@ -204,7 +212,10 @@ async function syncNow() {
   try {
     const pp = buildPushPlan();
     if (!jeq(pp, S.pushPlan)) S.pushPlan = pp;
-  } catch (e) {}
+  } catch (e) {
+    // Abgleich trotzdem fortsetzen; der alte Erinnerungsplan bleibt gültig
+    softError('Erinnerungsplan: ' + e.message, true);
+  }
   try {
     for (let i = 0; i < 6; i++) {
       const local = shareable(S),
@@ -286,7 +297,9 @@ function wsClose() {
     ws.onclose = null;
     try {
       ws.close();
-    } catch (e) {}
+    } catch (e) {
+      // Live-Verbindung schon zu: der regelmäßige Abgleich übernimmt
+    }
   }
 }
 async function wsOpen() {
@@ -311,7 +324,9 @@ async function wsOpen() {
   const send = o => {
     try {
       ws.send(J(Object.assign(o, { ref: String(SY.ref++) })));
-    } catch (e) {}
+    } catch (e) {
+      // Live-Verbindung schon zu: der regelmäßige Abgleich übernimmt
+    }
   };
   ws.onopen = () => {
     send({
@@ -361,7 +376,9 @@ function wsSend(rev) {
           ref: String(SY.ref++)
         })
       );
-    } catch (e) {}
+    } catch (e) {
+      // Live-Verbindung schon zu: der regelmäßige Abgleich übernimmt
+    }
 }
 function cloudStart() {
   syncBadge();
@@ -430,7 +447,8 @@ const fmtCode = c => (c ? c.slice(0, 4) + '-' + c.slice(4) : '');
 // Testmodus gut sichtbar kennzeichnen (Band oben, siehe css „Testmodus“)
 if (SB_STAGING) document.documentElement.classList.add('staging');
 // Im Testmodus führt auch die Einladung in den Testmodus (sonst landete die eingeladene Person auf dem echten Server)
-const joinLink = () => `https://private5569.github.io/WirHaus/?${SB_STAGING ? 'ns=' + NS + '&' : ''}code=${S.cloud.code}`;
+const joinLink = () =>
+  `https://private5569.github.io/WirHaus/?${SB_STAGING ? 'ns=' + NS + '&' : ''}code=${S.cloud.code}`;
 const joinText = () =>
   `Komm in unser WirHaus „${S.name}“! 🏠 Dort teilen wir Aufgaben, Termine und die Einkaufsliste. Einfach antippen: ${joinLink()} – oder in WirHaus den Code ${fmtCode(S.cloud.code)} eingeben.`;
 function withCloud(fn) {
@@ -522,9 +540,7 @@ Object.assign(A, {
         () => {
           wsClose();
           delete S.cloud;
-          try {
-            localStorage.removeItem(baseKey(c.id));
-          } catch (e) {}
+          lsDel(baseKey(c.id));
           closeSheet();
           save(true);
           toast('Online-Daten gelöscht');

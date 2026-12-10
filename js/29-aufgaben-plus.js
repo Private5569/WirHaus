@@ -21,19 +21,50 @@
 // ============================================================
 // [Schlüssel, Name, Suchwörter im Aufgaben-Namen]. Reihenfolge = Reihenfolge der Erkennung.
 const TASK_AREAS = [
-  ['kueche', 'Küche', /küche|spül|geschirr|abwasch|kochen|kühlschrank|herd|backofen|mikrowelle|tisch (decken|abräumen)/],
+  [
+    'kueche',
+    'Küche',
+    /küche|spül|geschirr|abwasch|kochen|kühlschrank|herd|backofen|mikrowelle|tisch (decken|abräumen)/
+  ],
   ['bad', 'Bad', /\bbad\b|bad putzen|badezimmer|toilette|\bklo\b|\bwc\b|dusche|waschbecken|badewanne/],
-  ['waesche', 'Wäsche', /wäsche|bügeln|waschmaschine|trockner|kleider|socken|handtücher|bett(en)? (beziehen|machen)/],
+  [
+    'waesche',
+    'Wäsche',
+    /wäsche|bügeln|waschmaschine|trockner|kleider|socken|handtücher|bett(en)? (beziehen|machen)/
+  ],
   ['tiere', 'Haustiere', /hund|katze|gassi|füttern|\btier|katzenklo|aquarium|vogel|hamster|kaninchen/],
-  ['garten', 'Garten & Draußen', /garten|rasen|pflanzen|gießen|blumen|hecke|balkon|terrasse|laub|schnee|unkraut|auto waschen/],
-  ['putzen', 'Putzen & Ordnung', /putzen|saugen|staub|wischen|fenster|aufräumen|müll|altpapier|gelber sack|glas wegbringen|reinigen|sauber|entkalken/],
-  ['besorgen', 'Besorgungen', /kaufen|besorgen|einkauf|\bpost\b|paket|apotheke|abholen|bank|geschenk|zurückbringen|tanken/],
-  ['kinder', 'Kinder & Schule', /schule|hausaufgaben|\bkita\b|kindergarten|elternabend|ranzen|schulbrot|zeugnis|üben|lernen/],
-  ['haus', 'Haus & Reparatur', /reparier|reparatur|lampe|glühbirne|heizung|wartung|streichen|bohren|handwerker|keller|dachboden|batterie|filter wechseln|rauchmelder/],
-  ['orga', 'Papierkram', /rechnung|überweis|steuer|formular|antrag|termin machen|anrufen|kündigen|vertrag|versicherung|post sortieren/]
+  [
+    'garten',
+    'Garten & Draußen',
+    /garten|rasen|pflanzen|gießen|blumen|hecke|balkon|terrasse|laub|schnee|unkraut|auto waschen/
+  ],
+  [
+    'putzen',
+    'Putzen & Ordnung',
+    /putzen|saugen|staub|wischen|fenster|aufräumen|müll|altpapier|gelber sack|glas wegbringen|reinigen|sauber|entkalken/
+  ],
+  [
+    'besorgen',
+    'Besorgungen',
+    /kaufen|besorgen|einkauf|\bpost\b|paket|apotheke|abholen|bank|geschenk|zurückbringen|tanken/
+  ],
+  [
+    'kinder',
+    'Kinder & Schule',
+    /schule|hausaufgaben|\bkita\b|kindergarten|elternabend|ranzen|schulbrot|zeugnis|üben|lernen/
+  ],
+  [
+    'haus',
+    'Haus & Reparatur',
+    /reparier|reparatur|lampe|glühbirne|heizung|wartung|streichen|bohren|handwerker|keller|dachboden|batterie|filter wechseln|rauchmelder/
+  ],
+  [
+    'orga',
+    'Papierkram',
+    /rechnung|überweis|steuer|formular|antrag|termin machen|anrufen|kündigen|vertrag|versicherung|post sortieren/
+  ]
 ];
 const AREA_OTHER = ['sonst', 'Sonstiges'];
-const areaName = k => (TASK_AREAS.find(a => a[0] === k) || AREA_OTHER)[1];
 
 // Bereich am Namen erkennen (klein geschrieben, damit „Küche“ und „küche“ gleich sind)
 function guessArea(title) {
@@ -42,14 +73,15 @@ function guessArea(title) {
   return hit ? hit[0] : AREA_OTHER[0];
 }
 // Selbst gewählter Bereich zählt, sonst der erkannte
-const areaOf = t => (t.area && (t.area === AREA_OTHER[0] || TASK_AREAS.some(a => a[0] === t.area)) ? t.area : guessArea(t.title));
+const areaOf = t =>
+  t.area && (t.area === AREA_OTHER[0] || TASK_AREAS.some(a => a[0] === t.area)) ? t.area : guessArea(t.title);
 
 // ============================================================
 // 2. Feld „Bereich“ im Fenster „Aufgabe bearbeiten“
 // ============================================================
 // TF (08-anzeige-dialoge.js) ist die Liste der Felder. „Automatisch“ speichert nichts, dann gilt die Erkennung.
 const AREA_FIELD = H(
-  F('area', 'Bereich', 'select', 0, [['', 'Automatisch'],...TASK_AREAS.map(a => [a[0], a[1]]), AREA_OTHER])
+  F('area', 'Bereich', 'select', 0, [['', 'Automatisch'], ...TASK_AREAS.map(a => [a[0], a[1]]), AREA_OTHER])
 );
 TF.splice(TF.findIndex(f => f.k === 'repeat') + 1, 0, AREA_FIELD);
 
@@ -80,7 +112,10 @@ function taskGroups(open, mode) {
   let g;
   if (mode === 'wichtig') {
     const label = { hoch: 'Wichtig', normal: 'Normal', niedrig: 'Kann warten' };
-    g = PRIO.map(([k]) => [label[k], open.filter(x => (PRIO_RANK[x.prio] != null ? x.prio : 'normal') === k).sort(byDue)]);
+    g = PRIO.map(([k]) => [
+      label[k],
+      open.filter(x => (PRIO_RANK[x.prio] != null ? x.prio : 'normal') === k).sort(byDue)
+    ]);
   } else if (mode === 'person') {
     g = active().map(m => [m.name, open.filter(x => x.who === m.id).sort(byDue)]);
     g.push(['Noch niemand', open.filter(x => !member(x.who)).sort(byDue)]);
@@ -161,7 +196,9 @@ function ringSvg(pct) {
 function householdTile() {
   const p = dayProgress(),
     t = TODAY(),
-    helpers = active().filter(m => S.tasks.some(x => x.done && x.doneAt === t && (x.doneBy || x.who) === m.id)),
+    helpers = active().filter(m =>
+      S.tasks.some(x => x.done && x.doneAt === t && (x.doneBy || x.who) === m.id)
+    ),
     wk = doneLast7();
   return `<button class="card hh-prog" data-nav="aufgaben" aria-label="Haushalt heute: ${p.done} von ${p.total} erledigt">
   <span class="ring-box">${ringSvg(p.total ? p.pct : 100)}<b>${p.total ? p.pct + '%' : '✓'}</b></span>
@@ -239,7 +276,11 @@ Object.assign(A, {
   ['Kann warten', 'Can wait', 'Bekleyebilir'],
   ['Heute geschafft', 'Done today', 'Bugün yapılanlar'],
   ['Haushalt heute', 'Household today', 'Bugün ev işleri'],
-  ['Wie viel von heute schon geschafft ist', 'How much of today is already done', 'Bugünün ne kadarı yapıldı'],
+  [
+    'Wie viel von heute schon geschafft ist',
+    'How much of today is already done',
+    'Bugünün ne kadarı yapıldı'
+  ],
   ['Heute steht nichts an', 'Nothing due today', 'Bugün bir şey yok'],
   ['Heute steht nichts an.', 'Nothing due today.', 'Bugün bir şey yok.'],
   ['Alles geschafft – stark!', 'All done – great!', 'Hepsi bitti – harika!']

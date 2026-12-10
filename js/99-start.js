@@ -12,14 +12,18 @@ function softError(msg, quiet) {
   ERRTOAST = Date.now();
   try {
     toast('Hoppla – das hat gerade nicht geklappt. Eure Daten sind sicher.');
-  } catch (e) {}
+  } catch (e) {
+    // Hinweis-Leiste noch nicht da (Fehler beim Start): Fehler steht trotzdem in ERRS
+  }
 }
 // Nur Fehler aus WirHaus selbst melden (nicht aus Browser-Erweiterungen)
 window.addEventListener('error', e => {
   if (e.filename && !/\/js\/\d\d-[\w-]+\.js/.test(e.filename)) return;
   softError(e.message);
 });
-window.addEventListener('unhandledrejection', e => softError((e.reason && e.reason.message) || e.reason, true));
+window.addEventListener('unhandledrejection', e =>
+  softError((e.reason && e.reason.message) || e.reason, true)
+);
 
 // Start gescheitert (z. B. beschädigte Daten): Rettungs-Bildschirm mit Sicherung zum Herunterladen
 function rescueData() {
@@ -28,7 +32,18 @@ function rescueData() {
     raw = localStorage.getItem(KEY) || '';
     const s = JSON.parse(raw),
       h = s.households[s.current] || s.households.own;
-    return JSON.stringify({ app: 'WirHaus', version: APP_VERSION, saved: new Date().toISOString(), name: h.name, data: h, rescue: true }, null, 1);
+    return JSON.stringify(
+      {
+        app: 'WirHaus',
+        version: APP_VERSION,
+        saved: new Date().toISOString(),
+        name: h.name,
+        data: h,
+        rescue: true
+      },
+      null,
+      1
+    );
   } catch (e) {
     return raw;
   }
@@ -38,7 +53,9 @@ function rescue(err) {
   try {
     $('#ob').hidden = true;
     ovl.hidden = true;
-  } catch (e) {}
+  } catch (e) {
+    // Teile der Seite fehlen beim Fehlstart: Rettungs-Bildschirm kommt trotzdem
+  }
   const v = $('#view');
   if (!v) return;
   v.innerHTML = `<section class="card" id="rescue" style="max-width:520px;margin:32px auto;text-align:center">
@@ -99,11 +116,14 @@ if (h0 === 'willkommen' || (FRESH && !obSeen() && !BROKEN && h0 !== 'selbsttest'
 // Speicherschutz (27-speicherschutz.js): Daten dauerhaft schützen; beschädigte Daten erklären statt still neu anfangen
 storagePersist();
 if (BROKEN) brokenSheet();
-$('#ver-side').textContent = `WirHaus ${APP_VERSION} · Test-Version${IS_ONLINE_SITE ? '' : ' · Vorschau'}. Name und vieles mehr ändern sich noch.`;
+$('#ver-side').textContent =
+  `WirHaus ${APP_VERSION} · Test-Version${IS_ONLINE_SITE ? '' : ' · Vorschau'}. Name und vieles mehr ändern sich noch.`;
 if ((h0 === 'neu-aufgabe' || h0 === 'neu-einkauf') && $('#ob').hidden) {
   try {
     history.replaceState(null, '', location.pathname + location.search + '#start');
-  } catch (e) {}
+  } catch (e) {
+    // Adresszeile nicht änderbar (z. B. eingebettet oder Datei-Vorschau): unwichtig
+  }
   setTimeout(() => A.qadd({ dataset: { k: h0 === 'neu-einkauf' ? 'shop' : 'task' } }), 250);
 }
 // „Teilen mit WirHaus“ aus einer anderen App (Rezept, Liste, Termin …)
@@ -111,7 +131,9 @@ const SHARE_IN = sharedIn();
 if (SHARE_IN && h0 !== 'selbsttest') {
   try {
     history.replaceState(null, '', location.pathname + (NS ? '?ns=' + NS : '') + '#start');
-  } catch (e) {}
+  } catch (e) {
+    // Adresszeile nicht änderbar (z. B. eingebettet oder Datei-Vorschau): unwichtig
+  }
   const ob = $('#ob');
   if (ob.hidden) setTimeout(() => sharedSheet(SHARE_IN), 200);
   else {
@@ -130,7 +152,9 @@ if (h0 !== 'selbsttest') {
   if (JOIN) {
     try {
       history.replaceState(null, '', location.pathname + (NS ? '?ns=' + NS : '') + location.hash);
-    } catch (e) {}
+    } catch (e) {
+      // Adresszeile nicht änderbar (z. B. eingebettet oder Datei-Vorschau): unwichtig
+    }
     if (!(cloudOn() && S.cloud.code === JOIN.toUpperCase().replace(/[^A-Z0-9]/g, ''))) joinSheet(JOIN);
   }
 }

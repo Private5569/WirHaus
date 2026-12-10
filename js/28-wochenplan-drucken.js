@@ -45,7 +45,8 @@ function wpTaskDays(t, from, to) {
 }
 
 // Noch offen aus der Zeit davor (nur in „diese Woche“)
-const wpOverdue = from => S.tasks.filter(t => !t.done && t.due && t.due < from && (!t.repeat || t.repeat === 'none'));
+const wpOverdue = from =>
+  S.tasks.filter(t => !t.done && t.due && t.due < from && (!t.repeat || t.repeat === 'none'));
 
 // ============================================================
 // 3. Das Blatt (HTML)
@@ -53,7 +54,9 @@ const wpOverdue = from => S.tasks.filter(t => !t.done && t.due && t.due < from &
 const wpBox = '<span class="wp-box" aria-hidden="true"></span>';
 const wpWho = id => {
   const m = member(id);
-  return m ? `<span class="wp-who" style="--c:${esc(m.color)}">${esc(m.name.slice(0, 1).toUpperCase())}</span>` : '';
+  return m
+    ? `<span class="wp-who" style="--c:${esc(m.color)}">${esc(m.name.slice(0, 1).toUpperCase())}</span>`
+    : '';
 };
 
 function wpSheetHtml() {

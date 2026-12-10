@@ -85,3 +85,30 @@ const nextDate = (s, r, day) =>
             ? addMonths(s, 12, day)
             : s;
 const soon = (s, n) => !!s && diff(s, TODAY()) <= n;
+
+// Kleine Einstellungen pro Gerät (Darstellung, Sprache, Merker) im Gerätespeicher.
+// Der Speicher kann gesperrt sein (privater Modus, Speicher voll, strenge Browser-Einstellungen).
+// Dann läuft WirHaus ohne diese Merker weiter – deshalb hier zentral abfangen statt an jeder Stelle.
+// Nicht für den Haushalt selbst: der läuft über save()/load() mit Speicherschutz (03, 27).
+const lsGet = k => {
+  try {
+    return localStorage.getItem(k);
+  } catch (e) {
+    return null;
+  }
+};
+const lsSet = (k, v) => {
+  try {
+    localStorage.setItem(k, v);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+const lsDel = k => {
+  try {
+    localStorage.removeItem(k);
+  } catch (e) {
+    // gesperrter Speicher: dann gibt es auch nichts zu löschen
+  }
+};

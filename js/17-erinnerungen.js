@@ -122,14 +122,15 @@ async function pushOff() {
       ]),
       sub = await reg.pushManager.getSubscription();
     if (sub) await sub.unsubscribe();
-  } catch (e) {}
-  if (p)
-    try {
-      await rpc('wh_push_unsub', { p_endpoint: p.ep });
-    } catch (e) {}
+  } catch (e) {
+    // Handy ohne Push oder Service Worker antwortet nicht: trotzdem beim Server abmelden
+  }
   try {
-    localStorage.removeItem(PUSHK);
-  } catch (e) {}
+    await rpc('wh_push_unsub', { p_endpoint: p.ep });
+  } catch (e) {
+    softError('Erinnerungen abmelden: ' + e.message, true); // z. B. offline; der Eintrag bleibt dann auf dem Server stehen
+  }
+  lsDel(PUSHK);
 }
 async function pushRefresh() {
   const p = pushInfo();
@@ -147,9 +148,11 @@ async function pushRefresh() {
     ) {
       p.m = S.me || '';
       p.h = S.cloud.id;
-      localStorage.setItem(PUSHK, J(p));
+      lsSet(PUSHK, J(p));
     }
-  } catch (e) {}
+  } catch (e) {
+    softError('Erinnerungen aktualisieren: ' + e.message, true); // nächster Versuch beim nächsten Abgleich
+  }
 }
 async function pushTest() {
   const p = pushInfo();
@@ -165,7 +168,8 @@ function pushBlock() {
   const p = pushInfo(),
     note = t => `<p class="note" style="margin:0">${t}</p>`;
   let inner;
-  if (SB_STAGING) inner = note('Im Testmodus gibt es keine Mitteilungen aufs Handy (der Testserver verschickt keine).');
+  if (SB_STAGING)
+    inner = note('Im Testmodus gibt es keine Mitteilungen aufs Handy (der Testserver verschickt keine).');
   else if (!IS_ONLINE_SITE)
     inner = note('Mitteilungen aufs Handy gibt es in der Online-App: private5569.github.io/WirHaus');
   else if (!pushCan())

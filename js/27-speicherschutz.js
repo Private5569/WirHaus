@@ -36,7 +36,9 @@ function storageUsedMB() {
       const k = localStorage.key(i);
       if (k && k.startsWith('wirhaus')) chars += k.length + (localStorage.getItem(k) || '').length;
     }
-  } catch (e) {}
+  } catch (e) {
+    // Gerätespeicher nicht lesbar: dann ohne Speicher-Anzeige
+  }
   return (chars * 2) / 1e6;
 }
 const fmtMB = mb => mb.toLocaleString('de-DE', { maximumFractionDigits: mb < 1 ? 2 : 1 }) + ' MB';
@@ -52,7 +54,9 @@ function tmKeysAll() {
       const k = localStorage.key(i);
       if (k && k.startsWith('wirhaus-zeitmaschine')) keys.push(k);
     }
-  } catch (e) {}
+  } catch (e) {
+    // Gerätespeicher nicht lesbar: dann ohne Speicher-Anzeige
+  }
   return keys;
 }
 
@@ -79,7 +83,9 @@ function storageFull(json) {
       if (!TEST) toast('Der Speicher war knapp – ältere Sicherungen der Zeitmaschine wurden entfernt');
       storageSaved();
       return true;
-    } catch (e) {}
+    } catch (e) {
+      // noch zu voll: mit weniger Sicherungen nochmal versuchen, danach Warnung (unten)
+    }
   }
   storageAlarm(true);
   return false;
@@ -132,11 +138,7 @@ function storageHelpSheet() {
 // ============================================================
 // Wird von load() aufgerufen, wenn Daten da sind, aber nicht gelesen werden können
 function keepBrokenData(raw) {
-  BROKEN = { raw, kept: false };
-  try {
-    localStorage.setItem(BROKEN_KEY, raw);
-    BROKEN.kept = true;
-  } catch (e) {}
+  BROKEN = { raw, kept: lsSet(BROKEN_KEY, raw) };
 }
 
 // Nach dem Start: erklären, was passiert ist, und Hilfe anbieten (aufgerufen in 99-start.js)
@@ -180,7 +182,9 @@ async function storagePersist() {
     STORAGE_PERSISTED = await navigator.storage.persisted();
     if (STORAGE_PERSISTED || TEST || S.demo || /Firefox/.test(navigator.userAgent)) return;
     STORAGE_PERSISTED = await navigator.storage.persist();
-  } catch (e) {}
+  } catch (e) {
+    // dauerhafte Speicherung nicht angeboten: Daten bleiben trotzdem gespeichert
+  }
 }
 
 // ============================================================

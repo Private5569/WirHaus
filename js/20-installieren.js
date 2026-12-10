@@ -11,18 +11,6 @@ const feedbackBtn = (cls = 'btn') =>
   `<a class="${cls}" href="${FEEDBACK_URL}" target="_blank" rel="noopener">${ic('mail')}Feedback geben</a>`;
 const feedbackCard = () =>
   `<section class="card" id="feedback-card"><h2>Feedback geben</h2><p class="note" style="margin:4px 0 12px">Was gefällt euch? Was nervt? Was fehlt? Jede Rückmeldung hilft, WirHaus besser zu machen – dauert nur 2 Minuten.</p>${feedbackBtn('btn fbk')}<p class="note" style="margin:14px 0 8px">Probleme? Hier melden – mit den Angaben, die wir zur Hilfe brauchen.</p><button class="btn sec2" data-act="problem">${ic('alert')}Problem melden</button></section>`;
-const lsGet = k => {
-  try {
-    return localStorage.getItem(k);
-  } catch (e) {
-    return null;
-  }
-};
-const lsSet = (k, v) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch (e) {}
-};
 const UA = navigator.userAgent;
 const IN_APP_BROWSER = /FBAN|FBAV|Instagram|WhatsApp|Line\//.test(UA);
 const IS_ANDROID = /Android/.test(UA);

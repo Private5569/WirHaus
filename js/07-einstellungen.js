@@ -3,7 +3,7 @@
 
 /* ---------- Updates ----------
    Bei jeder neuen Version: APP_VERSION hier, "version" in version.json und CACHE in sw.js erhöhen. */
-const APP_VERSION = '1.4.6';
+const APP_VERSION = '1.4.7';
 let UPDATE = null,
   UPDATE_LATER = false;
 const newer = (a, b) => {
@@ -57,15 +57,17 @@ async function doUpdate() {
       const reg = await navigator.serviceWorker.getRegistration();
       if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 3000))]);
     }
-  } catch (e) {}
+  } catch (e) {
+    // Update-Prüfung ist nur ein Versuch; neu geladen wird trotzdem
+  }
   try {
     if (window.caches) {
       for (const k of await caches.keys()) await caches.delete(k);
     }
-  } catch (e) {}
-  try {
-    localStorage.setItem('wirhaus-updated-from', APP_VERSION);
-  } catch (e) {}
+  } catch (e) {
+    // alter Zwischenspeicher bleibt notfalls; der Service Worker ersetzt ihn beim nächsten Start
+  }
+  lsSet('wirhaus-updated-from', APP_VERSION);
   location.reload();
 }
 function startUpdateChecks() {
@@ -77,13 +79,11 @@ function startUpdateChecks() {
   });
 }
 function updatedToast() {
-  try {
-    const from = localStorage.getItem('wirhaus-updated-from');
-    if (from && from !== APP_VERSION) {
-      localStorage.removeItem('wirhaus-updated-from');
-      setTimeout(() => toast(`WirHaus ist jetzt auf Version ${APP_VERSION} ✓`), 400);
-    }
-  } catch (e) {}
+  const from = lsGet('wirhaus-updated-from');
+  if (from && from !== APP_VERSION) {
+    lsDel('wirhaus-updated-from');
+    setTimeout(() => toast(`WirHaus ist jetzt auf Version ${APP_VERSION} ✓`), 400);
+  }
 }
 
 /* ---------- Installieren (PWA) ---------- */
@@ -119,7 +119,9 @@ window.addEventListener('appinstalled', () => {
 if (IS_ONLINE_SITE && 'serviceWorker' in navigator) {
   try {
     navigator.serviceWorker.register('sw.js').catch(() => {});
-  } catch (e) {}
+  } catch (e) {
+    // ohne Service Worker läuft WirHaus normal, nur nicht offline
+  }
 }
 function installHtml() {
   if (IS_STANDALONE())
@@ -162,7 +164,8 @@ P.einstellungen = () => {
     sw = (icon, label, desc, checked, attr) =>
       `<label class="sw">${icon ? `<span class="ti" style="width:40px;height:40px">${ic(icon)}</span>` : ''}<span class="tmain" style="min-height:0"><span class="t">${label}</span>${desc ? `<span class="m">${desc}</span>` : ''}</span><input type="checkbox" ${attr} ${checked ? 'checked' : ''} aria-label="${esc(label)}"></label>`;
   const tests = [...Array(30)].map((_, i) => genHousehold(i, true));
-  const g = (id, title, sub) => `<h2 class="setg" id="${id}">${title}${sub ? `<small>${sub}</small>` : ''}</h2>`;
+  const g = (id, title, sub) =>
+    `<h2 class="setg" id="${id}">${title}${sub ? `<small>${sub}</small>` : ''}</h2>`;
   return `<h1>Einstellungen</h1><p class="sub">Euer Haushalt, eure Leute und was WirHaus für euch macht.</p>
  ${isKid() ? `<p class="kidnote">Du bist als ${esc(mName(S.me))} angemeldet. Einstellungen ändern und löschen dürfen nur Erwachsene.</p>` : ''}
  <div class="one setlist">

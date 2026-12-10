@@ -43,7 +43,11 @@ document.addEventListener('change', e => {
   ['Fair verteilen', 'Share fairly', 'Adil dağıt'],
   ['Automatisch', 'Automatic', 'Otomatik'],
   ['Fertig – los geht’s', 'Done – let’s go', 'Bitti – başlayalım'],
-  ['So erkennen dich die anderen in WirHaus.', 'This is how the others recognise you in WirHaus.', 'Diğerleri seni WirHaus’ta böyle tanır.']
+  [
+    'So erkennen dich die anderen in WirHaus.',
+    'This is how the others recognise you in WirHaus.',
+    'Diğerleri seni WirHaus’ta böyle tanır.'
+  ]
 ].forEach(([de, en, trk]) => {
   I18N.en[de] = I18N.en[de] || en;
   I18N.tr[de] = I18N.tr[de] || trk;

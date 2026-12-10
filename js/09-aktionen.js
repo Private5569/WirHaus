@@ -122,9 +122,7 @@ const A = {
   },
   theme: el => {
     THEME = el.dataset.v;
-    try {
-      localStorage.setItem('wirhaus-theme', THEME);
-    } catch (e) {}
+    lsSet('wirhaus-theme', THEME);
     applyTheme();
     render();
   },
@@ -275,7 +273,9 @@ const A = {
     try {
       const r = await INSTALL_EVT.userChoice;
       if (r.outcome === 'accepted') toast('WirHaus wird installiert');
-    } catch (e) {}
+    } catch (e) {
+      // Installations-Dialog abgebrochen oder nicht verfügbar: nichts zu tun
+    }
     INSTALL_EVT = null;
     render();
   },
@@ -380,8 +380,7 @@ const A = {
     else if (UNDO.restoreTasks) {
       S.tasks.push(...UNDO.restoreTasks);
       if (!ovl.hidden && sheet.querySelector('.ratsheet')) ratSheet();
-    }
-    else if (UNDO.added) {
+    } else if (UNDO.added) {
       const i = UNDO.list.indexOf(UNDO.added);
       if (i >= 0) UNDO.list.splice(i, 1);
       if (!ovl.hidden && sheet.querySelector('.kidstars')) rewardsSheet();
@@ -518,7 +517,11 @@ document.addEventListener('change', e => {
     if (el.value) r[el.dataset.k] = el.value;
     else delete r[el.dataset.k];
     S.settings.resp = r;
-    toast(el.value ? `Erinnerungen dazu bekommt jetzt ${mName(el.value)}` : 'Erinnerungen dazu bekommen alle Erwachsenen');
+    toast(
+      el.value
+        ? `Erinnerungen dazu bekommt jetzt ${mName(el.value)}`
+        : 'Erinnerungen dazu bekommen alle Erwachsenen'
+    );
     commit();
   } else if (el.dataset.change === 'me') {
     if (switchMe(el.value)) commit();
@@ -653,11 +656,16 @@ document.addEventListener('submit', e => {
       return false;
     });
     if (odd.length) {
-      err.textContent = 'Bitte prüfen: ' + odd.map(x => x.l.replace(/\s*\(.*\)$/, '')).join(', ') + ' – die Zahl passt nicht.';
+      err.textContent =
+        'Bitte prüfen: ' +
+        odd.map(x => x.l.replace(/\s*\(.*\)$/, '')).join(', ') +
+        ' – die Zahl passt nicht.';
       return;
     }
-    for (const x of ONSAVE.fields) if (x.t === 'number' && typeof v[x.k] === 'number') v[x.k] = Math.round(v[x.k]);
-    for (const x of ONSAVE.fields) if (x.t === 'money' && typeof v[x.k] === 'number') v[x.k] = Math.round(v[x.k] * 100) / 100;
+    for (const x of ONSAVE.fields)
+      if (x.t === 'number' && typeof v[x.k] === 'number') v[x.k] = Math.round(v[x.k]);
+    for (const x of ONSAVE.fields)
+      if (x.t === 'money' && typeof v[x.k] === 'number') v[x.k] = Math.round(v[x.k] * 100) / 100;
     try {
       const r = ONSAVE.onSave(v);
       if (r && r.then) {

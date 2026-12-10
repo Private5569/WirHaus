@@ -4,7 +4,19 @@
 let LASTTEST = null;
 function runSelfTest() {
   const t0 = performance.now(),
-    bk = { store: STORE, s: S, route: ROUTE, filter: FILTER, cal: CAL, calf: new Set(CALF), start: START, tsort: TSORT, tarea: TAREA, calv: CALV, shoplist: SHOPLIST };
+    bk = {
+      store: STORE,
+      s: S,
+      route: ROUTE,
+      filter: FILTER,
+      cal: CAL,
+      calf: new Set(CALF),
+      start: START,
+      tsort: TSORT,
+      tarea: TAREA,
+      calv: CALV,
+      shoplist: SHOPLIST
+    };
   TEST = true;
   START = startDefault(); // eigene Startseiten-Anordnung des Geräts nicht stören
   const rows = [];
@@ -192,9 +204,15 @@ function runSelfTest() {
       const closed = ovl.hidden;
       // Erwachsene untereinander gerecht; Kinder bekommen wegen der Altersgrenzen eher weniger, nie mehr.
       const L = m => openLoad(m.id) / weight(m),
-        ad = active().filter(m => m.role !== 'Kind').map(L),
-        ki = active().filter(m => m.role === 'Kind').map(L);
-      return closed && Math.max(...ad) - Math.min(...ad) <= 2.01 && ki.every(x => x <= Math.max(...ad) + 2.01);
+        ad = active()
+          .filter(m => m.role !== 'Kind')
+          .map(L),
+        ki = active()
+          .filter(m => m.role === 'Kind')
+          .map(L);
+      return (
+        closed && Math.max(...ad) - Math.min(...ad) <= 2.01 && ki.every(x => x <= Math.max(...ad) + 2.01)
+      );
     });
     step('Aufgabenübersicht pro Person', () => {
       const m = h.members[h.members.length - 1];
@@ -704,7 +722,11 @@ function runSelfTest() {
       nx();
       s.push(OB.step === 6 && OB.sug.some(x => x.kid) && OB.sug.some(x => x.title === 'Haustier füttern'));
       // Schritt 6 ist der letzte: „Fertig“ führt direkt zur Startseite (hier nicht getippt – es würde den Test-Haushalt ersetzen)
-      s.push(OBSTEPS === 6 && /Fertig/.test(document.querySelector('#ob .ob-foot [data-act="ob-next"]').textContent) && /Schritt 6 von 6/.test(document.querySelector('#ob .ob-top').textContent));
+      s.push(
+        OBSTEPS === 6 &&
+          /Fertig/.test(document.querySelector('#ob .ob-foot [data-act="ob-next"]').textContent) &&
+          /Schritt 6 von 6/.test(document.querySelector('#ob .ob-top').textContent)
+      );
       obClose();
       // Die Tour gibt es weiterhin auf Wunsch (Einstellungen → „Kurze Tour“)
       obStart(7);
@@ -1215,9 +1237,22 @@ function runSelfTest() {
       return r.every(([t, a]) => minAge(t) === a);
     });
     step('Zu junge Kinder bekommen schwere Aufgaben nicht', () => {
-      const k = { id: 'age-k9', name: 'Kiki', role: 'Kind', birthday: addMonths(T, -12 * 6), color: COLORS[0] },
+      const k = {
+          id: 'age-k9',
+          name: 'Kiki',
+          role: 'Kind',
+          birthday: addMonths(T, -12 * 6),
+          color: COLORS[0]
+        },
         u = { id: 'age-u9', name: 'Ulli', role: 'Kind', birthday: '', color: COLORS[1] },
-        b = { id: 'age-b9', name: 'Bo', role: 'Kind', birthday: '', born: new Date().getFullYear() - 15, color: COLORS[2] };
+        b = {
+          id: 'age-b9',
+          name: 'Bo',
+          role: 'Kind',
+          birthday: '',
+          born: new Date().getFullYear() - 15,
+          color: COLORS[2]
+        };
       h.members.push(k, u, b);
       const a =
         ageOf(k) === 6 &&
@@ -1229,22 +1264,27 @@ function runSelfTest() {
         canDo(u, 'Schulranzen packen') &&
         canDo(b, 'Bügeln') &&
         !canDo(b, 'Auto tanken') &&
-        canDo(h.members.find(m => m.role !== 'Kind'), 'Auto tanken');
+        canDo(
+          h.members.find(m => m.role !== 'Kind'),
+          'Auto tanken'
+        );
       // viele schwere Aufgaben verteilen: nie an ein zu junges Kind
-      const add = ['Bügeln X9', 'Kochen X9', 'Rasen mähen X9', 'Fenster putzen X9', 'Bad putzen X9'].map(t => ({
-        id: 'age-' + t,
-        title: t,
-        who: null,
-        due: T,
-        prio: 'normal',
-        repeat: 'none',
-        done: false
-      }));
+      const add = ['Bügeln X9', 'Kochen X9', 'Rasen mähen X9', 'Fenster putzen X9', 'Bad putzen X9'].map(
+        t => ({
+          id: 'age-' + t,
+          title: t,
+          who: null,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          done: false
+        })
+      );
       h.tasks.push(...add);
       rebalance();
       const ok = h.tasks.filter(x => !x.done).every(x => canDo(member(x.who), x.title));
       const w = ageWarn(k, 'Bügeln X9');
-      const off = (h.settings.ageCheck = false, canDo(k, 'Bügeln'));
+      const off = ((h.settings.ageCheck = false), canDo(k, 'Bügeln'));
       delete h.settings.ageCheck;
       h.tasks = h.tasks.filter(x => !add.includes(x));
       h.members = h.members.filter(m => ![k, u, b].includes(m));
@@ -1252,14 +1292,21 @@ function runSelfTest() {
       return a && ok && /ab etwa 14/.test(w) && off;
     });
     step('Eltern werden gewarnt, wenn sie ein kleines Kind einteilen', () => {
-      const k = { id: 'age-w9', name: 'Wim', role: 'Kind', birthday: addMonths(T, -12 * 5), color: COLORS[3] };
+      const k = {
+        id: 'age-w9',
+        name: 'Wim',
+        role: 'Kind',
+        birthday: addMonths(T, -12 * 5),
+        color: COLORS[3]
+      };
       h.members.push(k);
       taskSheet(null);
       const f = sheet.querySelector('form');
       f.elements.title.value = 'Bügeln X9';
       f.elements.who.value = k.id;
       f.requestSubmit();
-      const warned = /ab etwa 14/.test($('#sh-err').textContent) && !h.tasks.some(x => x.title === 'Bügeln X9');
+      const warned =
+        /ab etwa 14/.test($('#sh-err').textContent) && !h.tasks.some(x => x.title === 'Bügeln X9');
       f.requestSubmit();
       const t = h.tasks.find(x => x.title === 'Bügeln X9');
       const saved = t && t.who === k.id && ovl.hidden;
@@ -1288,7 +1335,14 @@ function runSelfTest() {
       ratSheet();
       click(`#sheet [data-act="prop-accept"][data-id="${p.id}"]`);
       const t = h.tasks.find(x => x.title === 'Fenster X9 putzen' && !x.done);
-      const ok = opened && proposed && voted && t && t.repeat === 'monthly' && !h.proposals.includes(p) && member(t.who);
+      const ok =
+        opened &&
+        proposed &&
+        voted &&
+        t &&
+        t.repeat === 'monthly' &&
+        !h.proposals.includes(p) &&
+        member(t.who);
       h.tasks = h.tasks.filter(x => x !== t);
       closeSheet();
       h.me = h.tester;
@@ -1297,7 +1351,15 @@ function runSelfTest() {
     step('Familienrat: Abgewähltes entfernen, rückgängig', () => {
       const a = adults[0],
         o = h.members.find(m => m.id !== a.id && !m.invited);
-      const x = { id: 'rat-x9', title: 'Silber polieren X9', who: a.id, due: T, prio: 'normal', repeat: 'weekly', done: false };
+      const x = {
+        id: 'rat-x9',
+        title: 'Silber polieren X9',
+        who: a.id,
+        due: T,
+        prio: 'normal',
+        repeat: 'weekly',
+        done: false
+      };
       h.tasks.push(x);
       h.me = a.id;
       A.familienrat();
@@ -1324,7 +1386,14 @@ function runSelfTest() {
       return out && kidBlocked && gone && back;
     });
     step('Aufgaben-Seite zeigt den Familienrat', () => {
-      const add = [...Array(9)].map((_, i) => ({ id: 'rh' + i, title: 'Hinweis X9 ' + i, who: h.me, due: T, repeat: 'none', done: false }));
+      const add = [...Array(9)].map((_, i) => ({
+        id: 'rh' + i,
+        title: 'Hinweis X9 ' + i,
+        who: h.me,
+        due: T,
+        repeat: 'none',
+        done: false
+      }));
       h.tasks.push(...add);
       go('aufgaben');
       const ok = !!view.querySelector('[data-act="familienrat"]');
@@ -1339,7 +1408,9 @@ function runSelfTest() {
       const a = ideas.length >= 5 && ideas.every(r => r.tags.has('vg') && !r.tags.has('n'));
       const b = ideas[0].tags.has('p') && ideas[0].tags.has('tm');
       h.settings.diet = { art: 'veg', ziele: [], ohne: ['laktose', 'gluten'], tm: false };
-      const c = dietIdeas(40).every(r => (r.tags.has('v') || r.tags.has('vg')) && r.tags.has('lf') && r.tags.has('gf'));
+      const c = dietIdeas(40).every(
+        r => (r.tags.has('v') || r.tags.has('vg')) && r.tags.has('lf') && r.tags.has('gf')
+      );
       h.settings.diet = { art: 'pesc', ziele: [], ohne: [], tm: false };
       const d = dietIdeas(40).every(r => !r.tags.has('m'));
       h.settings.diet = old;
@@ -1349,14 +1420,19 @@ function runSelfTest() {
       if (i) return true; // reine Daten-Prüfung: einmal reicht
       const bad = [],
         has = (r, re) => r.z.some(z => re.test(z));
-      const DAIRY = /(?<!Kokos)Milch(?!reis)|Sahne|Käse|Joghurt|Feta|Quark|Skyr|(?<!Erdnuss)Butter|Mozzarella|Parmesan|Paneer|Schmand|Sirene|Kefalotyri|Hüttenkäse/i,
-        GLUTEN = /Mehl|(?<!Reisband)Nudel|Spaghetti|Penne|Lasagne|Bulgur|Couscous|Brot|Baguette|Wrap|Tortilla|Teig|Spätzle|Pita|Naan|Kritharaki|Pierogi|Haferflocken|Fischstäbchen|Yufka|Filo|Pizza|Weißbrot/i,
-        ANIMAL = /\bEi(?![a-zäöüß])|Eier|Hack|Hähnchen|Pute|Rind|Schwein|Lachs|Thunfisch|Würstchen|[Hh]uhn|Fisch/;
+      const DAIRY =
+          /(?<!Kokos)Milch(?!reis)|Sahne|Käse|Joghurt|Feta|Quark|Skyr|(?<!Erdnuss)Butter|Mozzarella|Parmesan|Paneer|Schmand|Sirene|Kefalotyri|Hüttenkäse/i,
+        GLUTEN =
+          /Mehl|(?<!Reisband)Nudel|Spaghetti|Penne|Lasagne|Bulgur|Couscous|Brot|Baguette|Wrap|Tortilla|Teig|Spätzle|Pita|Naan|Kritharaki|Pierogi|Haferflocken|Fischstäbchen|Yufka|Filo|Pizza|Weißbrot/i,
+        ANIMAL =
+          /\bEi(?![a-zäöüß])|Eier|Hack|Hähnchen|Pute|Rind|Schwein|Lachs|Thunfisch|Würstchen|[Hh]uhn|Fisch/;
       for (const r of RECIPES) {
         const ku = [...r.tags].filter(x => KUECHEN.some(k => k[0] === x));
         if (ku.length !== 1) bad.push(r.t + ': Küche');
-        if (r.tags.has('vg') && (!r.tags.has('v') || has(r, DAIRY) || has(r, ANIMAL))) bad.push(r.t + ': vegan');
-        if (r.tags.has('v') && has(r, /Hack|Hähnchen|Pute|Rind|Schwein|Lachs|Thunfisch|Würstchen|[Hh]uhn/)) bad.push(r.t + ': veg');
+        if (r.tags.has('vg') && (!r.tags.has('v') || has(r, DAIRY) || has(r, ANIMAL)))
+          bad.push(r.t + ': vegan');
+        if (r.tags.has('v') && has(r, /Hack|Hähnchen|Pute|Rind|Schwein|Lachs|Thunfisch|Würstchen|[Hh]uhn/))
+          bad.push(r.t + ': veg');
         if (r.tags.has('lf') && has(r, DAIRY)) bad.push(r.t + ': laktosefrei');
         if (r.tags.has('gf') && has(r, GLUTEN)) bad.push(r.t + ': glutenfrei');
         if (!r.tags.has('n') && has(r, /Walnüss|Erdnuss|Mandel|Haselnuss|Cashew/i)) bad.push(r.t + ': Nüsse');
@@ -1381,7 +1457,12 @@ function runSelfTest() {
       const u2 = A['meal-recipe']();
       closeSheet();
       return (
-        RECIPES.length >= 90 && perKu && uniq && ge && tr && sum &&
+        RECIPES.length >= 90 &&
+        perKu &&
+        uniq &&
+        ge &&
+        tr &&
+        sum &&
         /^https:\/\/cookidoo\.de\/search\/de-DE\?query=Mercimek%20/.test(u1) &&
         /^https:\/\/www\.chefkoch\.de\/rs\/s0\/Moussaka\/Rezepte\.html$/.test(u2)
       );
@@ -1401,7 +1482,12 @@ function runSelfTest() {
       click('[data-act="meal-fill"]');
       const s = addDays(T, 7),
         wk = [...Array(7)].map((_, i) => mealOn(addDays(s, i)));
-      const filled = wk.every(Boolean) && wk.every(m => { const r = recipe(m.title); return !r || r.tags.has('v') || r.tags.has('vg'); });
+      const filled =
+        wk.every(Boolean) &&
+        wk.every(m => {
+          const r = recipe(m.title);
+          return !r || r.tags.has('v') || r.tags.has('vg');
+        });
       // Gericht-Fenster: Idee antippen füllt Name und Zutaten
       click(`[data-act="meal"][data-d="${addDays(s, 0)}"]`);
       const chip = sheet.querySelector('[data-act="meal-idea"]');
@@ -1418,14 +1504,20 @@ function runSelfTest() {
     // --- Installieren & Test-Version ---
     step('Installieren: Anleitung und Test-Version-Hinweis', () => {
       installSheet();
-      const a = !!(sheet.querySelector('.bigsteps') || sheet.querySelector('[data-act="install"]') || /installiert/.test(sheet.textContent));
+      const a = !!(
+        sheet.querySelector('.bigsteps') ||
+        sheet.querySelector('[data-act="install"]') ||
+        /installiert/.test(sheet.textContent)
+      );
       closeSheet();
       go('einstellungen');
       // In der Vorschau (als Datei geöffnet) gibt es nichts zu installieren – dort fehlt der Knopf absichtlich.
       const b =
         view.textContent.includes('Test-Version') &&
         (!IS_ONLINE_SITE || !!view.querySelector('[data-act="install-help"]'));
-      return a && b && /ändern/.test(BETA_TEXT) && /noch nicht offiziell/.test(BETA_TEXT) && /Zeit/.test(BETA_TEXT);
+      return (
+        a && b && /ändern/.test(BETA_TEXT) && /noch nicht offiziell/.test(BETA_TEXT) && /Zeit/.test(BETA_TEXT)
+      );
     });
     // --- Einstellungen: Gruppen, Feedback, Zuständigkeiten ---
     step('Einstellungen: Gruppen, Sprung-Knöpfe und Feedback-Knopf', () => {
@@ -1434,7 +1526,18 @@ function runSelfTest() {
         jumps = view.querySelectorAll('[data-act="set-jump"]').length === SET_GROUPS.length,
         fb = [...view.querySelectorAll('a[href="' + FEEDBACK_URL + '"]')],
         fbOk = fb.length >= 2 && fb.every(a => a.target === '_blank' && !a.dataset.act),
-        keep = ['#hh-input', '#me-select', '#rem-card', '#kids-card', '#look-card', '#install-card', '#feedback-card', '#hh-select', '[data-set="kidsHalf"]', '[data-set="remHome"]'].every(s => view.querySelector(s));
+        keep = [
+          '#hh-input',
+          '#me-select',
+          '#rem-card',
+          '#kids-card',
+          '#look-card',
+          '#install-card',
+          '#feedback-card',
+          '#hh-select',
+          '[data-set="kidsHalf"]',
+          '[data-set="remHome"]'
+        ].every(s => view.querySelector(s));
       click('[data-act="set-jump"][data-to="set-help"]');
       return ids && jumps && fbOk && keep && /forms\.gle/.test(FEEDBACK_URL);
     });
@@ -1451,7 +1554,8 @@ function runSelfTest() {
         res.push(($('#sh-err') || {}).textContent || 'gespeichert');
         closeSheet();
       }
-      const saved = h.coll.versicherungen.length === n0 + 1 && h.coll.versicherungen.some(e => e.beitrag === 12.35);
+      const saved =
+        h.coll.versicherungen.length === n0 + 1 && h.coll.versicherungen.some(e => e.beitrag === 12.35);
       h.coll.versicherungen = h.coll.versicherungen.filter(e => e.name !== 'Testversicherung');
       return /Bitte prüfen/.test(res[0]) && /Bitte prüfen/.test(res[1]) && res[2] === 'gespeichert' && saved;
     });
@@ -1541,7 +1645,11 @@ function runSelfTest() {
       const r4 = myReminders().some(isHome);
       // Aufgaben gehen nur an die Person, die dran ist
       const tk = h.tasks.find(t => !t.done && t.who && t.due <= T && h.settings.remTasks);
-      const r5 = !tk || reminders().filter(x => x.cat === 'tasks').every(x => Array.isArray(x.who));
+      const r5 =
+        !tk ||
+        reminders()
+          .filter(x => x.cat === 'tasks')
+          .every(x => Array.isArray(x.who));
       // Glocke: Chips „Für mich“, „Alle“ und je Person
       A.bell();
       const chips = sheet.querySelectorAll('[data-act="bell"]').length === 1 + active().length;
@@ -1571,7 +1679,8 @@ function runSelfTest() {
       click('[data-act="zoom"][data-v="1.3"]');
       const zf = +document.documentElement.style.getPropertyValue('--zf'),
         big = ZOOM === '1.3' && zf > 1 && zf <= 1.3 && document.documentElement.classList.contains('zbig');
-      const pressed = view.querySelector('[data-act="zoom"][data-v="1.3"]').getAttribute('aria-pressed') === 'true';
+      const pressed =
+        view.querySelector('[data-act="zoom"][data-v="1.3"]').getAttribute('aria-pressed') === 'true';
       click('[data-act="zoom"][data-v="' + old + '"]');
       return segOk && big && pressed && ZOOM === old;
     });
@@ -1583,7 +1692,8 @@ function runSelfTest() {
         { id: uid(), title: 'Brot', cat: 'Backwaren', done: true }
       ];
       const t = shopText();
-      const ok1 = t.includes('• Milch') && t.includes('• Äpfel (1 kg)') && !t.includes('Brot') && t.startsWith('🛒');
+      const ok1 =
+        t.includes('• Milch') && t.includes('• Äpfel (1 kg)') && !t.includes('Brot') && t.startsWith('🛒');
       go('einkauf');
       A['shop-more']();
       const item = !!sheet.querySelector('[data-act="shop-share"]');
@@ -1600,7 +1710,10 @@ function runSelfTest() {
         oldPin = h.coll.pinnwand.slice();
       h.me = ad.id;
       sharedSheet('Einkauf für Sonntag\n2 Zitronen (Test)\nOlivenöltest');
-      const menuOk = ['shared-shop', 'shared-task', 'shared-event', 'shared-note'].every(a => sheet.querySelector(`[data-act="${a}"]`)) && /Zitronen/.test(sheet.querySelector('.shared-prev').textContent);
+      const menuOk =
+        ['shared-shop', 'shared-task', 'shared-event', 'shared-note'].every(a =>
+          sheet.querySelector(`[data-act="${a}"]`)
+        ) && /Zitronen/.test(sheet.querySelector('.shared-prev').textContent);
       click('[data-act="shared-shop"]');
       const shopOk = h.shop.some(x => x.title === 'Olivenöltest') && ROUTE === 'einkauf';
       sharedSheet('WLAN (Test)\nPasswort: geheim123');
@@ -1621,7 +1734,10 @@ function runSelfTest() {
       h.me = ad.id;
       sharedSheet('Fahrrad reparieren (Test)\nSchlauch kaufen');
       click('[data-act="shared-task"]');
-      const taskOk = ROUTE === 'aufgaben' && sheet.querySelector('#qa-in') && sheet.querySelector('#qa-in').value === 'Fahrrad reparieren (Test)';
+      const taskOk =
+        ROUTE === 'aufgaben' &&
+        sheet.querySelector('#qa-in') &&
+        sheet.querySelector('#qa-in').value === 'Fahrrad reparieren (Test)';
       closeSheet();
       h.shop = oldShop;
       h.coll.pinnwand = oldPin;
@@ -1646,7 +1762,13 @@ function runSelfTest() {
       go('start');
       const ids = startIds(),
         order = ids.every((id, i) => i === 0 || START.order.indexOf(ids[i - 1]) < START.order.indexOf(id));
-      return order && ids.includes('heute') && ids.includes('wir') && !ids.includes('woche') && !!view.querySelector('#start-today');
+      return (
+        order &&
+        ids.includes('heute') &&
+        ids.includes('wir') &&
+        !ids.includes('woche') &&
+        !!view.querySelector('#start-today')
+      );
     });
     step('Startseite: Bearbeiten sperrt Antippen, „–“ blendet aus', () => {
       START = startDefault();
@@ -1682,7 +1804,9 @@ function runSelfTest() {
     step('Startseite: Zusatz-Kacheln zeigen etwas', () => {
       START = { order: startDefault().order, off: [] };
       go('start');
-      const ok = ['woche', 'essen', 'pinnwand'].every(id => view.querySelector(`[data-wg="${id}"] .card`)) && !view.textContent.includes('Hoppla');
+      const ok =
+        ['woche', 'essen', 'pinnwand'].every(id => view.querySelector(`[data-wg="${id}"] .card`)) &&
+        !view.textContent.includes('Hoppla');
       START = startDefault();
       go('start');
       return ok;
@@ -1699,12 +1823,33 @@ function runSelfTest() {
       );
     });
     // --- Suche überall (24-suche.js) ---
-    step('Suche: Umlaute und Schreibweisen egal', () =>
-      normText('Müll') === normText('Muell') && normText('Café') === normText('cafe') && normText('Straße') === normText('strasse')
+    step(
+      'Suche: Umlaute und Schreibweisen egal',
+      () =>
+        normText('Müll') === normText('Muell') &&
+        normText('Café') === normText('cafe') &&
+        normText('Straße') === normText('strasse')
     );
     step('Suche: findet in allen Bereichen und öffnet den Treffer', () => {
-      const tk = { id: uid(), title: 'Zahnbürste Suchtest', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false },
-        ev = { id: uid(), title: 'Suchtest Elternabend', date: T, time: '19:00', type: 'familie', members: [], repeat: 'none', note: '' },
+      const tk = {
+          id: uid(),
+          title: 'Zahnbürste Suchtest',
+          who: adults[0].id,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          done: false
+        },
+        ev = {
+          id: uid(),
+          title: 'Suchtest Elternabend',
+          date: T,
+          time: '19:00',
+          type: 'familie',
+          members: [],
+          repeat: 'none',
+          note: ''
+        },
         sh = { id: uid(), title: 'Suchtest-Milch', cat: 'Kühlregal', done: false },
         pin = { id: uid(), name: 'WLAN', inhalt: 'Passwort Suchtest123' };
       h.tasks.push(tk);
@@ -1738,7 +1883,8 @@ function runSelfTest() {
       const inp = sheet.querySelector('#search-in');
       inp.value = '<img';
       inp.dispatchEvent(new Event('input'));
-      const safe = !sheet.querySelector('#search-out img') && sheet.querySelector('.search-hit') && !window.__st;
+      const safe =
+        !sheet.querySelector('#search-out img') && sheet.querySelector('.search-hit') && !window.__st;
       inp.value = 'gibtesbestimmtnicht';
       inp.dispatchEvent(new Event('input'));
       const none = /Nichts gefunden/.test(sheet.textContent);
@@ -1754,7 +1900,9 @@ function runSelfTest() {
       const sums = st.perMonth.reduce((a, b) => a + b, 0) === want && st.done.length === want;
       const perPerson = st.perPerson.reduce((a, p) => a + p.n, 0) <= want;
       A['year-review']();
-      const sheetOk = sheet.querySelector('#sh-title').textContent === 'Unser Jahr' && sheet.querySelectorAll('.yr-big').length === 2;
+      const sheetOk =
+        sheet.querySelector('#sh-title').textContent === 'Unser Jahr' &&
+        sheet.querySelectorAll('.yr-big').length === 2;
       const noNext = sheet.querySelector('[data-act="year-step"][data-n="1"]').disabled;
       click('#sheet [data-act="year-step"][data-n="-1"]');
       const prevYear = sheet.textContent.includes(String(+y - 1));
@@ -1781,7 +1929,15 @@ function runSelfTest() {
     };
     step('Speicherschutz: bei vollem Speicher erst Zeitmaschine kürzen', () => {
       const tk = 'wirhaus-zeitmaschine-selbsttest';
-      localStorage.setItem(tk, JSON.stringify([{ day: T, data: {} }, { day: T, data: {} }, { day: T, data: {} }, { day: T, data: {} }]));
+      localStorage.setItem(
+        tk,
+        JSON.stringify([
+          { day: T, data: {} },
+          { day: T, data: {} },
+          { day: T, data: {} },
+          { day: T, data: {} }
+        ])
+      );
       // voll, solange noch mehr als 1 Sicherung da ist
       const ok = withFakeStorage(
         () => JSON.parse(localStorage.getItem(tk) || '[]').length > 1,
@@ -1824,20 +1980,32 @@ function runSelfTest() {
         su = addDays(mo, 6),
         base = { id: 'x', who: '', prio: 'normal', done: false };
       const daily = wpTaskDays({ ...base, title: 'a', due: mo, repeat: 'daily' }, mo, su).length === 7;
-      const weekly = wpTaskDays({ ...base, title: 'b', due: addDays(mo, -7), repeat: 'weekly' }, mo, su).join() === mo;
-      const once = wpTaskDays({ ...base, title: 'c', due: addDays(mo, 2), repeat: 'none' }, mo, su).length === 1;
-      const doneNo = wpTaskDays({ ...base, title: 'd', due: mo, repeat: 'daily', done: true }, mo, su).length === 0;
+      const weekly =
+        wpTaskDays({ ...base, title: 'b', due: addDays(mo, -7), repeat: 'weekly' }, mo, su).join() === mo;
+      const once =
+        wpTaskDays({ ...base, title: 'c', due: addDays(mo, 2), repeat: 'none' }, mo, su).length === 1;
+      const doneNo =
+        wpTaskDays({ ...base, title: 'd', due: mo, repeat: 'daily', done: true }, mo, su).length === 0;
       WP_WEEK = 0;
       return daily && weekly && once && doneNo && new Date(mo + 'T12:00').getDay() === 1;
     });
     step('Wochenplan: Fenster, Einkaufsliste an/aus, Drucken (sicher maskiert)', () => {
-      const evil = { id: uid(), title: '<img src=x onerror="window.__wp=1">Plan', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false },
+      const evil = {
+          id: uid(),
+          title: '<img src=x onerror="window.__wp=1">Plan',
+          who: adults[0].id,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          done: false
+        },
         item = { id: uid(), title: 'Wochenplan-Milch', done: false };
       h.tasks.push(evil);
       h.shop.push(item);
       A['print-week']();
       const rows = sheet.querySelectorAll('.wp-table tbody tr').length === 7;
-      const today = !!sheet.querySelector('.wp-today') && sheet.querySelector('.wp-preview').textContent.includes('Plan');
+      const today =
+        !!sheet.querySelector('.wp-today') && sheet.querySelector('.wp-preview').textContent.includes('Plan');
       const withShop = sheet.querySelector('.wp-preview').textContent.includes('Wochenplan-Milch');
       const cb = sheet.querySelector('#wp-shop');
       cb.checked = false;
@@ -1846,7 +2014,11 @@ function runSelfTest() {
       cb.checked = true;
       cb.dispatchEvent(new Event('change'));
       const area = wpPrint();
-      const printed = area.querySelectorAll('.wp-table tbody tr').length === 7 && !area.querySelector('img') && !document.querySelector('.wp-preview img') && !window.__wp;
+      const printed =
+        area.querySelectorAll('.wp-table tbody tr').length === 7 &&
+        !area.querySelector('img') &&
+        !document.querySelector('.wp-preview img') &&
+        !window.__wp;
       area.remove();
       closeSheet();
       h.tasks = h.tasks.filter(x => x !== evil);
@@ -1854,19 +2026,37 @@ function runSelfTest() {
       return rows && today && withShop && noShop && printed;
     });
     // --- Aufgaben: Bereiche, Sortieren, Fortschritt (29-aufgaben-plus.js) ---
-    step('Aufgaben: Bereich wird am Namen erkannt', () =>
-      guessArea('Spülmaschine ausräumen') === 'kueche' &&
-      guessArea('Bad putzen') === 'bad' &&
-      guessArea('Wäsche waschen') === 'waesche' &&
-      guessArea('Müll rausbringen') === 'putzen' &&
-      guessArea('Pflanzen gießen') === 'garten' &&
-      guessArea('Xyz') === 'sonst' &&
-      areaOf({ title: 'Bad putzen', area: 'garten' }) === 'garten' &&
-      areaOf({ title: 'Bad putzen', area: 'quatsch' }) === 'bad'
+    step(
+      'Aufgaben: Bereich wird am Namen erkannt',
+      () =>
+        guessArea('Spülmaschine ausräumen') === 'kueche' &&
+        guessArea('Bad putzen') === 'bad' &&
+        guessArea('Wäsche waschen') === 'waesche' &&
+        guessArea('Müll rausbringen') === 'putzen' &&
+        guessArea('Pflanzen gießen') === 'garten' &&
+        guessArea('Xyz') === 'sonst' &&
+        areaOf({ title: 'Bad putzen', area: 'garten' }) === 'garten' &&
+        areaOf({ title: 'Bad putzen', area: 'quatsch' }) === 'bad'
     );
     step('Aufgaben: Bereich-Filter zeigt nur diesen Bereich', () => {
-      const a = { id: uid(), title: 'Herd putzen (Bereichstest)', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false },
-        b = { id: uid(), title: 'Rasen mähen (Bereichstest)', who: adults[0].id, due: T, prio: 'normal', repeat: 'none', done: false };
+      const a = {
+          id: uid(),
+          title: 'Herd putzen (Bereichstest)',
+          who: adults[0].id,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          done: false
+        },
+        b = {
+          id: uid(),
+          title: 'Rasen mähen (Bereichstest)',
+          who: adults[0].id,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          done: false
+        };
       h.tasks.push(a, b);
       FILTER = 'alle';
       go('aufgaben');
@@ -1878,7 +2068,15 @@ function runSelfTest() {
       return only && both && TAREA === '';
     });
     step('Aufgaben: Sortieren (Wichtig, Person, Name) und zurück', () => {
-      const x = { id: uid(), title: 'Aaa Sortiertest', who: adults[0].id, due: addDays(T, 5), prio: 'hoch', repeat: 'none', done: false };
+      const x = {
+        id: uid(),
+        title: 'Aaa Sortiertest',
+        who: adults[0].id,
+        due: addDays(T, 5),
+        prio: 'hoch',
+        repeat: 'none',
+        done: false
+      };
       h.tasks.push(x);
       FILTER = 'alle';
       go('aufgaben');
@@ -1895,12 +2093,22 @@ function runSelfTest() {
       const first = view.querySelector('.rows .tmain .t');
       const nam = first && first.textContent === x.title;
       pick('datum');
-      const back = [...view.querySelectorAll('.grp')].some(g => /Heute|Demnächst|Ohne Datum/.test(g.textContent));
+      const back = [...view.querySelectorAll('.grp')].some(g =>
+        /Heute|Demnächst|Ohne Datum/.test(g.textContent)
+      );
       h.tasks = h.tasks.filter(y => y !== x);
       return imp && per && nam && back && TSORT === 'datum' && ovl.hidden;
     });
     step('Aufgaben: Fortschritt zählt Abhaken mit', () => {
-      const x = { id: uid(), title: 'Fortschrittstest', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false };
+      const x = {
+        id: uid(),
+        title: 'Fortschrittstest',
+        who: h.me,
+        due: T,
+        prio: 'normal',
+        repeat: 'none',
+        done: false
+      };
       h.tasks.push(x);
       const p0 = dayProgress();
       go('aufgaben');
@@ -1935,7 +2143,10 @@ function runSelfTest() {
       START.off = START.off.filter(id => id !== 'fortschritt');
       go('start');
       const k = view.querySelector('[data-wg="fortschritt"] .hh-prog');
-      const shown = k && k.querySelector('.ring') && START.order.indexOf('fortschritt') === START.order.indexOf('hinweise') + 1;
+      const shown =
+        k &&
+        k.querySelector('.ring') &&
+        START.order.indexOf('fortschritt') === START.order.indexOf('hinweise') + 1;
       START = startDefault();
       return hidden && shown;
     });
@@ -1955,14 +2166,22 @@ function runSelfTest() {
       inp.value = 'Tagesansicht-Test 16 Uhr';
       inp.form.requestSubmit();
       const ev = h.events.find(e => e.title.startsWith('Tagesansicht-Test'));
-      const added = ev && ev.date === d && ev.time === '16:00' && view.querySelector('.dh .cev') && view.textContent.includes('Tagesansicht-Test');
+      const added =
+        ev &&
+        ev.date === d &&
+        ev.time === '16:00' &&
+        view.querySelector('.dh .cev') &&
+        view.textContent.includes('Tagesansicht-Test');
       click('[data-act="cal-view"][data-v="monat"]');
       const month = !!view.querySelector('.cal .cd') && CALV === 'monat';
       h.events = h.events.filter(e => e !== ev);
       CAL = null;
       return week && moved && day && added && month;
     });
-    step('Kalender: Kalenderwoche richtig', () => isoWeek('2026-01-01') === 1 && isoWeek('2026-12-28') === 53 && isoWeek('2027-01-04') === 1);
+    step(
+      'Kalender: Kalenderwoche richtig',
+      () => isoWeek('2026-01-01') === 1 && isoWeek('2026-12-28') === 53 && isoWeek('2027-01-04') === 1
+    );
     // --- Mehrere Einkaufslisten (31-einkaufslisten.js) ---
     step('Einkaufslisten: anlegen, eintragen, löschen ohne Verlust', () => {
       const oldMe = h.me;
@@ -1985,7 +2204,12 @@ function runSelfTest() {
       click(`[data-act="shoplist-pick"][data-id="${l.id}"]`);
       click('[data-act="shoplist-edit"]');
       click('#sheet [data-act="shoplist-del"]');
-      const kept = h.shop.includes(it) && !it.list && !shopLists().length && shopListCur() === '' && view.textContent.includes('Listentest-Zahnpasta');
+      const kept =
+        h.shop.includes(it) &&
+        !it.list &&
+        !shopLists().length &&
+        shopListCur() === '' &&
+        view.textContent.includes('Listentest-Zahnpasta');
       h.shop = h.shop.filter(x => x !== it);
       h.me = oldMe;
       return made && onList && hidden && kept;
@@ -2009,7 +2233,10 @@ function runSelfTest() {
       h.coll.raeume.push(r);
       h.coll.geraete.push(g);
       go('c-raeume');
-      const ok1 = view.querySelector('h1').textContent === 'Räume' && view.textContent.includes('Testraum') && COLL.raeume.sub(r).includes('1 Gerät');
+      const ok1 =
+        view.querySelector('h1').textContent === 'Räume' &&
+        view.textContent.includes('Testraum') &&
+        COLL.raeume.sub(r).includes('1 Gerät');
       h.coll.raeume = h.coll.raeume.filter(x => x !== r);
       h.coll.geraete = h.coll.geraete.filter(x => x !== g);
       return ok1;
@@ -2056,7 +2283,15 @@ function runSelfTest() {
       const rows = [...view.querySelectorAll('[data-swipe]')];
       const keep = rows[rows.length - 1],
         first = rows[0];
-      h.tasks.push({ id: uid(), title: 'Flüssig neu', who: h.me, due: '', prio: 'normal', repeat: 'none', done: false });
+      h.tasks.push({
+        id: uid(),
+        title: 'Flüssig neu',
+        who: h.me,
+        due: '',
+        prio: 'normal',
+        repeat: 'none',
+        done: false
+      });
       render();
       const kept = view.contains(keep) && view.contains(first);
       h.tasks = h.tasks.filter(t => t.title !== 'Flüssig neu');
@@ -2066,7 +2301,15 @@ function runSelfTest() {
     step('Flüssig: Kachel „Euer Tag“ und Fenster schließt sofort', () => {
       go('start');
       // Die Kachel erscheint nur mit Sätzen, die sonst nirgends stehen – z. B. Überfälliges
-      const od = { id: uid(), title: 'Überfällig (Test)', who: h.me, due: addDays(TODAY(), -2), prio: 'normal', repeat: 'none', done: false };
+      const od = {
+        id: uid(),
+        title: 'Überfällig (Test)',
+        who: h.me,
+        due: addDays(TODAY(), -2),
+        prio: 'normal',
+        repeat: 'none',
+        done: false
+      };
       h.tasks.push(od);
       render();
       const k = view.querySelector('[data-wg="tag"] .day-brief li');
@@ -2075,7 +2318,13 @@ function runSelfTest() {
       A['task-sort-menu']();
       const open = !ovl.hidden;
       closeSheet();
-      return k && open && ovl.hidden && !document.querySelector('.sheet-ghost') && START.order.indexOf('tag') === START.order.indexOf('schnell') + 1;
+      return (
+        k &&
+        open &&
+        ovl.hidden &&
+        !document.querySelector('.sheet-ghost') &&
+        START.order.indexOf('tag') === START.order.indexOf('schnell') + 1
+      );
     });
     step('„Euer Tag“: Fortschritt und ehrlicher Satz, wenn nichts ansteht', () => {
       const saved = h.tasks;
@@ -2099,7 +2348,10 @@ function runSelfTest() {
       const r = w.getBoundingClientRect(),
         x = r.left + r.width / 2,
         y = r.top + Math.min(20, r.height / 2);
-      const pe = type => w.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, clientX: x, clientY: y, button: 0 }));
+      const pe = type =>
+        w.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 9, clientX: x, clientY: y, button: 0 })
+        );
       pe('pointerdown');
       const armed = !!HOLD;
       window.dispatchEvent(new Event('scroll')); // Seite hat sich NICHT bewegt
@@ -2141,7 +2393,12 @@ function runSelfTest() {
       h.cloud = cloud;
       h.demo = demo;
       STORE.current = cur;
-      return (!enough || (never && never.never && fresh && recent && stale && stale.days === 40 && shared)) && !r && kidFree && jumped;
+      return (
+        (!enough || (never && never.never && fresh && recent && stale && stale.days === 40 && shared)) &&
+        !r &&
+        kidFree &&
+        jumped
+      );
     });
     step('Datenschutz: Teilen nur mit Einwilligung, Nachweis wird vermerkt', () => {
       const cloud = h.cloud,
@@ -2157,7 +2414,8 @@ function runSelfTest() {
       A['bell-go']({ dataset: { go: 'consent' } });
       const sheetOpen = !!document.getElementById('consent-box');
       A['consent-yes'](); // ohne Häkchen
-      const refused = !consentGiven(h) && /einverstanden/.test(document.getElementById('consent-err').textContent);
+      const refused =
+        !consentGiven(h) && /einverstanden/.test(document.getElementById('consent-err').textContent);
       document.getElementById('consent-box').checked = true;
       A['consent-yes']();
       const given = consentGiven(h) && h.settings.cloudConsent.by === (S.me || '') && !consentMissing(h);
@@ -2187,7 +2445,10 @@ function runSelfTest() {
       h.events = events.filter(e => !OWN_EVENT(e));
       go('start');
       const card = document.getElementById('first-steps');
-      const fresh = !!card && firstList(h).every(s => !s.ok) && card.querySelectorAll('.row').length === Math.min(FIRST_SHOW, firstList(h).length);
+      const fresh =
+        !!card &&
+        firstList(h).every(s => !s.ok) &&
+        card.querySelectorAll('.row').length === Math.min(FIRST_SHOW, firstList(h).length);
       h.shop = [{ id: uid(), title: 'Milch', qty: '', cat: 'Sonstiges', done: false }];
       const learned = firstList(h).find(s => s.id === 'einkauf').ok;
       go('start');
@@ -2198,7 +2459,9 @@ function runSelfTest() {
       click('[data-act="first-off"]');
       const off = h.settings.firstSteps.off === true && !document.getElementById('first-steps');
       go('einstellungen');
-      const trust = !!document.getElementById('trust-card') && /kein Tracking/.test(document.getElementById('trust-card').textContent);
+      const trust =
+        !!document.getElementById('trust-card') &&
+        /kein Tracking/.test(document.getElementById('trust-card').textContent);
       h.tasks = tasks;
       h.shop = shop;
       h.events = events;
@@ -2215,7 +2478,20 @@ function runSelfTest() {
         settings = { ...h.settings };
       BELL_SEEN = {};
       h.settings.remTasks = true;
-      h.tasks = tasks.concat([{ id: 'bg1', title: 'Glockentest', who: h.me, due: T, prio: 'normal', repeat: 'none', remind: true, done: false, doneAt: '', doneBy: '' }]);
+      h.tasks = tasks.concat([
+        {
+          id: 'bg1',
+          title: 'Glockentest',
+          who: h.me,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          remind: true,
+          done: false,
+          doneAt: '',
+          doneBy: ''
+        }
+      ]);
       go('start');
       const badge = () => ($('#bell-n').hidden ? 0 : +$('#bell-n').textContent);
       const before = badge(),
@@ -2225,10 +2501,25 @@ function runSelfTest() {
       render();
       const after = badge(),
         gone = getComputedStyle($('#bell-n')).display === 'none'; // wirklich unsichtbar, keine rote „0“
-      const k1 = bellKey({ cat: 'home', text: 'Garantie endet in 20 Tagen' }) === bellKey({ cat: 'home', text: 'Garantie endet in 19 Tagen' });
-      const k2 = bellKey({ cat: 'home', text: 'Garantie endet in 20 Tagen' }) !== bellKey({ cat: 'home', text: 'Garantie endet heute' });
+      const k1 =
+        bellKey({ cat: 'home', text: 'Garantie endet in 20 Tagen' }) ===
+        bellKey({ cat: 'home', text: 'Garantie endet in 19 Tagen' });
+      const k2 =
+        bellKey({ cat: 'home', text: 'Garantie endet in 20 Tagen' }) !==
+        bellKey({ cat: 'home', text: 'Garantie endet heute' });
       const k3 = bellKey({ cat: 'tasks', text: 'Heute fällig: X' }).endsWith('|' + T);
-      h.tasks.push({ id: 'bg2', title: 'Neu dazu', who: h.me, due: T, prio: 'normal', repeat: 'none', remind: true, done: false, doneAt: '', doneBy: '' });
+      h.tasks.push({
+        id: 'bg2',
+        title: 'Neu dazu',
+        who: h.me,
+        due: T,
+        prio: 'normal',
+        repeat: 'none',
+        remind: true,
+        done: false,
+        doneAt: '',
+        doneBy: ''
+      });
       render();
       const fresh = badge() === 1;
       h.tasks = tasks;
@@ -2243,23 +2534,46 @@ function runSelfTest() {
       const l = joinLink();
       h.cloud = c;
       const same = SB_STAGING === /^beta/.test(NS);
-      return same && (SB_STAGING
-        ? SB_URL.includes('uhcsahcnfpdwesisgrfa') && l.includes('ns=' + NS + '&code=') && document.documentElement.classList.contains('staging')
-        : SB_URL.includes('olkuoeowlojhlctvjfdk') && !l.includes('ns=') && !document.documentElement.classList.contains('staging'));
+      return (
+        same &&
+        (SB_STAGING
+          ? SB_URL.includes('uhcsahcnfpdwesisgrfa') &&
+            l.includes('ns=' + NS + '&code=') &&
+            document.documentElement.classList.contains('staging')
+          : SB_URL.includes('olkuoeowlojhlctvjfdk') &&
+            !l.includes('ns=') &&
+            !document.documentElement.classList.contains('staging'))
+      );
     });
-    step('Beitreten: Server-Meldungen werden verständlich (Code falsch, Bremse, Netz)', () =>
-      joinFehlerText('Code unbekannt').startsWith('Diesen Code gibt es nicht') &&
-      joinFehlerText('Gerade gibt es sehr viele Beitrittsversuche. Bitte in 10 Minuten noch einmal versuchen.') === JOIN_GEBREMST &&
-      joinFehlerText('Failed to fetch').startsWith('Verbindung hat nicht geklappt') &&
-      joinFehlerText(undefined).startsWith('Verbindung') &&
-      !!I18N.en[JOIN_GEBREMST] && !!I18N.tr[JOIN_GEBREMST]);
+    step(
+      'Beitreten: Server-Meldungen werden verständlich (Code falsch, Bremse, Netz)',
+      () =>
+        joinFehlerText('Code unbekannt').startsWith('Diesen Code gibt es nicht') &&
+        joinFehlerText(
+          'Gerade gibt es sehr viele Beitrittsversuche. Bitte in 10 Minuten noch einmal versuchen.'
+        ) === JOIN_GEBREMST &&
+        joinFehlerText('Failed to fetch').startsWith('Verbindung hat nicht geklappt') &&
+        joinFehlerText(undefined).startsWith('Verbindung') &&
+        !!I18N.en[JOIN_GEBREMST] &&
+        !!I18N.tr[JOIN_GEBREMST]
+    );
     step('Weiterempfehlen: fester Text mit Infoseite, keine Haushaltsdaten, nicht für Kinder', () => {
       const t = empfehlenText(),
         card = empfehlenKarte(),
-        noData = !t.includes(h.name) && !(h.cloud && h.cloud.code && t.includes(h.cloud.code)) && !/\?(ns|code|ref)=/.test(t);
-      return t.endsWith(EMPFEHLEN_URL) && /ueber\.html$/.test(EMPFEHLEN_URL) && noData &&
-        card.includes('data-act="empfehlen"') && KIDBLOCK.has('empfehlen') && typeof A.empfehlen === 'function' &&
-        !!I18N.en['WirHaus weiterempfehlen'] && !!I18N.tr['Link teilen'];
+        noData =
+          !t.includes(h.name) &&
+          !(h.cloud && h.cloud.code && t.includes(h.cloud.code)) &&
+          !/\?(ns|code|ref)=/.test(t);
+      return (
+        t.endsWith(EMPFEHLEN_URL) &&
+        /ueber\.html$/.test(EMPFEHLEN_URL) &&
+        noData &&
+        card.includes('data-act="empfehlen"') &&
+        KIDBLOCK.has('empfehlen') &&
+        typeof A.empfehlen === 'function' &&
+        !!I18N.en['WirHaus weiterempfehlen'] &&
+        !!I18N.tr['Link teilen']
+      );
     });
     step('Einladen: wer schon im Haushalt steht, wird angetippt – kein doppelter Name', () => {
       const other = active().find(m => m.id !== h.me);
@@ -2274,32 +2588,38 @@ function runSelfTest() {
       closeSheet();
       return offered && partner && noDup;
     });
-    step('Für alle Haushaltsformen: Rolle passt zur WG, allein ohne „Wir heute“ und ohne Personen-Filter', () => {
-      obStart(1);
-      OB.me.name = 'Ria';
-      OB.mem = [{ name: 'Tom', role: 'Mitbewohner/in', age: '' }, { name: 'Aylin', role: 'Mitbewohner/in', age: '' }];
-      OB.step = 4;
-      obNext();
-      const wg = OB.type === 'wg' && OB.me.role === 'Mitbewohner/in';
-      OB.me.roleSet = true;
-      OB.me.role = 'Papa';
-      A['ob-type']({ dataset: { t: 'paar' } });
-      const kept = OB.me.role === 'Papa';
-      obClose();
-      const mem = h.members,
-        f = FILTER;
-      h.members = mem.filter(m => m.id === h.me);
-      FILTER = 'alle';
-      const noWir = widget('wir').html(startData()) === '';
-      go('aufgaben');
-      const noChips = !view.querySelector('[data-act="filter"][data-f="meine"]');
-      h.members = mem;
-      FILTER = f;
-      go('aufgaben');
-      const chipsBack = !!view.querySelector('[data-act="filter"][data-f="meine"]');
-      go('start');
-      return wg && kept && noWir && noChips && chipsBack;
-    });
+    step(
+      'Für alle Haushaltsformen: Rolle passt zur WG, allein ohne „Wir heute“ und ohne Personen-Filter',
+      () => {
+        obStart(1);
+        OB.me.name = 'Ria';
+        OB.mem = [
+          { name: 'Tom', role: 'Mitbewohner/in', age: '' },
+          { name: 'Aylin', role: 'Mitbewohner/in', age: '' }
+        ];
+        OB.step = 4;
+        obNext();
+        const wg = OB.type === 'wg' && OB.me.role === 'Mitbewohner/in';
+        OB.me.roleSet = true;
+        OB.me.role = 'Papa';
+        A['ob-type']({ dataset: { t: 'paar' } });
+        const kept = OB.me.role === 'Papa';
+        obClose();
+        const mem = h.members,
+          f = FILTER;
+        h.members = mem.filter(m => m.id === h.me);
+        FILTER = 'alle';
+        const noWir = widget('wir').html(startData()) === '';
+        go('aufgaben');
+        const noChips = !view.querySelector('[data-act="filter"][data-f="meine"]');
+        h.members = mem;
+        FILTER = f;
+        go('aufgaben');
+        const chipsBack = !!view.querySelector('[data-act="filter"][data-f="meine"]');
+        go('start');
+        return wg && kept && noWir && noChips && chipsBack;
+      }
+    );
     step('Formulare: Wiederholungs-Felder nur bei Wiederholung', () => {
       taskSheet(null);
       const f = sheet.querySelector('form'),
@@ -2309,7 +2629,9 @@ function runSelfTest() {
       f.elements.repeat.value = 'weekly';
       f.elements.repeat.dispatchEvent(new Event('change', { bubbles: true }));
       const shown = !rot();
-      const shortLabel = [...f.elements.who.options].some(o => o.value === 'auto' && o.textContent === 'Fair verteilen');
+      const shortLabel = [...f.elements.who.options].some(
+        o => o.value === 'auto' && o.textContent === 'Fair verteilen'
+      );
       closeSheet();
       eventSheet(null, T);
       const hol = gone(sheet.querySelector('form').elements.hol);
@@ -2319,47 +2641,76 @@ function runSelfTest() {
     step('Startseite ohne Doppelungen: „Euer Tag“ nur mit Neuem, Essen nur bei Essensplan', () => {
       const tasks = h.tasks,
         meals = h.meals;
-      h.tasks = [{ id: 'd1', title: 'Heute (Test)', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false }];
+      h.tasks = [
+        { id: 'd1', title: 'Heute (Test)', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false }
+      ];
       h.meals = [];
       const brief = dayBrief(startData()).map(s => s[1]);
       const noCount = !brief.some(x => /stehen? heute an\.$|steht heute an\.$/.test(x));
       go('start');
       const noMeal = !view.querySelector('#start-today .mealrow');
-      h.tasks.push({ id: 'd2', title: 'Alt (Test)', who: h.me, due: addDays(T, -3), prio: 'normal', repeat: 'none', done: false });
+      h.tasks.push({
+        id: 'd2',
+        title: 'Alt (Test)',
+        who: h.me,
+        due: addDays(T, -3),
+        prio: 'normal',
+        repeat: 'none',
+        done: false
+      });
       const overdue = dayBrief(startData()).some(s => /überfällig/.test(s[1]));
       h.tasks = tasks;
       h.meals = meals;
       render();
       return noCount && noMeal && overdue;
     });
-    step('Aufgaben: „Heute geschafft“ erst, wenn etwas geschafft ist; Kalender-Monat zeigt Aufgaben des Tages', () => {
-      const tasks = h.tasks,
-        cal = CAL,
-        v = CALV;
-      h.tasks = [{ id: 'p1', title: 'Offen (Test)', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false }];
-      const none = taskProgressCard(h.tasks) === '';
-      CAL = null;
-      CALV = 'monat';
-      go('kalender');
-      const shownCal = !!view.querySelector(`.wk-tasks[data-d="${T}"]`) && !/Nichts geplant/.test(view.querySelector('.grid2 .card:last-child').textContent);
-      h.tasks = tasks;
-      CAL = cal;
-      CALV = v;
-      go('start');
-      return none && shownCal;
-    });
+    step(
+      'Aufgaben: „Heute geschafft“ erst, wenn etwas geschafft ist; Kalender-Monat zeigt Aufgaben des Tages',
+      () => {
+        const tasks = h.tasks,
+          cal = CAL,
+          v = CALV;
+        h.tasks = [
+          { id: 'p1', title: 'Offen (Test)', who: h.me, due: T, prio: 'normal', repeat: 'none', done: false }
+        ];
+        const none = taskProgressCard(h.tasks) === '';
+        CAL = null;
+        CALV = 'monat';
+        go('kalender');
+        const shownCal =
+          !!view.querySelector(`.wk-tasks[data-d="${T}"]`) &&
+          !/Nichts geplant/.test(view.querySelector('.grid2 .card:last-child').textContent);
+        h.tasks = tasks;
+        CAL = cal;
+        CALV = v;
+        go('start');
+        return none && shownCal;
+      }
+    );
     step('Problem melden: Text zeigt Technik, aber keine Haushaltsdaten', () => {
       const t = problemText('abgleich'),
-        priv = [h.name, ...h.members.map(m => m.name), ...h.tasks.slice(0, 5).map(x => x.title)].filter(s => s && s.length > 2);
+        priv = [h.name, ...h.members.map(m => m.name), ...h.tasks.slice(0, 5).map(x => x.title)].filter(
+          s => s && s.length > 2
+        );
       const noData = !priv.some(s => t.includes(s)) && !(h.cloud && h.cloud.code && t.includes(h.cloud.code));
       go('einstellungen');
       const btn = !!view.querySelector('#feedback-card [data-act="problem"]');
       A.problem();
       const types = sheet.querySelectorAll('[data-act="problem"][data-t]').length === PROBLEM_TYPES.length;
       A.problem({ dataset: { t: 'daten' } });
-      const shown = !!sheet.querySelector('.problem-txt') && /Zeitmaschine/.test(sheet.textContent) && !!sheet.querySelector('a[href="' + FEEDBACK_URL + '"]');
+      const shown =
+        !!sheet.querySelector('.problem-txt') &&
+        /Zeitmaschine/.test(sheet.textContent) &&
+        !!sheet.querySelector('a[href="' + FEEDBACK_URL + '"]');
       closeSheet();
-      return noData && btn && types && shown && t.includes('Version: ' + APP_VERSION) && /Worum geht es: Die anderen/.test(t);
+      return (
+        noData &&
+        btn &&
+        types &&
+        shown &&
+        t.includes('Version: ' + APP_VERSION) &&
+        /Worum geht es: Die anderen/.test(t)
+      );
     });
     step('Störungshinweis: erscheint auf der Startseite, maskiert, wegtippbar', () => {
       const old = lsGet(NOTICE_KEY);
@@ -2367,7 +2718,10 @@ function runSelfTest() {
       go('start');
       const card = view.querySelector('.notice');
       const fs = view.querySelector('.first-steps');
-      const safe = card && !card.querySelector('b') && /Abgleich gestört/.test(card.textContent) &&
+      const safe =
+        card &&
+        !card.querySelector('b') &&
+        /Abgleich gestört/.test(card.textContent) &&
         (!fs || !!(card.compareDocumentPosition(fs) & Node.DOCUMENT_POSITION_FOLLOWING));
       A['notice-off']();
       const gone = !view.querySelector('.notice');
@@ -2376,6 +2730,34 @@ function runSelfTest() {
       render();
       return safe && gone && NOTICE === '';
     });
+    step('Technik: Gerätespeicher-Helfer halten auch gesperrten Speicher aus', () => {
+      const k = 'wirhaus-selbsttest-ls';
+      const roundTrip = lsSet(k, '1') === true && lsGet(k) === '1';
+      lsDel(k);
+      const deleted = lsGet(k) === null;
+      // gesperrten Speicher nachstellen (privater Modus, strenge Einstellungen)
+      const get = Storage.prototype.getItem,
+        set = Storage.prototype.setItem,
+        del = Storage.prototype.removeItem;
+      const fail = () => {
+        throw new Error('gesperrt');
+      };
+      let locked;
+      try {
+        Storage.prototype.getItem = Storage.prototype.setItem = Storage.prototype.removeItem = fail;
+        lsDel(k);
+        locked = lsGet(k) === null && lsSet(k, '1') === false;
+      } finally {
+        Object.assign(Storage.prototype, { getItem: get, setItem: set, removeItem: del });
+      }
+      return roundTrip && deleted && locked;
+    });
+    step('Technik: Programmdateien laden parallel, laufen aber in fester Reihenfolge', () => {
+      const s = [...document.querySelectorAll('script[src*="js/"]')];
+      const names = s.map(x => x.getAttribute('src').replace(/^.*js\/|\?.*$/g, ''));
+      const sorted = names.every((n, i) => !i || names[i - 1] < n);
+      return s.length > 30 && s.every(x => x.defer) && sorted && names[names.length - 1] === '99-start.js';
+    });
     step('Ehrliche Leerzustände: leere Einkaufsliste und Tag ohne Aufgaben', () => {
       const shop = h.shop,
         tasks = h.tasks,
@@ -2383,14 +2765,29 @@ function runSelfTest() {
       SHOPLIST = '';
       h.shop = [];
       go('einkauf');
-      const emptyOk = /Die Liste ist leer/.test(view.textContent) && /Noch nichts auf der Liste/.test(view.textContent) && !/Alles eingekauft/.test(view.textContent);
+      const emptyOk =
+        /Die Liste ist leer/.test(view.textContent) &&
+        /Noch nichts auf der Liste/.test(view.textContent) &&
+        !/Alles eingekauft/.test(view.textContent);
       h.shop = [{ id: 'e1', title: 'Brot', qty: '', cat: 'Sonstiges', done: true }];
       go('einkauf');
       const boughtOk = /Alles eingekauft/.test(view.textContent);
       h.tasks = [];
       go('start');
       const none = /heute keine Aufgaben/.test(view.querySelector('.sub').textContent);
-      h.tasks = [{ id: 'e2', title: 'Erledigt', who: h.me, due: T, prio: 'normal', repeat: 'none', done: true, doneAt: T, doneBy: h.me }];
+      h.tasks = [
+        {
+          id: 'e2',
+          title: 'Erledigt',
+          who: h.me,
+          due: T,
+          prio: 'normal',
+          repeat: 'none',
+          done: true,
+          doneAt: T,
+          doneBy: h.me
+        }
+      ];
       go('start');
       const doneAll = /heute alles erledigt/.test(view.querySelector('.sub').textContent);
       h.shop = shop;
@@ -2402,9 +2799,14 @@ function runSelfTest() {
     // --- Prüfungs-Runde: Mengen, ältere Erledigte, Rückblick nach Pause, Kalender wischen ---
     step('Einkauf: Menge mit − / + ändern', () => {
       const ok1 =
-        qtyStep('2', 1) === '3' && qtyStep('2 × 1 l', 1) === '3 × 1 l' && qtyStep('500 g', 1) === '600 g' &&
-        qtyStep('100 g', -1) === '100 g' && qtyStep('1 Bund', -1) === '1 Bund' && qtyStep('', 1) === '2' &&
-        qtyStep('1,5 kg', 1) === '2,5 kg' && qtyStep('Packung', 1) === '2 × Packung';
+        qtyStep('2', 1) === '3' &&
+        qtyStep('2 × 1 l', 1) === '3 × 1 l' &&
+        qtyStep('500 g', 1) === '600 g' &&
+        qtyStep('100 g', -1) === '100 g' &&
+        qtyStep('1 Bund', -1) === '1 Bund' &&
+        qtyStep('', 1) === '2' &&
+        qtyStep('1,5 kg', 1) === '2,5 kg' &&
+        qtyStep('Packung', 1) === '2 × Packung';
       const x = { id: uid(), title: 'Mengentest', qty: '2', cat: 'Sonstiges', done: false };
       h.shop.unshift(x);
       go('einkauf');
@@ -2417,7 +2819,17 @@ function runSelfTest() {
       return ok1 && saved;
     });
     step('Aufgaben: ältere Erledigte lassen sich nachladen', () => {
-      const old = [...Array(30)].map((_, k) => ({ id: 'old' + k, title: 'Alt erledigt ' + k, who: h.me, due: '', prio: 'normal', repeat: 'none', done: true, doneAt: addDays(T, -100 - k), doneBy: h.me }));
+      const old = [...Array(30)].map((_, k) => ({
+        id: 'old' + k,
+        title: 'Alt erledigt ' + k,
+        who: h.me,
+        due: '',
+        prio: 'normal',
+        repeat: 'none',
+        done: true,
+        doneAt: addDays(T, -100 - k),
+        doneBy: h.me
+      }));
       h.tasks.push(...old);
       FILTER = 'alle';
       DONE_SHOW = 20;
@@ -2432,7 +2844,17 @@ function runSelfTest() {
     });
     step('Startseite: Rückblick nach ein paar Tagen Pause', () => {
       const other = h.members.find(m => m.id !== h.me && !m.invited);
-      const tk = { id: uid(), title: 'Pausentest', who: other.id, due: '', prio: 'normal', repeat: 'none', done: true, doneAt: addDays(T, -1), doneBy: other.id };
+      const tk = {
+        id: uid(),
+        title: 'Pausentest',
+        who: other.id,
+        due: '',
+        prio: 'normal',
+        repeat: 'none',
+        done: true,
+        doneAt: addDays(T, -1),
+        doneBy: other.id
+      };
       h.tasks.push(tk);
       const c = startData();
       const s = sinceSentence(c, addDays(T, -4)),
@@ -2468,7 +2890,15 @@ function runSelfTest() {
       localStorage.removeItem(key);
       tmWrite([tmSnapshot('auto')]);
       const n0 = h.tasks.length;
-      h.tasks.push({ id: uid(), title: 'Nach der Sicherung (Test)', who: '', due: '', prio: 'normal', repeat: 'none', done: false });
+      h.tasks.push({
+        id: uid(),
+        title: 'Nach der Sicherung (Test)',
+        who: '',
+        due: '',
+        prio: 'normal',
+        repeat: 'none',
+        done: false
+      });
       go('einstellungen');
       const card = !!view.querySelector('#tm-card [data-act="tm-ask"]');
       click('#tm-card [data-act="tm-ask"]');

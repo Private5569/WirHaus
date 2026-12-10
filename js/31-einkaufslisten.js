@@ -26,10 +26,13 @@ const SHOP_LISTS_MAX = 12;
 
 // Nur gültige Einträge (falls Daten von Hand oder alt sind)
 const shopLists = () =>
-  Array.isArray(S.shopLists) ? S.shopLists.filter(l => l && typeof l.id === 'string' && typeof l.name === 'string') : [];
+  Array.isArray(S.shopLists)
+    ? S.shopLists.filter(l => l && typeof l.id === 'string' && typeof l.name === 'string')
+    : [];
 // Zu welcher Liste gehört ein Artikel? ('' = normale Liste, auch wenn seine Liste gelöscht wurde)
 const listOf = x => (x.list && shopLists().some(l => l.id === x.list) ? x.list : '');
-const listName = id => (id ? (shopLists().find(l => l.id === id) || {}).name || SHOP_MAIN_NAME : SHOP_MAIN_NAME);
+const listName = id =>
+  id ? (shopLists().find(l => l.id === id) || {}).name || SHOP_MAIN_NAME : SHOP_MAIN_NAME;
 
 // ============================================================
 // 2. Gewählte Liste (pro Gerät gemerkt)
@@ -96,7 +99,8 @@ XFORM.shoplist = f => {
     if (l) l.name = name;
     toast('Gespeichert');
   } else {
-    if (lists.length >= SHOP_LISTS_MAX) return (err.textContent = `Mehr als ${SHOP_LISTS_MAX} Listen gehen nicht.`);
+    if (lists.length >= SHOP_LISTS_MAX)
+      return (err.textContent = `Mehr als ${SHOP_LISTS_MAX} Listen gehen nicht.`);
     const l = { id: uid(), name };
     S.shopLists = [...lists, l];
     shopListSet(l.id);
@@ -130,7 +134,8 @@ const editShopBase = A['edit-shop'];
 A['edit-shop'] = el => {
   SF.length = SF_BASE;
   const lists = shopLists();
-  if (lists.length) SF.push(F('list', 'Liste', 'select', 0, [['', SHOP_MAIN_NAME], ...lists.map(l => [l.id, l.name])]));
+  if (lists.length)
+    SF.push(F('list', 'Liste', 'select', 0, [['', SHOP_MAIN_NAME], ...lists.map(l => [l.id, l.name])]));
   editShopBase(el);
   qtyStepper();
 };
@@ -221,7 +226,10 @@ KIDBLOCK.add('shoplist-del');
 });
 I18P.en.push(
   [/^Liste „(.+)“ angelegt$/, 'List “$1” created'],
-  [/^Beim Löschen wandern die Artikel auf die Liste „(.+)“\.$/, 'When deleted, the items move to the list “$1”.']
+  [
+    /^Beim Löschen wandern die Artikel auf die Liste „(.+)“\.$/,
+    'When deleted, the items move to the list “$1”.'
+  ]
 );
 
 // Übersetzungen der Prüfungs-Runde (Phase 4/5)

@@ -59,7 +59,14 @@ function shopText() {
   return (
     `🛒 Einkaufsliste ${S.name}\n` +
     cats
-      .map(c => `\n${c}:\n` + open.filter(x => (x.cat || 'Sonstiges') === c).map(x => `• ${x.title}${x.qty ? ' (' + x.qty + ')' : ''}`).join('\n'))
+      .map(
+        c =>
+          `\n${c}:\n` +
+          open
+            .filter(x => (x.cat || 'Sonstiges') === c)
+            .map(x => `• ${x.title}${x.qty ? ' (' + x.qty + ')' : ''}`)
+            .join('\n')
+      )
       .join('\n')
   );
 }
@@ -69,7 +76,9 @@ function shopText() {
 function sharedIn() {
   try {
     const q = new URLSearchParams(location.search),
-      parts = [q.get('share-title'), q.get('share-text'), q.get('share-url')].map(x => (x || '').trim()).filter(Boolean);
+      parts = [q.get('share-title'), q.get('share-text'), q.get('share-url')]
+        .map(x => (x || '').trim())
+        .filter(Boolean);
     if (!parts.length) return null;
     // Titel nicht doppelt, wenn der Text ihn schon enthält
     if (parts.length > 1 && parts[1].startsWith(parts[0])) parts.shift();
@@ -86,7 +95,12 @@ function sharedSheet(txt) {
     'Geteilt mit WirHaus',
     `<p style="margin-top:0">Was soll daraus werden?</p><div class="shared-prev">${esc(txt.slice(0, 400))}${txt.length > 400 ? ' …' : ''}</div>
   ${menu([
-    ['shared-shop', 'cart', 'Auf die Einkaufsliste', lines > 1 ? `Jede Zeile wird ein Artikel (${lines} Zeilen)` : 'Als Artikel eintragen'],
+    [
+      'shared-shop',
+      'cart',
+      'Auf die Einkaufsliste',
+      lines > 1 ? `Jede Zeile wird ein Artikel (${lines} Zeilen)` : 'Als Artikel eintragen'
+    ],
     ['shared-task', 'check', 'Als Aufgabe', 'Wird fair verteilt'],
     ['shared-event', 'cal', 'Als Termin', 'Datum und Uhrzeit wählst du gleich'],
     ['shared-note', 'pin', 'An die Pinnwand', 'Für alle sichtbar, z. B. Rezept oder Info']
@@ -100,7 +114,9 @@ const tick = () => {
   if (TEST || !navigator.vibrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try {
     navigator.vibrate(12);
-  } catch (e) {}
+  } catch (e) {
+    // Vibrieren nicht erlaubt: nur ein Extra
+  }
 };
 document.addEventListener(
   'click',
@@ -147,7 +163,11 @@ Object.assign(A, {
     closeSheet();
     SHOPTAB = 'liste';
     goPlain('einkauf');
-    toast(r.n ? `${r.n} ${r.n > 1 ? 'Sachen' : 'Sache'} auf der Liste${r.dup ? ` · ${r.dup} schon drauf` : ''}` : 'Nichts Neues – alles schon auf der Liste');
+    toast(
+      r.n
+        ? `${r.n} ${r.n > 1 ? 'Sachen' : 'Sache'} auf der Liste${r.dup ? ` · ${r.dup} schon drauf` : ''}`
+        : 'Nichts Neues – alles schon auf der Liste'
+    );
     save();
   },
   'shared-task': () => {

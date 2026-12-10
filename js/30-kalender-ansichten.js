@@ -92,7 +92,10 @@ function calWeekHtml() {
    <button class="ib wk-add" data-act="new-event" data-d="${d}" aria-label="Termin am ${fmtDate(d)} eintragen">${ic('plus')}</button></div>`;
   };
   // Gleicher Monat: „7.–13. Dez.“, sonst „30. Nov. – 6. Dez.“
-  const span = mo.slice(5, 7) === days[6].slice(5, 7) ? `${parse(mo).getDate()}.–${shortDM(days[6])}` : `${shortDM(mo)} – ${shortDM(days[6])}`;
+  const span =
+    mo.slice(5, 7) === days[6].slice(5, 7)
+      ? `${parse(mo).getDate()}.–${shortDM(days[6])}`
+      : `${shortDM(mo)} – ${shortDM(days[6])}`;
   const title = `KW ${isoWeek(mo)} · ${span}`;
   return `<section class="card">${calNav(esc(title), 7)}${!days.includes(t) ? `<button class="link calback" data-act="cal-today">Zur aktuellen Woche</button>` : ''}
   <div class="wk">${days.map(day).join('')}</div></section>`;
@@ -193,10 +196,16 @@ function calSwipe(dir) {
   if (typeof tick === 'function') tick();
   const sheetEl = view.querySelector('.cal, .wk, .dday');
   if (sheetEl && !calm())
-    sheetEl.animate([{ opacity: 0.3, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], {
-      duration: 260,
-      easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)'
-    });
+    sheetEl.animate(
+      [
+        { opacity: 0.3, transform: `translateX(${dir * 28}px)` },
+        { opacity: 1, transform: 'none' }
+      ],
+      {
+        duration: 260,
+        easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)'
+      }
+    );
 }
 
 // ============================================================

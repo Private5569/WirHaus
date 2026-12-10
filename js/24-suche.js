@@ -25,7 +25,10 @@ function normText(s) {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
 }
-const searchWords = q => normText(q).split(/\s+/).filter(w => w.length > 0);
+const searchWords = q =>
+  normText(q)
+    .split(/\s+/)
+    .filter(w => w.length > 0);
 
 // ============================================================
 // 2. Quellen – wo gesucht wird
@@ -40,7 +43,9 @@ const SEARCH_SOURCES = [
     items: () =>
       S.tasks.map(t => ({
         title: t.title,
-        sub: [t.done ? 'Erledigt' : t.due ? dayLabel(t.due) : 'Ohne Datum', mName(t.who)].filter(Boolean).join(' · '),
+        sub: [t.done ? 'Erledigt' : t.due ? dayLabel(t.due) : 'Ohne Datum', mName(t.who)]
+          .filter(Boolean)
+          .join(' · '),
         hay: [t.note],
         act: `data-act="edit-task" data-id="${esc(t.id)}"`,
         late: t.done ? 1 : 0
@@ -52,7 +57,10 @@ const SEARCH_SOURCES = [
     items: () =>
       S.events.map(e => ({
         title: e.title,
-        sub: fmtDate(e.date) + (e.time ? ' · ' + e.time : '') + ((ET[e.type] || [])[0] ? ' · ' + ET[e.type][0] : ''),
+        sub:
+          fmtDate(e.date) +
+          (e.time ? ' · ' + e.time : '') +
+          ((ET[e.type] || [])[0] ? ' · ' + ET[e.type][0] : ''),
         hay: [e.note],
         act: `data-act="edit-event" data-id="${esc(e.id)}"`,
         late: e.date < TODAY() && (!e.repeat || e.repeat === 'none') ? 1 : 0
@@ -162,7 +170,12 @@ function searchFind(q, index = searchIndex()) {
       .sort((a, b) => b.score - a.score || String(a.it.title).localeCompare(String(b.it.title), 'de'))
       .map(x => x.it);
     if (hits.length)
-      out.push({ group: src.group, icon: src.icon, hits: hits.slice(0, SEARCH_LIMIT), more: Math.max(0, hits.length - SEARCH_LIMIT) });
+      out.push({
+        group: src.group,
+        icon: src.icon,
+        hits: hits.slice(0, SEARCH_LIMIT),
+        more: Math.max(0, hits.length - SEARCH_LIMIT)
+      });
   }
   return out;
 }
@@ -178,7 +191,8 @@ function markText(text, q) {
     .filter(w => w.length > 1);
   const low = text.toLowerCase(),
     marks = new Array(text.length).fill(false);
-  for (const w of words) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + 1)) marks.fill(true, i, i + w.length);
+  for (const w of words)
+    for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + 1)) marks.fill(true, i, i + w.length);
   let html = '',
     open = false;
   for (let i = 0; i < text.length; i++) {
@@ -194,14 +208,16 @@ function markText(text, q) {
 function searchResultsHtml(q) {
   if (!searchWords(q).length) return searchRecentHtml();
   const groups = searchFind(q, SEARCH_INDEX || searchIndex());
-  if (!groups.length) return `<p class="empty">Nichts gefunden zu „${esc(q)}“.<br><small>Tipp: Ein kürzeres Wort probieren, z. B. „Zahn“ statt „Zahnarzttermin“.</small></p>`;
+  if (!groups.length)
+    return `<p class="empty">Nichts gefunden zu „${esc(q)}“.<br><small>Tipp: Ein kürzeres Wort probieren, z. B. „Zahn“ statt „Zahnarzttermin“.</small></p>`;
   const total = groups.reduce((n, g) => n + g.hits.length + g.more, 0);
   const hit = (g, h) =>
     `<button class="row search-hit" ${h.act}><span class="ti ${h.late ? 't2' : ''}">${ic(g.icon)}</span><span class="tmain"><span class="t">${markText(h.title, q)}</span>${h.sub ? `<span class="m">${esc(h.sub)}</span>` : ''}</span>${ic('right')}</button>`;
   return `<p class="note search-count">${total} ${total === 1 ? 'Treffer' : 'Treffer'}</p>
   ${groups
     .map(
-      g => `<p class="grp">${g.group}</p><div class="rows">${g.hits.map(h => hit(g, h)).join('')}</div>${g.more ? `<p class="note">… und ${g.more} weitere – genauer suchen</p>` : ''}`
+      g =>
+        `<p class="grp">${g.group}</p><div class="rows">${g.hits.map(h => hit(g, h)).join('')}</div>${g.more ? `<p class="note">… und ${g.more} weitere – genauer suchen</p>` : ''}`
     )
     .join('')}`;
 }
@@ -224,7 +240,10 @@ function searchRecent() {
 function searchRemember(q) {
   q = q.trim();
   if (!q || TEST) return;
-  lsSet(SEARCH_RECENT_KEY, JSON.stringify([q, ...searchRecent().filter(x => x !== q)].slice(0, SEARCH_RECENT_MAX)));
+  lsSet(
+    SEARCH_RECENT_KEY,
+    JSON.stringify([q, ...searchRecent().filter(x => x !== q)].slice(0, SEARCH_RECENT_MAX))
+  );
 }
 function searchRecentHtml() {
   const r = searchRecent();

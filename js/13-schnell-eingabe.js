@@ -89,9 +89,7 @@ function quickTask(v, fair) {
   });
   log(`${mName(S.me) || 'Jemand'} hat „${v}“ an ${mName(who) || 'niemanden'} verteilt`);
   toast(
-    warn
-      ? '⚠︎ ' + warn
-      : `„${v}“ → ${mName(who) || 'niemand'}${due !== TODAY() ? ' · ' + dayLabel(due) : ''}`
+    warn ? '⚠︎ ' + warn : `„${v}“ → ${mName(who) || 'niemand'}${due !== TODAY() ? ' · ' + dayLabel(due) : ''}`
   );
   return '';
 }
@@ -115,7 +113,9 @@ function quickShop(v) {
     }
     title = cap(title);
     // doppelt nur, wenn es auf derselben Liste steht (mehrere Listen: 31-einkaufslisten.js)
-    if (S.shop.some(x => !x.done && listOf(x) === shopTarget() && x.title.toLowerCase() === title.toLowerCase())) {
+    if (
+      S.shop.some(x => !x.done && listOf(x) === shopTarget() && x.title.toLowerCase() === title.toLowerCase())
+    ) {
       dup.push(title);
       continue;
     }
@@ -309,7 +309,12 @@ Object.assign(A, {
       'Einkauf',
       menu([
         ['shop-mode', 'cart', 'Im Laden', 'Große Liste, Bildschirm bleibt an'],
-        S.shop.some(x => !x.done) && ['shop-share', 'mail', 'Liste teilen', 'Per WhatsApp, SMS oder Mail – z. B. an Oma'],
+        S.shop.some(x => !x.done) && [
+          'shop-share',
+          'mail',
+          'Liste teilen',
+          'Per WhatsApp, SMS oder Mail – z. B. an Oma'
+        ],
         ['cat-order', 'repeat', 'Reihenfolge im Laden', 'So sortiert „Im Laden“ die Liste'],
         ['paste-list', 'doc', 'Rezept oder Liste einfügen', 'Jede Zeile wird ein Artikel'],
         [

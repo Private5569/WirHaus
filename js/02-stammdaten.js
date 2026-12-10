@@ -36,10 +36,7 @@ const ET = {
   feiertag: ['Feiertag', '#C4261D']
 };
 /* Darstellung: auto (wie das Handy), hell oder dunkel. Gilt pro Gerät. */
-let THEME = 'auto';
-try {
-  THEME = localStorage.getItem('wirhaus-theme') || 'auto';
-} catch (e) {}
+let THEME = lsGet('wirhaus-theme') || 'auto';
 function applyTheme() {
   const r = document.documentElement;
   if (THEME === 'light' || THEME === 'dark') r.dataset.theme = THEME;
@@ -374,7 +371,9 @@ const COLL = {
       e => {
         try {
           navigator.clipboard.writeText(e.inhalt || e.name);
-        } catch (x) {}
+        } catch (x) {
+          // Zwischenablage nicht erlaubt: der Inhalt bleibt in der Liste lesbar
+        }
       },
       e => `„${e.name}“ kopiert`
     ]
@@ -421,9 +420,21 @@ const COLL = {
     ],
     sub: e => {
       const n = S.coll.geraete.filter(
-        g => String(g.raum || '').trim().toLowerCase() === String(e.name || '').trim().toLowerCase()
+        g =>
+          String(g.raum || '')
+            .trim()
+            .toLowerCase() ===
+          String(e.name || '')
+            .trim()
+            .toLowerCase()
       ).length;
-      return [e.etage, e.groesse ? e.groesse + ' m²' : '', e.farbe, n ? n + (n > 1 ? ' Geräte' : ' Gerät') : '', e.notiz]
+      return [
+        e.etage,
+        e.groesse ? e.groesse + ' m²' : '',
+        e.farbe,
+        n ? n + (n > 1 ? ' Geräte' : ' Gerät') : '',
+        e.notiz
+      ]
         .filter(Boolean)
         .join(' · ');
     },

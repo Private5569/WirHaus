@@ -19,11 +19,13 @@ function ratGroups() {
       return { ts, t: ts[0], v, up, down, out: down > up };
     })
     .sort(
-      (a, b) =>
-        (b.t.repeat !== 'none') - (a.t.repeat !== 'none') || a.t.title.localeCompare(b.t.title, 'de')
+      (a, b) => (b.t.repeat !== 'none') - (a.t.repeat !== 'none') || a.t.title.localeCompare(b.t.title, 'de')
     );
 }
-const ratTally = v => [Object.values(v || {}).filter(x => x > 0).length, Object.values(v || {}).filter(x => x < 0).length];
+const ratTally = v => [
+  Object.values(v || {}).filter(x => x > 0).length,
+  Object.values(v || {}).filter(x => x < 0).length
+];
 
 function voteRow(title, meta, v, kind, id, extra) {
   const mine = S.me ? (v || {})[S.me] || 0 : 0,
@@ -106,7 +108,7 @@ KIDBLOCK.add('rat-remove');
 KIDBLOCK.add('prop-accept');
 KIDBLOCK.add('prop-reject');
 Object.assign(A, {
-  'familienrat': () => ratSheet(),
+  familienrat: () => ratSheet(),
   vote: el => {
     if (!S.me) {
       toast('Bitte zuerst in den Einstellungen wählen, wer du bist');

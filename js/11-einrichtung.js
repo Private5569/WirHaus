@@ -58,18 +58,8 @@ const TUT = [
 // vorher kamen nach der Einrichtung 5 Erklär-Bildschirme – die Karte „Erste Schritte“ zeigt dasselbe beim Benutzen.
 const OBSTEPS = 6;
 let OB = null;
-const obDone = () => {
-  try {
-    localStorage.setItem('wirhaus-onboarded', '1');
-  } catch (e) {}
-};
-const obSeen = () => {
-  try {
-    return !!localStorage.getItem('wirhaus-onboarded');
-  } catch (e) {
-    return false;
-  }
-};
+const obDone = () => lsSet('wirhaus-onboarded', '1');
+const obSeen = () => !!lsGet('wirhaus-onboarded');
 const newCode = () =>
   'WH-' +
   Math.random().toString(36).slice(2, 6).toUpperCase() +

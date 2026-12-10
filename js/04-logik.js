@@ -9,11 +9,20 @@ const effDate = d => (!d || d < TODAY() ? TODAY() : d);
 // Manche Aufgaben sind für kleine Kinder zu schwer oder gefährlich (Bügeleisen, Herd, Leiter, Geld, Behörden).
 // Richtwerte; die erste passende Zeile zählt (von oben nach unten). Eltern können trotzdem selbst zuteilen – mit Warnung.
 const AGE_RULES = [
-  [18, /rechnung|steuer|versicherung|vertrag|bank|überweis|eltern(abend|brief)|arzt|auto|tanken|reifen|kontrollier|behörde|amt\b|finanz/i],
+  [
+    18,
+    /rechnung|steuer|versicherung|vertrag|bank|überweis|eltern(abend|brief)|arzt|auto|tanken|reifen|kontrollier|behörde|amt\b|finanz/i
+  ],
   [16, /rasen\s?mäh|mähen|motorsäge|heizung|grill/i],
   [14, /bügeln|großeinkauf|einkauf erledigen|wocheneinkauf|babysit|fenster putzen/i],
-  [12, /koch|herd|backofen|backen|essen machen|mittagessen|abendessen|wäsche waschen|waschmaschine|leiter|glühbirne|fenster/i],
-  [10, /bad putzen|toilette|\bklo|gassi|pausenbrot|bettwäsche|küche wischen|küche putzen|kühlschrank|einkaufen/i],
+  [
+    12,
+    /koch|herd|backofen|backen|essen machen|mittagessen|abendessen|wäsche waschen|waschmaschine|leiter|glühbirne|fenster/i
+  ],
+  [
+    10,
+    /bad putzen|toilette|\bklo|gassi|pausenbrot|bettwäsche|küche wischen|küche putzen|kühlschrank|einkaufen/i
+  ],
   [8, /staubsaug|wischen|wäsche|altpapier|müll|spülmaschine einräumen|abwasch|abspülen/i],
   [6, /spülmaschine|tisch abräumen|füttern|schulranzen|aufhängen/i]
 ];
@@ -274,7 +283,14 @@ function reminders() {
       const resp = respOf(k);
       for (const e of S.coll[k]) {
         const s = a(e);
-        if (s) r.push({ k: 'warn', cat: 'home', who: resp && member(resp) ? [resp] : 'adults', text: s, go: 'c-' + k });
+        if (s)
+          r.push({
+            k: 'warn',
+            cat: 'home',
+            who: resp && member(resp) ? [resp] : 'adults',
+            text: s,
+            go: 'c-' + k
+          });
       }
     }
   return r;

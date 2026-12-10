@@ -15,7 +15,9 @@ function micStart(btn) {
   if (REC) {
     try {
       REC.stop();
-    } catch (e) {}
+    } catch (e) {
+      // Spracherkennung war schon beendet
+    }
     return;
   }
   let r;
@@ -50,7 +52,9 @@ function micStart(btn) {
     inp.placeholder = ph;
     try {
       r.abort();
-    } catch (e) {}
+    } catch (e) {
+      // Spracherkennung war schon beendet
+    }
     const v = (fin || inp.value).trim();
     if (submit && v && inp.form) {
       inp.value = v;
@@ -223,7 +227,9 @@ async function wakeFor(r) {
       WAKE = null;
       w.release();
     }
-  } catch (e) {}
+  } catch (e) {
+    // Bildschirm-Sperre war schon aufgehoben
+  }
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && ROUTE === 'laden') wakeFor('laden');
@@ -378,7 +384,9 @@ function appBadge() {
     if (!navigator.setAppBadge) return;
     const n = S.tasks.filter(x => !x.done && x.who === S.me && x.due && x.due <= TODAY()).length;
     (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
-  } catch (e) {}
+  } catch (e) {
+    // Zahl am App-Symbol wird nicht überall unterstützt
+  }
 }
 
 KIDBLOCK.add('reward-del');
@@ -577,9 +585,7 @@ xChange = function (el) {
   }
   if (el.dataset.change === 'lang') {
     LANG = el.value;
-    try {
-      localStorage.setItem('wirhaus-lang', LANG);
-    } catch (e) {}
+    lsSet('wirhaus-lang', LANG);
     document.documentElement.lang = LANG;
     render();
     toast(LANG === 'en' ? 'Language: English' : LANG === 'tr' ? 'Dil: Türkçe' : 'Sprache: Deutsch');

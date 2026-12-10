@@ -35,7 +35,8 @@ let BELL_SEEN = (() => {
 // Wer schaut gerade? (gleiches Gerät, andere Person = eigene „gesehen“-Liste)
 const bellWho = () => STORE.current + '|' + (S.me || '');
 // Ein Hinweis als Schlüssel: Zahlen zählen nicht, Tägliches bekommt das Datum dazu
-const bellKey = x => x.cat + '|' + String(x.text).replace(/\d+/g, '#') + (BELL_DAILY.has(x.cat) ? '|' + TODAY() : '');
+const bellKey = x =>
+  x.cat + '|' + String(x.text).replace(/\d+/g, '#') + (BELL_DAILY.has(x.cat) ? '|' + TODAY() : '');
 
 const bellNew = () => {
   const seen = new Set(BELL_SEEN[bellWho()] || []);

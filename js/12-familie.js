@@ -367,7 +367,10 @@ function xChange(el) {
     return true;
   }
   // Kinder dürfen Haushalts-Einstellungen nicht ändern (Sprache und Darstellung fürs eigene Gerät schon)
-  if (isKid() && (el.dataset.mod || el.dataset.set || ['land', 'resp', 'household'].includes(el.dataset.change))) {
+  if (
+    isKid() &&
+    (el.dataset.mod || el.dataset.set || ['land', 'resp', 'household'].includes(el.dataset.change))
+  ) {
     kidNo();
     render();
     return true;

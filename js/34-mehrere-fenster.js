@@ -32,7 +32,9 @@ function tabRemember() {
   try {
     TAB_BASE = localStorage.getItem(KEY);
     TAB_MARK = localStorage.getItem(WRITER_KEY);
-  } catch (e) {}
+  } catch (e) {
+    // Gerätespeicher gesperrt: dann gibt es auch kein zweites Fenster, das schreiben könnte
+  }
 }
 // Hat seit unserem letzten Lesen/Schreiben ein anderes Fenster geschrieben?
 function tabForeignWrite() {
@@ -99,7 +101,9 @@ save = function (noSync) {
     TAB_MARK = uid();
     localStorage.setItem(WRITER_KEY, TAB_MARK);
     TAB_BASE = localStorage.getItem(KEY);
-  } catch (e) {}
+  } catch (e) {
+    // Gerätespeicher gesperrt: dann gibt es auch kein zweites Fenster, das schreiben könnte
+  }
 };
 
 // ============================================================
@@ -107,7 +111,10 @@ save = function (noSync) {
 // ============================================================
 // Gerade beschäftigt? Dann nicht unter den Händen austauschen (offenes Formular, Ziehen, Haken-Animation)
 const tabBusy = () =>
-  !ovl.hidden || !$('#ob').hidden || (typeof DRAG !== 'undefined' && DRAG) || (typeof CHECK_PENDING !== 'undefined' && CHECK_PENDING.size > 0);
+  !ovl.hidden ||
+  !$('#ob').hidden ||
+  (typeof DRAG !== 'undefined' && DRAG) ||
+  (typeof CHECK_PENDING !== 'undefined' && CHECK_PENDING.size > 0);
 
 function tabRefresh() {
   if (TEST || !tabForeignWrite()) return;
